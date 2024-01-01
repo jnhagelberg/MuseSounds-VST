@@ -37,16 +37,18 @@ void MuseSampler::renderNextBlock(AudioBuffer<float> &outputAudio, const MidiBuf
                         handleMidiEvent (meta.getMessage());
             });
     
+    //m_samplerLib->finalizeTrack(m_sampler, m_track);
     //resize buffer if needed
     if (numSamplesToAdd > m_bufferSize) {
         setBufferSize(numSamplesToAdd);
     }
     
     //render events
-    if (m_samplerLib->process(m_sampler, m_bus, m_currentPosition) != ms_Result_OK) {
+    if (m_samplerLib->process(m_sampler, m_bus, numSamplesToAdd) != ms_Result_OK) {
         return ;
     }
     
+    m_samplerLib->finalizeTrack(m_sampler, m_track);
     extractOutputSamples(bufferStartSample, numSamplesToAdd, outputAudio);
     
     m_currentPosition += numSamplesToAdd;
@@ -67,17 +69,21 @@ void MuseSampler::handleMidiEvent (const MidiMessage& m)
         
         //TBD: does this logic need to be moved to the processing of NOTE OFF?
         
-        int voice = m.getChannel();
-        int pitch = 0;
+        int voice = channel;
         int centsOffset = 0;
         long long noteEventId = 0;
+        long long durationBeats = 8;
+        
         double messageTimestamp = m.getTimeStamp(); //number of audio sammples from the start of the buffer
-       
-        long long timestampForSamplerLib = -1; //microseconds from start of buffer
-        long long durationForSamplerLib = -1; //duration of note in microseconds
+        
+        const int MICROSECONDS_PER_SECOND = 1000000;
+        const int SECONDS_PER_MINUTE  = 60;
+        long long durationForSamplerLib = durationBeats * SECONDS_PER_MINUTE * MICROSECONDS_PER_SECOND / m_beatsPerMinute;
+        long long timestampForSamplerLib = messageTimestamp * MICROSECONDS_PER_SECOND / m_sampleRate; //duration of note in microseconds
         
         int midiNoteNumber = m.getNoteNumber();
-        
+        float velocity = m.getVelocity();
+        m_samplerLib->addDynamicsEvent(m_sampler, m_track, timestampForSamplerLib, velocity);
         
         if (!m_samplerLib->addNoteEvent(
                     m_sampler,
@@ -85,7 +91,7 @@ void MuseSampler::handleMidiEvent (const MidiMessage& m)
                     voice,
                     timestampForSamplerLib,
                     durationForSamplerLib,
-                    pitch,
+                    midiNoteNumber,
                     m_beatsPerMinute,
                     centsOffset,
                     m_selectedArticulations,
@@ -93,10 +99,10 @@ void MuseSampler::handleMidiEvent (const MidiMessage& m)
                 std::cerr << "Unable to add event for track";
             } else {
                 std::cerr << "Successfully added note event, id: " << noteEventId
-                       << ", pitch: " << pitch
+                       << ", pitch: " << midiNoteNumber
                        << ", timestamp: " << timestampForSamplerLib
                        << ", duration: " <<durationForSamplerLib
-                       << ", articulations flag: " << m_selectedArticulations;
+                << ", articulations flag: " << m_selectedArticulations << "\n";
             }
     }
     else if (m.isNoteOff()) {
@@ -149,7 +155,6 @@ void MuseSampler::onInstrumentChanged(const MuseSamplerInstrument& instrument) {
 void MuseSampler::onArticulationsChanged(const std::vector<Articulation> &articulations) {
     uint64_t result = 0;
     for(Articulation art : articulations) {
-        ms_NoteArticulation found = art.articulation;
         result |= art.articulation;
     }
     m_selectedArticulations = static_cast<ms_NoteArticulation>(result);
@@ -166,12 +171,13 @@ void MuseSampler::setCurrentPlaybackSampleRate(double sampleRate) {
         m_sampler = m_samplerLib->create();
         
         if (m_samplerLib->initSampler(m_sampler, m_sampleRate, RENDER_STEP, AUDIO_CHANNELS_COUNT) != ms_Result_OK) {
-            std::cerr << "Unable to init MuseSampler";
+            std::cerr << "Unable to init MuseSampler" << "\n";
             return;
         } else {
-            std::cerr << "Successfully initialized sampler";
+            std::cerr << "Successfully initialized sampler" << "\n";
         }
-
+        m_samplerLib->setPlaying(m_sampler, true);
+        m_samplerLib->setPosition(m_sampler, 0);
         setBufferSize(m_bufferSize);
         m_bus._num_channels = AUDIO_CHANNELS_COUNT;
      
@@ -195,8 +201,10 @@ void MuseSampler::extractOutputSamples(int startSample, int samples, AudioBuffer
     auto* rightBuffer = outputAudio.getWritePointer (1, startSample);
     
     for (auto sampleIndex = 0; sampleIndex < samples; ++sampleIndex) {
-        leftBuffer[sampleIndex] += m_leftChannel[sampleIndex];
-        rightBuffer[sampleIndex] += m_rightChannel[sampleIndex];
+        float leftChannelValue = m_leftChannel[sampleIndex];
+        float rightChannelValue = m_rightChannel[sampleIndex];
+        leftBuffer[sampleIndex] += leftChannelValue;
+        rightBuffer[sampleIndex] += rightChannelValue;
     }
 }
 

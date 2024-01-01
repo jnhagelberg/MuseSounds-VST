@@ -50,8 +50,6 @@
 
 #include "DemoUtilities.h"
 #include "AudioLiveScrollingDisplay.h"
-#include "SineWaveSound.h"
-#include "SineWaveVoice.h"
 #include  "musesamplerresolver.h"
 #include "libhandler.h"
 #include "ArticulationType.h"
@@ -224,8 +222,7 @@ public:
 
 private:
 
-    AudioDeviceManager& audioDeviceManager { getSharedAudioDeviceManager (0, 2) };
-
+    AudioDeviceManager audioDeviceManager;
     MidiKeyboardState keyboardState;
     AudioSourcePlayer audioSourcePlayer;
     SynthAudioSource synthAudioSource;
