@@ -22,25 +22,12 @@
 
 #include "musesamplerresolver.h"
 
-//#include "types/version.h"
-//#include "libsampler.h"
-//#include "musesamplerwrapper.h"
-
-//#include "log.h"
-
-//using namespace mu;
-//using namespace mu::async;
-//using namespace mu::audio;
-//using namespace mu::audio::synth;
-//using namespace mu::musesampler;
-//using namespace mu::framework;
-
 #include <stdio.h>
 
 void MuseSamplerResolver::init()
 {
-
-    juce::File path = config.userLibraryPath();
+    Configuration* config = ConfigurationFactory::getCurrentConfiguration();
+    juce::File path = config->getUserLibraryPath();
     if (path.exists()) {
         m_libHandler = std::make_shared<MuseSamplerLibHandler>(path);
         if (checkLibrary()) {
@@ -49,7 +36,7 @@ void MuseSamplerResolver::init()
     }
 
     // Use fallback
-    path = config.fallbackLibraryPath();
+    path = config->getFallbackPath();
     m_libHandler = std::make_shared<MuseSamplerLibHandler>(path);
     if (!checkLibrary()) {
         m_libHandler.reset();

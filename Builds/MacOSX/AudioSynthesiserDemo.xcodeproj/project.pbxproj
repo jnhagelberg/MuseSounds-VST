@@ -11,11 +11,13 @@
 		08D9348D3668B500D3D2EA0A /* include_juce_audio_devices.mm in Sources */ = {isa = PBXBuildFile; fileRef = 897921A01A1E0D33C9CB66BD /* include_juce_audio_devices.mm */; };
 		0A486CDD7E07FF26FB83A814 /* include_juce_audio_processors_ara.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7C0E28EC430E7D4C2BA85B65 /* include_juce_audio_processors_ara.cpp */; };
 		1FC2B25A2B3DF84F00397A20 /* musesamplerresolver.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 1FC2B2472B3BDF7200397A20 /* musesamplerresolver.cpp */; };
-		1FC2B25B2B3DF8A900397A20 /* musesamplerconfiguration.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 1FC2B24E2B3BDF7300397A20 /* musesamplerconfiguration.cpp */; };
 		1FC2B25D2B3E01B900397A20 /* version.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 1FC2B25C2B3E01B900397A20 /* version.cpp */; };
 		1FE5656A2B3F1672006DEE17 /* ArrowListSelector.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 1FE565692B3F1622006DEE17 /* ArrowListSelector.cpp */; };
 		1FF1EB3E2B41B99600169A95 /* MuseSoundChooser.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 1FF1EB3D2B41B99600169A95 /* MuseSoundChooser.cpp */; };
 		1FF1EB412B41D22900169A95 /* MuseSampler.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 1FF1EB402B41D22900169A95 /* MuseSampler.cpp */; };
+		1FF54C822B44B40200B14D57 /* LinuxConfiguration.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 1FF54C812B44B40200B14D57 /* LinuxConfiguration.cpp */; };
+		1FF54C842B44B53B00B14D57 /* MacOsConfiguration.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 1FF54C832B44B53B00B14D57 /* MacOsConfiguration.cpp */; };
+		1FF54C862B44B64900B14D57 /* WindowsConfiguration.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 1FF54C852B44B64900B14D57 /* WindowsConfiguration.cpp */; };
 		20426AF18CAA99FA4EBE3694 /* include_juce_audio_utils.mm in Sources */ = {isa = PBXBuildFile; fileRef = 4760A358616FDC6B84968224 /* include_juce_audio_utils.mm */; };
 		20621B1B6A1E13542356EE39 /* include_juce_audio_formats.mm in Sources */ = {isa = PBXBuildFile; fileRef = 6D089B6222A593AC396898FC /* include_juce_audio_formats.mm */; };
 		20D6080463271155E845FD8C /* RecentFilesMenuTemplate.nib in Resources */ = {isa = PBXBuildFile; fileRef = 6DAF3B8895CECA69631F2028 /* RecentFilesMenuTemplate.nib */; };
@@ -53,13 +55,10 @@
 		1585A77272F33AED49538159 /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = System/Library/Frameworks/Security.framework; sourceTree = SDKROOT; };
 		1FC2B2282B3B7E9D00397A20 /* libhandler.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = libhandler.h; path = ../../Source/libhandler.h; sourceTree = SOURCE_ROOT; };
 		1FC2B2422B3BDF7200397A20 /* dlib.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = dlib.h; path = ../../Source/dlib.h; sourceTree = "<group>"; };
-		1FC2B2432B3BDF7200397A20 /* imusesamplerconfiguration.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = imusesamplerconfiguration.h; path = ../../Source/imusesamplerconfiguration.h; sourceTree = "<group>"; };
-		1FC2B2462B3BDF7200397A20 /* musesamplerconfiguration.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = musesamplerconfiguration.h; path = ../../Source/musesamplerconfiguration.h; sourceTree = "<group>"; };
 		1FC2B2472B3BDF7200397A20 /* musesamplerresolver.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = musesamplerresolver.cpp; path = ../../Source/musesamplerresolver.cpp; sourceTree = "<group>"; };
 		1FC2B2482B3BDF7200397A20 /* version.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = version.h; path = ../../Source/version.h; sourceTree = "<group>"; };
 		1FC2B24A2B3BDF7200397A20 /* musesamplerresolver.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = musesamplerresolver.h; path = ../../Source/musesamplerresolver.h; sourceTree = "<group>"; };
 		1FC2B24D2B3BDF7200397A20 /* apitypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = apitypes.h; path = ../../Source/apitypes.h; sourceTree = "<group>"; };
-		1FC2B24E2B3BDF7300397A20 /* musesamplerconfiguration.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = musesamplerconfiguration.cpp; path = ../../Source/musesamplerconfiguration.cpp; sourceTree = "<group>"; };
 		1FC2B2592B3CA8FF00397A20 /* MuseSamplerInstrument.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = MuseSamplerInstrument.h; path = ../../Source/MuseSamplerInstrument.h; sourceTree = "<group>"; };
 		1FC2B25C2B3E01B900397A20 /* version.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = version.cpp; path = ../../Source/version.cpp; sourceTree = "<group>"; };
 		1FC2B25E2B3E60D500397A20 /* ArticulationType.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = ArticulationType.h; path = ../../Source/ArticulationType.h; sourceTree = "<group>"; };
@@ -71,6 +70,14 @@
 		1FF1EB3F2B41D17800169A95 /* MuseSampler.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = MuseSampler.h; path = ../../Source/MuseSampler.h; sourceTree = "<group>"; };
 		1FF1EB402B41D22900169A95 /* MuseSampler.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = MuseSampler.cpp; path = ../../Source/MuseSampler.cpp; sourceTree = "<group>"; };
 		1FF1EB442B41E32000169A95 /* InstrumentChangeListener.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = InstrumentChangeListener.h; path = ../../Source/InstrumentChangeListener.h; sourceTree = "<group>"; };
+		1FF54C7C2B449E4700B14D57 /* MacOsConfiguration.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = MacOsConfiguration.h; path = ../../Source/MacOsConfiguration.h; sourceTree = "<group>"; };
+		1FF54C7D2B449E7900B14D57 /* Configuration.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = Configuration.h; path = ../../Source/Configuration.h; sourceTree = "<group>"; };
+		1FF54C7E2B449EC100B14D57 /* WindowsConfiguration.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = WindowsConfiguration.h; path = ../../Source/WindowsConfiguration.h; sourceTree = "<group>"; };
+		1FF54C7F2B449EFF00B14D57 /* LinuxConfiguration.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = LinuxConfiguration.h; path = ../../Source/LinuxConfiguration.h; sourceTree = "<group>"; };
+		1FF54C802B44AE5C00B14D57 /* ConfigurationFactory.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = ConfigurationFactory.h; path = ../../Source/ConfigurationFactory.h; sourceTree = "<group>"; };
+		1FF54C812B44B40200B14D57 /* LinuxConfiguration.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = LinuxConfiguration.cpp; path = ../../Source/LinuxConfiguration.cpp; sourceTree = "<group>"; };
+		1FF54C832B44B53B00B14D57 /* MacOsConfiguration.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = MacOsConfiguration.cpp; path = ../../Source/MacOsConfiguration.cpp; sourceTree = "<group>"; };
+		1FF54C852B44B64900B14D57 /* WindowsConfiguration.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = WindowsConfiguration.cpp; path = ../../Source/WindowsConfiguration.cpp; sourceTree = "<group>"; };
 		2269AD22597A94E14BF190D2 /* juce_gui_basics */ = {isa = PBXFileReference; lastKnownFileType = folder; name = juce_gui_basics; path = "~/JUCE/modules/juce_gui_basics"; sourceTree = "<absolute>"; };
 		245EC0D5B0A37BC16C3A693B /* AudioLiveScrollingDisplay.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = AudioLiveScrollingDisplay.h; path = ../../Source/AudioLiveScrollingDisplay.h; sourceTree = SOURCE_ROOT; };
 		24A6423261DFAD8C844181E0 /* DemoUtilities.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = DemoUtilities.h; path = ../../Source/DemoUtilities.h; sourceTree = SOURCE_ROOT; };
@@ -241,15 +248,20 @@
 		991130BA37572545547FB405 /* Source */ = {
 			isa = PBXGroup;
 			children = (
+				1FF54C7F2B449EFF00B14D57 /* LinuxConfiguration.h */,
+				1FF54C812B44B40200B14D57 /* LinuxConfiguration.cpp */,
+				1FF54C7C2B449E4700B14D57 /* MacOsConfiguration.h */,
+				1FF54C832B44B53B00B14D57 /* MacOsConfiguration.cpp */,
+				1FF54C7E2B449EC100B14D57 /* WindowsConfiguration.h */,
+				1FF54C852B44B64900B14D57 /* WindowsConfiguration.cpp */,
+				1FF54C7D2B449E7900B14D57 /* Configuration.h */,
+				1FF54C802B44AE5C00B14D57 /* ConfigurationFactory.h */,
 				1FF1EB3B2B40679100169A95 /* ArrayListSelectorListBoxModel.h */,
 				1FC2B25C2B3E01B900397A20 /* version.cpp */,
 				1FC2B24D2B3BDF7200397A20 /* apitypes.h */,
 				1FC2B2422B3BDF7200397A20 /* dlib.h */,
-				1FC2B2432B3BDF7200397A20 /* imusesamplerconfiguration.h */,
-				1FC2B24E2B3BDF7300397A20 /* musesamplerconfiguration.cpp */,
-				1FC2B2462B3BDF7200397A20 /* musesamplerconfiguration.h */,
-				1FC2B2472B3BDF7200397A20 /* musesamplerresolver.cpp */,
 				1FC2B24A2B3BDF7200397A20 /* musesamplerresolver.h */,
+				1FC2B2472B3BDF7200397A20 /* musesamplerresolver.cpp */,
 				1FC2B2482B3BDF7200397A20 /* version.h */,
 				92234F2E87C902B2E94ACC76 /* Main.cpp */,
 				C648A1BC885C02FD5263606A /* AudioSynthesiserDemo.h */,
@@ -258,9 +270,9 @@
 				1FC2B25E2B3E60D500397A20 /* ArticulationType.h */,
 				1FE565682B3F1622006DEE17 /* ArrowListSelector.h */,
 				1FE565692B3F1622006DEE17 /* ArrowListSelector.cpp */,
+				1FF1EB3D2B41B99600169A95 /* MuseSoundChooser.cpp */,
 				1FF1EB3C2B4116DE00169A95 /* MuseSoundChooser.h */,
 				1FF1EB442B41E32000169A95 /* InstrumentChangeListener.h */,
-				1FF1EB3D2B41B99600169A95 /* MuseSoundChooser.cpp */,
 				1FF1EB3F2B41D17800169A95 /* MuseSampler.h */,
 				1FF1EB402B41D22900169A95 /* MuseSampler.cpp */,
 			);
@@ -366,7 +378,6 @@
 				E76B900F604C8D5AA997738E /* include_juce_audio_basics.mm in Sources */,
 				1FC2B25A2B3DF84F00397A20 /* musesamplerresolver.cpp in Sources */,
 				08D9348D3668B500D3D2EA0A /* include_juce_audio_devices.mm in Sources */,
-				1FC2B25B2B3DF8A900397A20 /* musesamplerconfiguration.cpp in Sources */,
 				1FF1EB412B41D22900169A95 /* MuseSampler.cpp in Sources */,
 				20621B1B6A1E13542356EE39 /* include_juce_audio_formats.mm in Sources */,
 				3865BE95DCDDD038301EFD63 /* include_juce_audio_processors.mm in Sources */,
@@ -380,7 +391,10 @@
 				26BD81FD2927D8C70D38A935 /* include_juce_events.mm in Sources */,
 				294AE17F360C0E8597CDB1CA /* include_juce_graphics.mm in Sources */,
 				81279452469476EC09A36030 /* include_juce_gui_basics.mm in Sources */,
+				1FF54C822B44B40200B14D57 /* LinuxConfiguration.cpp in Sources */,
 				D651F7F1C9E00C388F6BECC2 /* include_juce_gui_extra.mm in Sources */,
+				1FF54C842B44B53B00B14D57 /* MacOsConfiguration.cpp in Sources */,
+				1FF54C862B44B64900B14D57 /* WindowsConfiguration.cpp in Sources */,
 				1FF1EB3E2B41B99600169A95 /* MuseSoundChooser.cpp in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

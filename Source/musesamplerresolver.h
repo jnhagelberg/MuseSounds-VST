@@ -24,7 +24,7 @@
 #define MU_MUSESAMPLER_MUSESAMPLERRESOLVER_H
 
 #include "libhandler.h"
-#include "musesamplerconfiguration.h"
+#include "ConfigurationFactory.h"
 #include "MuseSamplerInstrument.h"
 
 
@@ -45,7 +45,7 @@ private:
     bool isVersionSupported() const;
 
     juce::String buildMuseInstrumentId(const juce::String& category, const juce::String& name, int uniqueId) const;
-    MuseSamplerConfiguration config;
+    Configuration* config;
     MuseSamplerLibHandlerPtr m_libHandler = nullptr;
 };
 
