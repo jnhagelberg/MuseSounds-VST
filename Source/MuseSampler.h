@@ -23,6 +23,7 @@
 #include "MuseSamplerInstrument.h"
 #include "InstrumentChangeListener.h"
 
+using namespace std::chrono;
 class MuseSampler: public InstrumentChangeListener {
 public:
     MuseSampler(MuseSamplerLibHandlerPtr lib);
@@ -35,7 +36,11 @@ public:
     void onArticulationsChanged(const std::vector<Articulation> &articulations) override;
     
     enum RenderingMode {
+        //midi notes are played/stopped when we receive the NOTE ON/OFF
+        //events, independent of the midi timestamps of the events
         REALTIME,
+        
+        //notes are played at the time indicated by the MIDI timestamp.
         NORMAL
     };
 private:
@@ -60,6 +65,8 @@ private:
     int m_timesig_numerator = 4;
     int m_timesig_denominator = 4;
     RenderingMode m_renderingMode = RenderingMode::REALTIME;
+    uint64_t m_samplesProcessedSinceLastNoteOn = 0;
+    static constexpr int m_fadeInTimeMSec = 1000;
 };
 
 #endif /* MuseSampler_h */

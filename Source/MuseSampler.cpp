@@ -26,13 +26,14 @@ void MuseSampler::renderNextBlock(AudioBuffer<float> &outputAudio, const MidiBuf
     // must set the sample rate before using this!
     jassert (! exactlyEqual (m_sampleRate, 0.0));
     jassert(m_samplerLib != nullptr);
-   // jassert(m_sampler != nullptr);
-   // jassert(m_track != nullptr);
+
     if (m_track == nullptr || m_sampler == nullptr) {
         //sampler or track has not been initialized
         return;
     }
-    m_samplerLib->setPosition(m_sampler, bufferStartSample);
+//    if(m_renderingMode == RenderingMode::NORMAL) {
+//        m_samplerLib->setPosition(m_sampler, 0);
+//    }
     //for now, assuming 2 channels
     //const int targetChannels = outputAudio.getNumChannels();
     
@@ -46,9 +47,9 @@ void MuseSampler::renderNextBlock(AudioBuffer<float> &outputAudio, const MidiBuf
                         handleMidiEvent (meta.getMessage());
             });
     
-    //if (m_renderingMode == RenderingMode::NORMAL) {
-        m_samplerLib->finalizeTrack(m_sampler, m_track);
-    //}
+    //if the track is not finalized there will be no sound
+    m_samplerLib->finalizeTrack(m_sampler, m_track);
+
     //resize buffer if needed
     if (numSamplesToAdd > m_bufferSize) {
         setBufferSize(numSamplesToAdd);
@@ -93,7 +94,7 @@ void MuseSampler::handleMidiEvent (const MidiMessage& m)
         long long timestampForSamplerLib = messageTimestamp * MICROSECONDS_PER_SECOND / m_sampleRate; //duration of note in microseconds
         
         int midiNoteNumber = m.getNoteNumber();
-        float velocity = m.getVelocity();
+        float velocity = m.getFloatVelocity();
       
         if (m_renderingMode == RenderingMode::NORMAL) {
             if (m.isNoteOn()) {
@@ -123,14 +124,8 @@ void MuseSampler::handleMidiEvent (const MidiMessage& m)
         }
         if(m_renderingMode == RenderingMode::REALTIME) {
             if (m.isNoteOn()) {
-                
-               // m_samplerLib->addTrackEventRangeStart(m_sampler, m_track, voice, m_selectedArticulations);
-                
-               // ms_LivePlayStartNoteEvent_2 event;
-               // event._dynamics =velocity;
-               // event._pitch = midiNoteNumber;
-               // event._offset_cents = 0;
-                
+//                m_lastNoteOnTime = duration_cast<milliseconds>(system_clock::now().time_since_epoch());
+                m_samplesProcessedSinceLastNoteOn = 0;
                 ms_AuditionStartNoteEvent_2 auditionEvent;
                 auditionEvent._articulation = m_selectedArticulations;
                 auditionEvent._dynamics = velocity;
@@ -152,11 +147,9 @@ void MuseSampler::handleMidiEvent (const MidiMessage& m)
                 
                 if(result == ms_Result::ms_Result_OK) {
                     std::cerr << "Stopped audition event" << "\n";
-
                 }
                 else {
                     std::cerr << "Unable to stop audition event" << result << "\n";
-
                 }
             }
         }
@@ -233,7 +226,6 @@ void MuseSampler::setCurrentPlaybackSampleRate(double sampleRate) {
             std::cerr << "Successfully initialized sampler" << "\n";
         }
         m_samplerLib->setPlaying(m_sampler, true);
-        m_samplerLib->setPosition(m_sampler, 0);
         setBufferSize(m_bufferSize);
         m_bus._num_channels = AUDIO_CHANNELS_COUNT;
         
@@ -254,10 +246,27 @@ void MuseSampler::extractOutputSamples(int startSample, int samples, AudioBuffer
 {
     auto* leftBuffer  = outputAudio.getWritePointer (0, startSample);
     auto* rightBuffer = outputAudio.getWritePointer (1, startSample);
-    
+    uint64_t startSampleTime = system_clock::now().time_since_epoch().count();
     for (auto sampleIndex = 0; sampleIndex < samples; ++sampleIndex) {
         float leftChannelValue = m_leftChannel[sampleIndex];
         float rightChannelValue = m_rightChannel[sampleIndex];
+//        if (leftChannelValue > 0 || rightChannelValue > 0) {
+//            int w = 35;
+//        }
+        if (m_renderingMode == RenderingMode::REALTIME) {
+            //musesampler clips initial notes when using audition mode.  Manually
+            //add in a fade in to mitigate this.
+            if(leftChannelValue != 0.0 || rightChannelValue != 0.0) {
+                float elapsedMs = m_samplesProcessedSinceLastNoteOn * 1000.0 / m_sampleRate;
+                float scalar = elapsedMs / m_fadeInTimeMSec;
+                if (scalar < 1.0) {
+                    leftChannelValue *= scalar;
+                    rightChannelValue *= scalar;
+                }
+            }
+        }
+        m_samplesProcessedSinceLastNoteOn++;
+
         leftBuffer[sampleIndex] += leftChannelValue;
         rightBuffer[sampleIndex] += rightChannelValue;
     }
