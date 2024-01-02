@@ -33,6 +33,11 @@ public:
     //void setupSound(const MuseSamplerInstrument& instrument);
     void onInstrumentChanged (const MuseSamplerInstrument &newInst) override;
     void onArticulationsChanged(const std::vector<Articulation> &articulations) override;
+    
+    enum RenderingMode {
+        REALTIME,
+        NORMAL
+    };
 private:
     MuseSamplerLibHandlerPtr m_samplerLib = nullptr;
     ms_MuseSampler m_sampler = nullptr;
@@ -54,6 +59,7 @@ private:
     void handleMidiEvent (const MidiMessage& m);
     int m_timesig_numerator = 4;
     int m_timesig_denominator = 4;
+    RenderingMode m_renderingMode = RenderingMode::REALTIME;
 };
 
 #endif /* MuseSampler_h */

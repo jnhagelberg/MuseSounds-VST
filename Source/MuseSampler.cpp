@@ -37,14 +37,18 @@ void MuseSampler::renderNextBlock(AudioBuffer<float> &outputAudio, const MidiBuf
     //const int targetChannels = outputAudio.getNumChannels();
     
     //reset track first
-    m_samplerLib->clearTrack(m_sampler, m_track);
+    if (m_renderingMode == RenderingMode::NORMAL) {
+        m_samplerLib->clearTrack(m_sampler, m_track);
+    }
     std::for_each (inputMidi.begin(),
                    inputMidi.cend(),
                    [&] (const MidiMessageMetadata& meta) {
                         handleMidiEvent (meta.getMessage());
             });
     
-    m_samplerLib->finalizeTrack(m_sampler, m_track);
+    //if (m_renderingMode == RenderingMode::NORMAL) {
+        m_samplerLib->finalizeTrack(m_sampler, m_track);
+    //}
     //resize buffer if needed
     if (numSamplesToAdd > m_bufferSize) {
         setBufferSize(numSamplesToAdd);
@@ -73,9 +77,8 @@ void MuseSampler::handleMidiEvent (const MidiMessage& m)
         double secsPerQuarterNote = m.getTempoSecondsPerQuarterNote();
         m_beatsPerMinute = 60.0 / (m_timesig_denominator * secsPerQuarterNote);
     }
-    if (m.isNoteOn()) {
+    if (m.isNoteOn() || m.isNoteOff()) {
         
-        //TBD: does this logic need to be moved to the processing of NOTE OFF?
         
         int voice = channel;
         int centsOffset = 0;
@@ -91,33 +94,78 @@ void MuseSampler::handleMidiEvent (const MidiMessage& m)
         
         int midiNoteNumber = m.getNoteNumber();
         float velocity = m.getVelocity();
-        m_samplerLib->addDynamicsEvent(m_sampler, m_track, timestampForSamplerLib, velocity);
-        
-        if (!m_samplerLib->addNoteEvent(
-                    m_sampler,
-                    m_track,
-                    voice,
-                    timestampForSamplerLib,
-                    durationForSamplerLib,
-                    midiNoteNumber,
-                    m_beatsPerMinute,
-                    centsOffset,
-                    m_selectedArticulations,
-                    noteEventId)) {
-                std::cerr << "Unable to add event for track";
-            } else {
-                std::cerr << "Successfully added note event, id: " << noteEventId
-                       << ", pitch: " << midiNoteNumber
-                       << ", timestamp: " << timestampForSamplerLib
-                       << ", duration: " <<durationForSamplerLib
-                << ", articulations flag: " << m_selectedArticulations << "\n";
+      
+        if (m_renderingMode == RenderingMode::NORMAL) {
+            if (m.isNoteOn()) {
+            
+                m_samplerLib->addDynamicsEvent(m_sampler, m_track, timestampForSamplerLib, velocity);
+                //TODO: move to NotOff, compute duration based on previous NoteOn
+                if (!m_samplerLib->addNoteEvent(
+                                                m_sampler,
+                                                m_track,
+                                                voice,
+                                                timestampForSamplerLib,
+                                                durationForSamplerLib,
+                                                midiNoteNumber,
+                                                m_beatsPerMinute,
+                                                centsOffset,
+                                                m_selectedArticulations,
+                                                noteEventId)) {
+                                                    std::cerr << "Unable to add event for track";
+                                                } else {
+                                                    std::cerr << "Successfully added note event, id: " << noteEventId
+                                                    << ", pitch: " << midiNoteNumber
+                                                    << ", timestamp: " << timestampForSamplerLib
+                                                    << ", duration: " <<durationForSamplerLib
+                                                    << ", articulations flag: " << m_selectedArticulations << "\n";
+                                                }
             }
+        }
+        if(m_renderingMode == RenderingMode::REALTIME) {
+            if (m.isNoteOn()) {
+                
+               // m_samplerLib->addTrackEventRangeStart(m_sampler, m_track, voice, m_selectedArticulations);
+                
+               // ms_LivePlayStartNoteEvent_2 event;
+               // event._dynamics =velocity;
+               // event._pitch = midiNoteNumber;
+               // event._offset_cents = 0;
+                
+                ms_AuditionStartNoteEvent_2 auditionEvent;
+                auditionEvent._articulation = m_selectedArticulations;
+                auditionEvent._dynamics = velocity;
+                auditionEvent._pitch = midiNoteNumber;
+                auditionEvent._offset_cents = 0;
+                bool result = m_samplerLib->startAuditionNote(m_sampler, m_track, auditionEvent);
+                if (result) {
+                    std::cerr << "Started audition event" << "\n";
+                }
+                else {
+                    std::cerr << "Unable to start audition event" << "\n";
+                    
+                }
+            }
+            if (m.isNoteOff()) {
+                ms_AuditionStopNoteEvent event;
+                event._pitch = midiNoteNumber;
+                ms_Result result = m_samplerLib->stopAuditionNote(m_sampler, m_track, event);
+                
+                if(result == ms_Result::ms_Result_OK) {
+                    std::cerr << "Stopped audition event" << "\n";
+
+                }
+                else {
+                    std::cerr << "Unable to stop audition event" << result << "\n";
+
+                }
+            }
+        }
     }
-    else if (m.isNoteOff()) {
-        //TODO
-    }
+
     else if (m.isAllNotesOff() || m.isAllSoundOff()) {
-        //TODO
+        if (m_sampler != nullptr) {
+            m_samplerLib->allNotesOff(m_sampler);
+        }
     }
     else if (m.isPitchWheel()) {
         //TODO
@@ -188,7 +236,6 @@ void MuseSampler::setCurrentPlaybackSampleRate(double sampleRate) {
         m_samplerLib->setPosition(m_sampler, 0);
         setBufferSize(m_bufferSize);
         m_bus._num_channels = AUDIO_CHANNELS_COUNT;
-     
         
         m_internalBuffer[0] = m_leftChannel.data();
         m_internalBuffer[1] = m_rightChannel.data();
