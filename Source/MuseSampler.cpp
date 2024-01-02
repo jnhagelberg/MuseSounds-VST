@@ -25,19 +25,26 @@ MuseSampler::MuseSampler(MuseSamplerLibHandlerPtr lib) {
 void MuseSampler::renderNextBlock(AudioBuffer<float> &outputAudio, const MidiBuffer &inputMidi, int bufferStartSample, int numSamplesToAdd) {
     // must set the sample rate before using this!
     jassert (! exactlyEqual (m_sampleRate, 0.0));
-    
+    jassert(m_samplerLib != nullptr);
+   // jassert(m_sampler != nullptr);
+   // jassert(m_track != nullptr);
+    if (m_track == nullptr || m_sampler == nullptr) {
+        //sampler or track has not been initialized
+        return;
+    }
+    m_samplerLib->setPosition(m_sampler, bufferStartSample);
     //for now, assuming 2 channels
     //const int targetChannels = outputAudio.getNumChannels();
     
-    //add midi events
-    
+    //reset track first
+    m_samplerLib->clearTrack(m_sampler, m_track);
     std::for_each (inputMidi.begin(),
                    inputMidi.cend(),
                    [&] (const MidiMessageMetadata& meta) {
                         handleMidiEvent (meta.getMessage());
             });
     
-    //m_samplerLib->finalizeTrack(m_sampler, m_track);
+    m_samplerLib->finalizeTrack(m_sampler, m_track);
     //resize buffer if needed
     if (numSamplesToAdd > m_bufferSize) {
         setBufferSize(numSamplesToAdd);
@@ -48,10 +55,11 @@ void MuseSampler::renderNextBlock(AudioBuffer<float> &outputAudio, const MidiBuf
         return ;
     }
     
-    m_samplerLib->finalizeTrack(m_sampler, m_track);
     extractOutputSamples(bufferStartSample, numSamplesToAdd, outputAudio);
     
     m_currentPosition += numSamplesToAdd;
+    //m_samplerLib->r
+//    m_samplerLib->setPosition(m_sampler, 0);
 }
 
 
@@ -140,17 +148,17 @@ MuseSampler::~MuseSampler()
 }
 
 void MuseSampler::onInstrumentChanged(const MuseSamplerInstrument& instrument) {
-    if (instrument.instrumentUniqueId == m_currentInstrumentId) {
-        return;
-    }
-    m_currentInstrumentId = instrument.instrumentUniqueId;
+   
     if (m_track != nullptr) {
-        m_samplerLib->finalizeTrack(m_sampler, m_track);
+        if (instrument.instrumentUniqueId == m_currentInstrumentId) {
+            return;
+        }
         m_samplerLib->clearTrack(m_sampler, m_track);
     }
-    // Check by exact info:
+    m_currentInstrumentId = instrument.instrumentUniqueId;
     m_track = m_samplerLib->addTrack(m_sampler, m_currentInstrumentId);
 }
+
 
 void MuseSampler::onArticulationsChanged(const std::vector<Articulation> &articulations) {
     uint64_t result = 0;

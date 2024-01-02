@@ -42,13 +42,13 @@ private:
     int m_bufferSize = RENDER_STEP;
     static constexpr int RENDER_STEP = 512;
     static constexpr int AUDIO_CHANNELS_COUNT = 2;
-    int m_currentInstrumentId;
+    int m_currentInstrumentId = -1;
     ms_NoteArticulation m_selectedArticulations = ms_NoteArticulation_None;
     std::array<float*, 2> m_internalBuffer;
     std::vector<float> m_leftChannel;
     std::vector<float> m_rightChannel;
     double m_beatsPerMinute = 80.0; //default until MIDI tempo received
-    long long m_currentPosition;
+    long long m_currentPosition = 0;
     void setBufferSize(int size);
     void extractOutputSamples(int startSample, int samples, AudioBuffer<float> &outputAudio);
     void handleMidiEvent (const MidiMessage& m);

@@ -97,7 +97,7 @@ struct SynthAudioSource final : public AudioSource
 
         
         // and now get the synth to process the midi events and generate its output.
-        sampler.renderNextBlock (*bufferToFill.buffer, incomingMidi, bufferToFill.startSample, bufferToFill.numSamples);
+        sampler.renderNextBlock (*bufferToFill.buffer, incomingMidi, 0, bufferToFill.numSamples);
     }
 
     //==============================================================================
