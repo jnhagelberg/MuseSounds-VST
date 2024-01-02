@@ -194,9 +194,15 @@ void MuseSampler::onInstrumentChanged(const MuseSamplerInstrument& instrument) {
             return;
         }
         m_samplerLib->clearTrack(m_sampler, m_track);
+        m_samplerLib->finalizeTrack(m_sampler, m_track);
+        m_samplerLib->clearScore(m_sampler);
     }
     m_currentInstrumentId = instrument.instrumentUniqueId;
-    m_track = m_samplerLib->addTrack(m_sampler, m_currentInstrumentId);
+    void* oldTrack = m_track;
+
+    ms_Track newTrack = m_samplerLib->addTrack(m_sampler, m_currentInstrumentId);
+    m_track = newTrack;
+    int i = 10;
 }
 
 
