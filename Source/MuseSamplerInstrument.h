@@ -32,8 +32,20 @@ struct InstrumentCategory {
         this->instId = instId;
         this->name = name;
     }
+    
+    InstrumentCategory& operator=(InstrumentCategory const& item) {
+        this->name = item.name;
+        this->instId = item.instId;
+        return *this;
+    }
+    
     int instId;
     juce::String name;
+    
+    //Overloads < for use in sorting
+    bool operator<(const InstrumentCategory& other) const noexcept  {
+        return name <  other.name;
+    }
 };
 
 struct InstrumentsByCategory {

@@ -64,52 +64,25 @@ MuseSamplerLibHandlerPtr MuseSamplerResolver::resolveSynth() const
     return m_libHandler;
 }
 
-
-template<typename ... Bases>
-struct overload : Bases ...
-{
-    using is_transparent = void;
-    using Bases::operator() ... ;
-};
-
-
-struct char_pointer_hash
-{
-    auto operator()( const char* ptr ) const noexcept
-    {
-        return std::hash<std::string_view>{}( ptr );
-    }
-};
-
-using transparent_string_hash = overload<
-    std::hash<std::string>,
-    std::hash<std::string_view>,
-    char_pointer_hash
->;
-
-using string_int_map = std::unordered_map<std::string,int,transparent_string_hash, std::equal_to<>>;
-
 /* static */ InstrumentsByCategory MuseSamplerResolver::getGroupedInstruments(MuseSamplerLibHandlerPtr handler)  {
     InstrumentsByCategory result;
 
-    string_int_map categoryNameToId;
+    HashMap<String, int> categoryNameToId;
     
     InstrumentList list = resolveResources(handler);
     int nextCategoryIdx = 1; //start with 1 since combo box requires id > 0
     for(MuseSamplerInstrument inst : list) {
         int categoryIndex;
-        std::string category = inst.internalCategory.toStdString();
-        if (categoryNameToId.find(category) == categoryNameToId.cend()) {
-            //not found, add it
+        //std::string category = inst.internalCategory.toStdString();
+        if(! categoryNameToId.contains(inst.internalCategory)) {
             categoryIndex = nextCategoryIdx++;
-            std::cout << "Found category: " << category << "Assigned Id: " << categoryIndex << "\n";
+            std::cout << "Found category: " << inst.internalCategory << "Assigned Id: " << categoryIndex << "\n";
  
-            categoryNameToId[category] = categoryIndex;
+            categoryNameToId.set(inst.internalCategory, categoryIndex);
         }
         else {
-            categoryIndex = categoryNameToId.at(category);
+            categoryIndex = categoryNameToId[inst.internalCategory];
         }
-        
 
         if (result.categoryToInstruments.find(categoryIndex) == result.categoryToInstruments.cend()) {
             result.categoryToInstruments[categoryIndex] = InstrumentList();
@@ -117,12 +90,23 @@ using string_int_map = std::unordered_map<std::string,int,transparent_string_has
 
         result.categoryToInstruments[categoryIndex].push_back(std::move(inst));
     }
-
-    for (const auto & [ key, value ] : categoryNameToId) {
-        InstrumentCategory cat = InstrumentCategory(value, String(key));
-        result.categories.push_back(std::move(cat));
+    HashMap<String, int>::Iterator it (categoryNameToId);
+     
+    //extract and sort categories by name (using overloaded < operator)
+    std::vector<InstrumentCategory> categories;
+    while (it.next())
+    {
+        InstrumentCategory cat = InstrumentCategory(it.getValue(), it.getKey());
+        categories.push_back(cat);
     }
+    std::sort(categories.begin(), categories.end());
 
+    //add sorted categories to result in correct order.  result.categories
+    //cannot be sorted because of the const categories
+    for(InstrumentCategory cat : categories) {
+        result.categories.push_back(std::move(cat));
+
+    }
     return result;
 }
 

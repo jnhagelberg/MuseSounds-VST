@@ -20,7 +20,6 @@ public:
 
     void initialise (const juce::String&) override
     {
-        
         MuseSamplerResolver resolver;
         resolver.init();
         MuseSamplerLibHandlerPtr handler =  resolver.resolveSynth();
