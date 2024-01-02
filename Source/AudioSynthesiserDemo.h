@@ -62,43 +62,6 @@
 struct SynthAudioSource final : public AudioSource
 {
     SynthAudioSource (MuseSamplerLibHandlerPtr samplerLib, MidiKeyboardState& keyState)  : keyboardState (keyState), sampler(MuseSampler(samplerLib)) {
-
-        // Add some voices to our synth, to play the sounds..
-        for (auto i = 0; i < 4; ++i)
-        {
-        //    synth.addVoice (new SineWaveVoice());   // These voices will play our custom sine-wave sounds..
-            synth.addVoice (new SamplerVoice());    // and these ones play the sampled sounds
-        }
-
-        // ..and add a sound for them to play...
-        setUsingSampledSound();
-    }
-
-    
-//    void setUsingSineWaveSound()
-//    {
-//        synth.clearSounds();
-//        synth.addSound (new SineWaveSound());
-//    }
-
-    void setUsingSampledSound()
-    {
-        WavAudioFormat wavFormat;
-
-        std::unique_ptr<AudioFormatReader> audioReader (wavFormat.createReaderFor (createAssetInputStream ("cello.wav").release(), true));
-
-        BigInteger allNotes;
-        allNotes.setRange (0, 128, true);
-
-        synth.clearSounds();
-        synth.addSound (new SamplerSound ("demo sound",
-                                          *audioReader,
-                                          allNotes,
-                                          74,   // root midi note
-                                          0.1,  // attack time
-                                          0.1,  // release time
-                                          10.0  // maximum sample length
-                                          ));
     }
 
     void prepareToPlay (int /*samplesPerBlockExpected*/, double sampleRate) override
@@ -106,7 +69,6 @@ struct SynthAudioSource final : public AudioSource
         midiCollector.reset (sampleRate);
 
         sampler.setCurrentPlaybackSampleRate (sampleRate);
-        synth.setCurrentPlaybackSampleRate (sampleRate);
     }
     
     MuseSampler* getSampler() {
@@ -134,8 +96,6 @@ struct SynthAudioSource final : public AudioSource
         
         // and now get the synth to process the midi events and generate its output.
         sampler.renderNextBlock (*bufferToFill.buffer, incomingMidi, bufferToFill.startSample, bufferToFill.numSamples);
-        
-//        synth.renderNextBlock (*bufferToFill.buffer, incomingMidi, 0, bufferToFill.numSamples);
     }
 
     //==============================================================================
@@ -150,8 +110,6 @@ struct SynthAudioSource final : public AudioSource
 
     // the synth itself!
     MuseSamplerLibHandlerPtr libHandler;
-    Synthesiser synth;
-    
     MuseSampler sampler;
 };
 
@@ -205,8 +163,8 @@ private:
 class AudioSynthesiserDemo final : public Component
 {
 public:
-    AudioSynthesiserDemo(MuseSamplerLibHandlerPtr lib) : soundChooser(MuseSoundChooser(lib)),
-    synthAudioSource(SynthAudioSource(lib, keyboardState))
+    AudioSynthesiserDemo(MuseSamplerLibHandlerPtr lib) : synthAudioSource(SynthAudioSource(lib, keyboardState)),
+    soundChooser(MuseSoundChooser(lib))
     {
         //update the sampler when the selected instrument or
         //articulations change
@@ -241,8 +199,6 @@ public:
     {
         g.fillAll (getUIColourIfAvailable (LookAndFeel_V4::ColourScheme::UIColour::windowBackground));
     }
-
-
     
     void resized() override
     {

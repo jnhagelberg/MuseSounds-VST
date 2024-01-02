@@ -65,8 +65,6 @@ private:
     int m_timesig_numerator = 4;
     int m_timesig_denominator = 4;
     RenderingMode m_renderingMode = RenderingMode::REALTIME;
-    uint64_t m_samplesProcessedSinceLastNoteOn = 0;
-    static constexpr int m_fadeInTimeMSec = 1000;
 };
 
 #endif /* MuseSampler_h */
