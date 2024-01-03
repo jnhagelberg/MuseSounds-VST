@@ -3,7 +3,7 @@ Aims to create a VST plugin wrapper for the MuseSounds API
 Current status:
   - Exists as standalone "Muse Sounds Explorer"  (see screnshoot below)
   - Only tested on MacOS (but will support Windows/Linux)
-  - Working on creating a plugin that builds on the work done so far.  Currently looking into ways to overcome some of the technical challenges posed by the MouseSounds sampler API
+  - Working on creating a plugin that builds on the work done so far.  Currently looking into ways to overcome some of the technical challenges posed by the MoseSounds sampler API
     
 <img width="662" alt="image" src="https://github.com/jnhagelberg/MuseSounds-VST/assets/16415390/e9e69a07-a17d-468c-83b1-457ea8fdf5b6">
   
