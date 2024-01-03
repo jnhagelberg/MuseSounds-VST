@@ -190,14 +190,14 @@ MuseSampler::~MuseSampler()
 void MuseSampler::onInstrumentChanged(const MuseSamplerInstrument& instrument) {
    
     if (m_track != nullptr) {
-        if (instrument.instrumentUniqueId == m_currentInstrumentId) {
+        if (instrument.instrumentId == m_currentInstrumentId) {
             return;
         }
         m_samplerLib->clearTrack(m_sampler, m_track);
         m_samplerLib->finalizeTrack(m_sampler, m_track);
         m_samplerLib->clearScore(m_sampler);
     }
-    m_currentInstrumentId = instrument.instrumentUniqueId;
+    m_currentInstrumentId = instrument.instrumentId;
     void* oldTrack = m_track;
 
     ms_Track newTrack = m_samplerLib->addTrack(m_sampler, m_currentInstrumentId);

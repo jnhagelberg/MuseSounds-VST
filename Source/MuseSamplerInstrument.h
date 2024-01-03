@@ -18,22 +18,26 @@
 
 #include <JuceHeader.h>
 
+/**
+ * A Muse Sampler Instrument
+ */
 struct MuseSamplerInstrument {
-    String internalName;
-    String internalCategory;
-    String instrumentPack;
-    String instrumentSoundId;
-    int instrumentUniqueId;
+    String instrumentName;
+    String instrumentPackageName;
+    int instrumentId;
 };
 using InstrumentList = std::vector<const MuseSamplerInstrument>;
 
-struct InstrumentCategory {
-    InstrumentCategory(int instId, const juce::String& name) {
+/**
+ * MuseSounds package (eg "Muse Strings")
+ */
+struct MuseSoundsPackage {
+    MuseSoundsPackage(int instId, const juce::String& name) {
         this->instId = instId;
         this->name = name;
     }
     
-    InstrumentCategory& operator=(InstrumentCategory const& item) {
+    MuseSoundsPackage& operator=(MuseSoundsPackage const& item) {
         this->name = item.name;
         this->instId = item.instId;
         return *this;
@@ -43,15 +47,19 @@ struct InstrumentCategory {
     juce::String name;
     
     //Overloads < for use in sorting
-    bool operator<(const InstrumentCategory& other) const noexcept  {
+    bool operator<(const MuseSoundsPackage& other) const noexcept  {
         return name <  other.name;
     }
 };
 
-struct InstrumentsByCategory {
+/**
+ * Available MuseSounds packages and the instruments
+ * in each package
+ */
+struct InstrumentGroupings {
     
-    std::vector<const InstrumentCategory> categories;
-    std::unordered_map<int, InstrumentList> categoryToInstruments;
+    std::vector<const MuseSoundsPackage> packages;
+    std::unordered_map<int, InstrumentList> packageToInstruments;
 };
 
 #endif /* MuseSamplerInstrument_h */

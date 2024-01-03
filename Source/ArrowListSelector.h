@@ -21,6 +21,14 @@
 #include <JuceHeader.h>
 #include "ArrayListSelectorListBoxModel.h"
 #include "DemoUtilities.h"
+
+/**
+ * Reusable graphic Compoent that allows you to select multiple values from
+ * a list by moving them from an "available items" list to a "selected items" list
+ * by clicking arrow buttons.  The compoent is shown as two side-by-side
+ * list boxes  with left/right arrow buttons between them.
+ *
+ */
 class ArrowListSelector final : public Component {
     
 public:
@@ -33,17 +41,17 @@ public:
     std::function<void()> onChange;
     
 private:
-    ListBox selectedListBox;
-    ListBox unselectedListBox;
-    ArrayListSelectorListBoxModel selectedListModel;
-    ArrayListSelectorListBoxModel unselectedListModel;
+    ListBox selectedItemsListBox;
+    ListBox availableItemsListBox;
+    ArrayListSelectorListBoxModel selectedItemsListModel;
+    ArrayListSelectorListBoxModel availableItemsListModel;
     TextButton selectButton;
     TextButton unselectButton;
     Label selectedItemsLabel;
     Label availableItemsLabel;
 
-    std::vector<int> convertToArticulationIndices(std::vector<int> list, ArrayListSelectorListBoxModel &model);
-    std::vector<int> getSelectedIndices(SparseSet<int> &set);
+    std::vector<int> convertRowIndicesToItemListIndices(std::vector<int> list, ArrayListSelectorListBoxModel &model);
+    std::vector<int> getAllItems(SparseSet<int> &set);
     
     void performItemSelect();
     void resetListBoxes();

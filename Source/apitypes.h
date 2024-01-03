@@ -26,7 +26,6 @@
 #include <stdint.h>
 #include <memory>
 
-//#include "log.h"
 
 typedef void* MuseSamplerLib;
 

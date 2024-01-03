@@ -33,26 +33,47 @@ static StringArray determineArticulationNames()  {
 static StringArray ARTICULATION_NAMES = determineArticulationNames();
 
 
+/**
+ * UI component that allows the user to select a MuseSounds instrument
+ * and a set of articulations for the instrument
+ */
 class MuseSoundChooser : public Component {
 public:
     
     MuseSoundChooser(MuseSamplerLibHandlerPtr lib);
+    /**
+     * Gets the currently selected instrument
+     */
     const MuseSamplerInstrument getSelectedInstrument();
+    
+    /**
+     * Gets the currently selected articulations
+     */
     const std::vector<Articulation> getSelectedArticulations();
+    
+    /**
+     * Callback to perform the layout for the component
+     */
     void resized() override;
+    
+    /**
+     * Adds an InstrumentChangeListener
+     */
     void addListener(InstrumentChangeListener *listener);
+    
+    /**
+     * Removes an InstrumentChangeListener
+     */
     void removeListener(InstrumentChangeListener *listener);
   
-   
 private:
-    
-    juce::ComboBox categoryChooser;
+    juce::ComboBox museSoundsPackageChooser;
     juce::ComboBox instrumentChooser;
     juce::Label categoryLabel;
     juce::Label instrumentChooserLabel;
     ArrowListSelector articulationSelector;
     MuseSamplerLibHandlerPtr libPointer = nullptr;
-    InstrumentsByCategory instrumentsByCategory;
+    InstrumentGroupings instrumentsByCategory;
     ListenerList<InstrumentChangeListener> listeners;
     void updateInstrumentChooser();
     

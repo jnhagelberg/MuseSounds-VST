@@ -1,16 +1,26 @@
 /*
-  ==============================================================================
-
-    This file contains the startup code for a PIP.
-
-  ==============================================================================
-*/
+ Entry point for the MuseSounds Explorer
+ * Copyright (C) 2024 Jeffrey N. Hagelberg
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 3 as
+ * published by the Free Software Foundation.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 
 #include <JuceHeader.h>
-#include "AudioSynthesiserDemo.h"
+#include "MuseSamplerResolver.h"
+#include "MuseSoundsExplorerWindow.h"
+#include "libhandler.h"
 
-class Application    : public juce::JUCEApplication
-{
+class Application : public juce::JUCEApplication {
 public:
     //==============================================================================
     Application() = default;
@@ -18,19 +28,17 @@ public:
     const juce::String getApplicationName() override       { return "AudioSynthesiserDemo"; }
     const juce::String getApplicationVersion() override    { return "1.0.0"; }
 
-    void initialise (const juce::String&) override
-    {
+    void initialise (const juce::String&) override {
         MuseSamplerResolver resolver;
         resolver.init();
-        MuseSamplerLibHandlerPtr handler =  resolver.resolveSynth();
-        mainWindow.reset (new MainWindow ("Muse Sounds Explorer", new AudioSynthesiserDemo(handler), *this));
+        MuseSamplerLibHandlerPtr handler =  resolver.getMuseSoundsLibPointer();
+        mainWindow.reset (new MainWindow ("Muse Sounds Explorer", new MuseSoundsExplorerWindow(handler), *this));
     }
 
     void shutdown() override                         { mainWindow = nullptr; }
 
 private:
-    class MainWindow    : public juce::DocumentWindow
-    {
+    class MainWindow : public juce::DocumentWindow {
     public:
         MainWindow (const juce::String& name, juce::Component* c, JUCEApplication& a)
             : DocumentWindow (name, juce::Desktop::getInstance().getDefaultLookAndFeel()
@@ -52,8 +60,7 @@ private:
             setVisible (true);
         }
 
-        void closeButtonPressed() override
-        {
+        void closeButtonPressed() override {
             app.systemRequestedQuit();
         }
 

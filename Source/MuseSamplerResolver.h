@@ -6,6 +6,7 @@
  * Music Composition & Notation
  *
  * Copyright (C) 2022 MuseScore BVBA and others
+ * Copyright (C) 2024 Jeffrey N. Hagelberg
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License version 3 as
@@ -27,24 +28,49 @@
 #include "ConfigurationFactory.h"
 #include "MuseSamplerInstrument.h"
 
-
+/**
+ * Resolves the MuseSounds library
+ */
 class MuseSamplerResolver {
 public:
+    
+    /**
+     * Locates and initializes the MuseSounds library
+     */
     void init();
 
-    MuseSamplerLibHandlerPtr resolveSynth() const;
-    static InstrumentList resolveResources(MuseSamplerLibHandlerPtr lib);
-    static InstrumentsByCategory getGroupedInstruments(MuseSamplerLibHandlerPtr lib);
+    /**
+     * Gets a pointer to the MuseSounds library
+     */
+    MuseSamplerLibHandlerPtr getMuseSoundsLibPointer() const;
+    
+    /**
+     *  Reads the list of available instruments from the MuseSounds library
+     */
+    static InstrumentList readInstrumentList(MuseSamplerLibHandlerPtr lib);
+     
+     /**
+      * Gets the avaiilable instruments, grouped by MuseSounds package
+      */
+    static InstrumentGroupings getGroupedInstruments(MuseSamplerLibHandlerPtr lib);
+    
+    /**
+     * Gets the version of the MuseSounds library
+     */
     String version() const;
+    
+    /**
+     * Checks whether MuseSounds was found
+     */
     bool isInstalled() const;
 
-    float defaultReverbLevel(const String& instrumentSoundId) const;
-
 private:
+    
+    /**
+     * Checks whether the MuseSounds library is valid
+     */
     bool checkLibrary() const;
-    bool isVersionSupported() const;
 
-    juce::String buildMuseInstrumentId(const juce::String& category, const juce::String& name, int uniqueId) const;
     Configuration* config;
     MuseSamplerLibHandlerPtr m_libHandler = nullptr;
 };

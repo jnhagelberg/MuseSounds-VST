@@ -20,6 +20,10 @@
 #include "MuseSamplerInstrument.h"
 #include "ArticulationType.h"
 
+/**
+ * Interface that allows components to be notified when the selected
+ * instruments or articulations are changed
+ */
 class InstrumentChangeListener {
 public:
     /** Destructor. */

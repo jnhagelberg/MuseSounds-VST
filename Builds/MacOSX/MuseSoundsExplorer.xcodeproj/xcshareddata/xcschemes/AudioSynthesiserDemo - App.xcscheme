@@ -16,8 +16,8 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "1F5FFA879DD85D13D890677B"
                BuildableName = "AudioSynthesiserDemo.app"
-               BlueprintName = "AudioSynthesiserDemo - App"
-               ReferencedContainer = "container:AudioSynthesiserDemo.xcodeproj">
+               BlueprintName = "MuseSoundsExplorer"
+               ReferencedContainer = "container:MuseSoundsExplorer.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -45,8 +45,8 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "1F5FFA879DD85D13D890677B"
             BuildableName = "AudioSynthesiserDemo.app"
-            BlueprintName = "AudioSynthesiserDemo - App"
-            ReferencedContainer = "container:AudioSynthesiserDemo.xcodeproj">
+            BlueprintName = "MuseSoundsExplorer"
+            ReferencedContainer = "container:MuseSoundsExplorer.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -62,8 +62,8 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "1F5FFA879DD85D13D890677B"
             BuildableName = "AudioSynthesiserDemo.app"
-            BlueprintName = "AudioSynthesiserDemo - App"
-            ReferencedContainer = "container:AudioSynthesiserDemo.xcodeproj">
+            BlueprintName = "MuseSoundsExplorer"
+            ReferencedContainer = "container:MuseSoundsExplorer.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

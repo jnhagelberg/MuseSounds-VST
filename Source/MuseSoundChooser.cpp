@@ -18,6 +18,9 @@
 #include "MuseSoundChooser.h"
 #include "musesamplerresolver.h"
 
+/**
+ * Constructor
+ */
 MuseSoundChooser::MuseSoundChooser(MuseSamplerLibHandlerPtr lib) : articulationSelector(ArrowListSelector("Selected Articulations" , "Available Articulations", ARTICULATION_NAMES))
 {
     this->libPointer = lib;
@@ -25,14 +28,17 @@ MuseSoundChooser::MuseSoundChooser(MuseSamplerLibHandlerPtr lib) : articulationS
     instrumentsByCategory = MuseSamplerResolver::getGroupedInstruments(lib);
     
     //set up category chooser
-    for(InstrumentCategory category : instrumentsByCategory.categories) {
-        categoryChooser.addItem(category.name, category.instId);
+    for(MuseSoundsPackage category : instrumentsByCategory.packages) {
+        museSoundsPackageChooser.addItem(category.name, category.instId);
     }
     
-    categoryChooser.onChange = [this] {
+    //set up package chooser -- when a package is chosen, update the
+    //instrument list to show the instruments in the package
+    museSoundsPackageChooser.onChange = [this] {
         updateInstrumentChooser();
     };
     
+    //set up instrument chooser -- call listeners when the selected instrument changes
     instrumentChooser.onChange = [this] {
         const MuseSamplerInstrument selectedInstrument = getSelectedInstrument();
         for(InstrumentChangeListener *listener : listeners.getListeners()) {
@@ -40,6 +46,7 @@ MuseSoundChooser::MuseSoundChooser(MuseSamplerLibHandlerPtr lib) : articulationS
         }
     };
     
+    //set up articulation slector - call listeners when the selected articulations change
     articulationSelector.onChange = [this] {
         const std::vector<Articulation> arts = getSelectedArticulations();
         for(InstrumentChangeListener *listener : listeners.getListeners()) {
@@ -47,7 +54,8 @@ MuseSoundChooser::MuseSoundChooser(MuseSamplerLibHandlerPtr lib) : articulationS
         }
     };
     
-    categoryChooser.setSelectedItemIndex(0);
+    //set up muse sounds package chooser
+    museSoundsPackageChooser.setSelectedItemIndex(0);
 
     
     //set up category label
@@ -68,25 +76,37 @@ MuseSoundChooser::MuseSoundChooser(MuseSamplerLibHandlerPtr lib) : articulationS
     addAndMakeVisible(categoryLabel);
     addAndMakeVisible(instrumentChooserLabel);
     addAndMakeVisible(instrumentChooser);
-    addAndMakeVisible(categoryChooser);
+    addAndMakeVisible(museSoundsPackageChooser);
     addAndMakeVisible(articulationSelector);
 }
 
+/**
+ * Adds an InstrumentChangedListener
+ */
 void MuseSoundChooser::addListener(InstrumentChangeListener *listener) {
     listeners.add(listener);
 }
 
+/**
+ * Removes an InstrumentChangedListener
+ */
 void MuseSoundChooser::removeListener(InstrumentChangeListener *listener) {
     listeners.remove(listener);
 }
 
+/**
+ * Gets the currenty selected instrument
+ */
 const MuseSamplerInstrument MuseSoundChooser::getSelectedInstrument() {
-    int selectedId = categoryChooser.getSelectedId();
-    InstrumentList list = instrumentsByCategory.categoryToInstruments.at(selectedId);
+    int selectedId = museSoundsPackageChooser.getSelectedId();
+    InstrumentList list = instrumentsByCategory.packageToInstruments.at(selectedId);
     int instIdx = instrumentChooser.getSelectedItemIndex();
     return list[instIdx];
 }
 
+/**
+ * Gets the current set of selected articulations
+ */
 const std::vector<Articulation> MuseSoundChooser::getSelectedArticulations() {
     std::vector<Articulation> result;
     for(int idx : articulationSelector.getSelectedIndexes()) {
@@ -95,21 +115,27 @@ const std::vector<Articulation> MuseSoundChooser::getSelectedArticulations() {
     return result;
 }
 
-void MuseSoundChooser::resized() 
+/**
+ * Lay out the compoent.  The top portion of the component consists of
+ * two fixed-size rows each containing a label and a combo box.  The first row
+ * is to select the MuseSounds package, and the second row is to select the
+ * instrument within that MuseSounds pckage.  The remainder
+ * of the space is allocated to the articulation selector.
+ */
+void MuseSoundChooser::resized()
 {
-    int border = 0;
+    int border = 0; //no border
     int chooserIndent = 200;
-    int buttonStartHeight = 0;
+    int topButtonY = 0;
     //vertical space between the combo box rows
     int betweenVerticalSpace = 10;
     int rowHeight = 24;
     
     const int numItems = 2;
     juce::Label* labels[numItems] = {&categoryLabel, &instrumentChooserLabel};
-    juce::ComboBox* comboBoxes[numItems] = {&categoryChooser, &instrumentChooser};
+    juce::ComboBox* comboBoxes[numItems] = {&museSoundsPackageChooser, &instrumentChooser};
 
-    
-    int currentY = buttonStartHeight;
+    int currentY = topButtonY;
     for(int i = 0; i < numItems; i++) {
         juce::Label* label = labels[i];
         juce::ComboBox* cb = comboBoxes[i];
@@ -124,12 +150,16 @@ void MuseSoundChooser::resized()
     articulationSelector.setBounds(border, currentY, getWidth() - 20, getHeight() - currentY - border);
 }
 
+/**
+ * Updates the instrument chooser when the selected MuseSounds package changes
+ * to show the list of instruments in the newly selected MuseSounds package
+ */
 void MuseSoundChooser::updateInstrumentChooser() {
-    int selectedId = categoryChooser.getSelectedId();
-    InstrumentList list = instrumentsByCategory.categoryToInstruments.at(selectedId);
+    int selectedId = museSoundsPackageChooser.getSelectedId();
+    InstrumentList list = instrumentsByCategory.packageToInstruments.at(selectedId);
     instrumentChooser.clear(juce::dontSendNotification);
     for(MuseSamplerInstrument inst : list) {
-        instrumentChooser.addItem(inst.internalName, inst.instrumentUniqueId);
+        instrumentChooser.addItem(inst.instrumentName, inst.instrumentId);
     }
     instrumentChooser.setSelectedItemIndex(0);
 }

@@ -36,53 +36,69 @@ ArrowListSelector::ArrowListSelector(const String& selectedLabel, const String &
     addAndMakeVisible(selectedItemsLabel);
     addAndMakeVisible(availableItemsLabel);
     
-    selectedListModel.setLabels(items);
-    unselectedListModel.setLabels(items);
-    selectedListBox.setMultipleSelectionEnabled (true);
-    unselectedListBox.setMultipleSelectionEnabled (true);
-    selectedListModel.unselectAll();
-    unselectedListModel.selectAll();
-    selectedListBox.setModel(&selectedListModel);
-    unselectedListBox.setModel(&unselectedListModel);
-    addAndMakeVisible(selectedListBox);
-    addAndMakeVisible(unselectedListBox);
+    //Set up available/selected list box models.  The two models
+    //share the same list of items.  The available model starts with
+    //the entire set of items, and the selected model starts out
+    //empty.
+    selectedItemsListModel.setAvailableItems(items);
+    availableItemsListModel.setAvailableItems(items);
+    selectedItemsListModel.hideAll();
+    availableItemsListModel.showAll();
+    
+    
+    //Set up and display the selected/available items
+    //list boxes
+    selectedItemsListBox.setMultipleSelectionEnabled (true);
+    availableItemsListBox.setMultipleSelectionEnabled (true);
+    selectedItemsListBox.setModel(&selectedItemsListModel);
+    availableItemsListBox.setModel(&availableItemsListModel);
+    addAndMakeVisible(selectedItemsListBox);
+    addAndMakeVisible(availableItemsListBox);
 }
 
+/**
+ * Gets the list of indices in the items array that have been selected.
+ */
 const std::vector<int> ArrowListSelector::getSelectedIndexes() const {
-    return selectedListModel.getSelectedIndices();
+    return selectedItemsListModel.getSelectedIndices();
 }
 
+/**
+ * Paints the background of the component
+ */
 void ArrowListSelector::paint (Graphics& g) {
     g.fillAll (getUIColourIfAvailable (LookAndFeel_V4::ColourScheme::UIColour::windowBackground));
 }
 
 void ArrowListSelector::resized() {
     
-    int border = 0;
+    //keep the button size, label size, and space between the list boxes
+    //fixed.  Compute the list box size/position to fill up all of the
+    //remaining space
     int labelWidth = 200;
     int headerLabelHeight = 16;
     int buttonSideSpace = 20;
     int buttonWidth = 50;
     int buttonHeight = 20;
-    int spacerHeight = 10;
+    int vertSpaceBetweenLabelAndListBox = 10;
     int vertSpaceBetweenButtons = 20;
-    int spaceBetween = buttonWidth + buttonSideSpace*2;
-    int listBoxWidth = (getWidth() -  2*border - spaceBetween) / 2;
-    int listBoxHeight = getHeight() - 2*border - headerLabelHeight - spacerHeight;
+    int horizSpaceBetweenListBoxes = buttonWidth + buttonSideSpace*2;
+    int listBoxWidth = (getWidth() -  horizSpaceBetweenListBoxes) / 2;
+    int listBoxHeight = getHeight() - headerLabelHeight - vertSpaceBetweenLabelAndListBox;
     
-    int unseletedBoxX = border;
-    int selectedBoxX = border + listBoxWidth + spaceBetween;
+    int availableListBoxX = 0;
+    int selectedListBoxX = listBoxWidth + horizSpaceBetweenListBoxes;
     
-    availableItemsLabel.setBounds(unseletedBoxX, border, labelWidth, headerLabelHeight);
-    selectedItemsLabel.setBounds(selectedBoxX, border, labelWidth, headerLabelHeight);
+    availableItemsLabel.setBounds(availableListBoxX, 0, labelWidth, headerLabelHeight);
+    selectedItemsLabel.setBounds(selectedListBoxX, 0, labelWidth, headerLabelHeight);
 
-    int listBoxY = border + headerLabelHeight + spacerHeight;
-    unselectedListBox.setBounds(unseletedBoxX, listBoxY, listBoxWidth, listBoxHeight);
-    selectedListBox.setBounds(selectedBoxX, listBoxY, listBoxWidth, listBoxHeight);
+    int listBoxY = headerLabelHeight + vertSpaceBetweenLabelAndListBox;
+    availableItemsListBox.setBounds(availableListBoxX, listBoxY, listBoxWidth, listBoxHeight);
+    selectedItemsListBox.setBounds(selectedListBoxX, listBoxY, listBoxWidth, listBoxHeight);
     
     int buttonsHeight = buttonHeight * 2 + vertSpaceBetweenButtons;
     
-    int buttonX = border + listBoxWidth + buttonSideSpace;
+    int buttonX = listBoxWidth + buttonSideSpace;
 
     int topButtonY = listBoxY + (listBoxHeight - buttonsHeight) / 2;
     
@@ -91,7 +107,11 @@ void ArrowListSelector::resized() {
 
 }
 
-std::vector<int> ArrowListSelector::convertToArticulationIndices(std::vector<int> list, ArrayListSelectorListBoxModel &model) {
+/**
+ * Converts a list of seleted row indixes to the list of corresponding indixes
+ * in the list of items available to be seleted
+ */
+std::vector<int> ArrowListSelector::convertRowIndicesToItemListIndices(std::vector<int> list, ArrayListSelectorListBoxModel &model) {
     std::vector<int> result;
     for(int x : list) {
         result.push_back(model.getIndex(x));
@@ -99,7 +119,10 @@ std::vector<int> ArrowListSelector::convertToArticulationIndices(std::vector<int
     return result;
 }
 
-std::vector<int> ArrowListSelector::getSelectedIndices(SparseSet<int> &set) {
+/**
+ * Gets the entire set of items in a sparse set
+ */
+std::vector<int> ArrowListSelector::getAllItems(SparseSet<int> &set) {
     std::vector<int> result;
     const int nRanges = set.getNumRanges();
     for(int i = 0; i < nRanges; i++) {
@@ -113,38 +136,64 @@ std::vector<int> ArrowListSelector::getSelectedIndices(SparseSet<int> &set) {
     return result;
 }
 
+/**
+ * Callback invoked when the "select" arrow button is chosen.  This moves
+ * the items selected in the "available items" list box into the "selected items"
+ * list box.  This is accomplished by updating the seleted index
+ * lists in the two models.
+ */
 void ArrowListSelector::performItemSelect() {
-    SparseSet<int> selectedRanges = unselectedListBox.getSelectedRows();
-    std::vector<int> indices = getSelectedIndices(selectedRanges);
-    //convert al indxes up front since this process impacts the
-    //indices
-    std::vector<int> convertedIndices = convertToArticulationIndices(indices, unselectedListModel);
+    SparseSet<int> selectedRanges = availableItemsListBox.getSelectedRows();
+    std::vector<int> indices = getAllItems(selectedRanges);
+    //convert al; indxes up front since this process impacts the
+    //indices of the items in the list boxes
+    std::vector<int> convertedIndices = convertRowIndicesToItemListIndices(indices, availableItemsListModel);
     for(int index : convertedIndices) {
-        selectedListModel.addSelectedIndex(index);
-        unselectedListModel.removeSelectedIndex(index);
+        selectedItemsListModel.addSelectedIndex(index);
+        availableItemsListModel.removeSelectedIndex(index);
     }
+    
+    //update the list boxes to show the new content and clear their selections
     resetListBoxes();
+    
+    //invoke callback if there is one
     NullCheckedInvocation::invoke (onChange);
 }
 
+/**
+ * Unselect everything in both listboxes and notify them that
+ * their content was changed.
+ */
 void ArrowListSelector::resetListBoxes() {
-    unselectedListBox.deselectAllRows();
-    selectedListBox.deselectAllRows();
-    selectedListBox.updateContent();
-    unselectedListBox.updateContent();
+    
+    //Unselect everything
+    availableItemsListBox.deselectAllRows();
+    selectedItemsListBox.deselectAllRows();
+    
+    //Update the content to force the row count to be recomputed
+    selectedItemsListBox.updateContent();
+    availableItemsListBox.updateContent();
 }
 
-
+/**
+ * Callback invokved when the "deselect" button is clicked.  This moves the items
+ * seleted in the "selected items" listbox back into the "available items" listbox.
+ * This is accomplished by updating the selected index lists in the two
+ * models.
+ */
 void ArrowListSelector::performItemDeselect() {
-    SparseSet<int> selectedRanges = selectedListBox.getSelectedRows();
-    std::vector<int> indices = getSelectedIndices(selectedRanges);
-    //convert al indxes up front since this process impacts the
-    //indices
-    std::vector<int> convertedIndices = convertToArticulationIndices(indices, selectedListModel);
+    SparseSet<int> selectedRanges = selectedItemsListBox.getSelectedRows();
+    std::vector<int> indices = getAllItems(selectedRanges);
+    //convert all indexes up front since this process impacts the
+    //indices of the items in the list boxes
+    std::vector<int> convertedIndices = convertRowIndicesToItemListIndices(indices, selectedItemsListModel);
     for(int index : convertedIndices) {
-        unselectedListModel.addSelectedIndex(index);
-        selectedListModel.removeSelectedIndex(index);
+        availableItemsListModel.addSelectedIndex(index);
+        selectedItemsListModel.removeSelectedIndex(index);
     }
+    //update the list boxes to show the new content and clear their selections
     resetListBoxes();
+    
+    //invoke the callback if there is one
     NullCheckedInvocation::invoke (onChange);
 }

@@ -29,7 +29,10 @@ struct Articulation {
     ms_NoteArticulation articulation;
 };
 
-
+/**
+ * List of atriculations.  Contains the name to show in the UI along
+ * with the corresponding ms_NoteArticulation constant.
+ */
 static const std::vector<const Articulation> ARTICULATION_TYPES = {
     Articulation("Staccato", ms_NoteArticulation_Staccato),
     Articulation("Staccatissimo", ms_NoteArticulation_Staccatissimo),
