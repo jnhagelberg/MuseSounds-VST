@@ -1,0 +1,50 @@
+//
+//  AbstractMuseSampler.h
+//  MuseSoundsExplorer
+//
+//  Created by Jeff Hagelberg on 1/4/24.
+//  Copyright © 2024 JUCE. All rights reserved.
+//
+
+#ifndef AbstractMuseSampler_h
+#define AbstractMuseSampler_h
+
+#include "libhandler.h"
+#include <JuceHeader.h>
+#include "MuseSamplerInstrument.h"
+#include "InstrumentChangeListener.h"
+
+class AbstractMuseSampler : public InstrumentChangeListener {
+public:
+    AbstractMuseSampler(MuseSamplerLibHandlerPtr lib);
+    virtual ~AbstractMuseSampler() override;
+    using samples_t = uint64_t;
+    void renderNextBlock (juce::AudioBuffer< float > &outputAudio, const juce::MidiBuffer &inputMidi, int bufferStartSample, int numSamplesToAdd);
+    void setCurrentPlaybackSampleRate(double sampleRate);
+    void onInstrumentChanged (const MuseSamplerInstrument &newInst) override;
+    void onArticulationsChanged(const std::vector<Articulation> &articulations) override;
+protected:
+    virtual void handleMidiNoteOnNoteOff(const juce::MidiMessage & message) = 0;
+    MuseSamplerLibHandlerPtr m_samplerLib = nullptr;
+    ms_MuseSampler m_sampler = nullptr;
+    ms_Track m_track = nullptr;
+    ms_OutputBuffer m_bus;
+    double m_sampleRate = 0.0;
+    int m_bufferSize = RENDER_STEP;
+    static constexpr int RENDER_STEP = 512;
+    static constexpr int AUDIO_CHANNELS_COUNT = 2;
+    int m_currentInstrumentId = -1;
+    ms_NoteArticulation m_selectedArticulations = ms_NoteArticulation_None;
+    std::array<float*, 2> m_internalBuffer;
+    std::vector<float> m_leftChannel;
+    std::vector<float> m_rightChannel;
+    double m_beatsPerMinute = 80.0; //default until MIDI tempo received
+    long long m_currentPosition = 0;
+    void setBufferSize(int size);
+    void extractOutputSamples(int startSample, int samples, AudioBuffer<float> &outputAudio);
+    void handleMidiEvent (const MidiMessage& m);
+    int m_timesig_numerator = 4;
+    int m_timesig_denominator = 4;
+};
+
+#endif /* AbstractMuseSampler_h */

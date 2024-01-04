@@ -9,6 +9,14 @@ project.xcworkspace
 # Prerequisites
 *.d
 
+cmake-build
+build
+xcode-build
+*.xcodeproj
+CMakeCache.txt
+cmake_install.cmake
+CMakeScripts
+
 # Compiled Object files
 *.slo
 *.lo

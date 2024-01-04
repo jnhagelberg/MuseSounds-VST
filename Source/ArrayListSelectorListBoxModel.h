@@ -109,7 +109,7 @@ public:
      * Determines the availableItems array index that corresponds
      * to a given 0-based row number
      */
-    int getIndex(int rowIndex) {
+    int getIndex(unsigned long rowIndex) {
         return selectedIndices[rowIndex];
     }
     

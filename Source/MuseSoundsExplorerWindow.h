@@ -21,10 +21,10 @@
 #include "AudioLiveScrollingDisplay.h"
 #include "UpdateAudioDisplayCallback.h"
 #include <JuceHeader.h>
-class MuseSoundsExplorerWindow final : public Component
+class MuseSoundsExplorerWindow final : public juce::Component
 {
 public:
-    MuseSoundsExplorerWindow(MuseSamplerLibHandlerPtr lib) : synthAudioSource(SynthAudioSource(lib, keyboardState)),
+    MuseSoundsExplorerWindow(MuseSamplerLibHandlerPtr lib) : synthAudioSource(MuseSoundsAudioSource(lib, keyboardState)),
     soundChooser(MuseSoundChooser(lib))
     {
         //update the sampler when the selected instrument or
@@ -40,7 +40,8 @@ public:
         audioDeviceManager.initialise (0, 2, nullptr, true, {}, nullptr);
 
         audioDeviceManager.addAudioCallback (&callback);
-        audioDeviceManager.addMidiInputDeviceCallback ({}, &(synthAudioSource.midiCollector));
+        MidiInputCallback *cb = synthAudioSource.getMidiCollector();
+        audioDeviceManager.addMidiInputDeviceCallback ({}, cb);
 
         setOpaque (true);
         setSize (640, 480);
@@ -50,7 +51,7 @@ public:
     ~MuseSoundsExplorerWindow() override
     {
         audioSourcePlayer.setSource (nullptr);
-        audioDeviceManager.removeMidiInputDeviceCallback ({}, &(synthAudioSource.midiCollector));
+        audioDeviceManager.removeMidiInputDeviceCallback ({}, synthAudioSource.getMidiCollector());
         audioDeviceManager.removeAudioCallback (&callback);
     }
 
@@ -80,7 +81,7 @@ private:
     AudioDeviceManager audioDeviceManager;
     MidiKeyboardState keyboardState;
     AudioSourcePlayer audioSourcePlayer;
-    SynthAudioSource synthAudioSource;
+    MuseSoundsAudioSource synthAudioSource;
     MidiKeyboardComponent keyboardComponent  { keyboardState, MidiKeyboardComponent::horizontalKeyboard};
 
     MuseSoundChooser soundChooser;

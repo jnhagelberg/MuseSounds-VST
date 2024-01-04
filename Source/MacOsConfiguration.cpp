@@ -16,7 +16,6 @@
 
 #include "MacOsConfiguration.h"
 
-
 MacOsConfiguration * MacOsConfiguration::m_instance = nullptr;
 
 /* static */ MacOsConfiguration* MacOsConfiguration::getInstance() {

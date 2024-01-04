@@ -20,7 +20,7 @@
 #include <stdio.h>
 #include <JuceHeader.h>
 #include "ArrayListSelectorListBoxModel.h"
-#include "DemoUtilities.h"
+#include "Utilities.h"
 
 /**
  * Reusable graphic Compoent that allows you to select multiple values from

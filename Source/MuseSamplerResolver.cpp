@@ -21,7 +21,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include "musesamplerresolver.h"
+#include "MuseSamplerResolver.h"
 
 #include <stdio.h>
 
@@ -30,8 +30,8 @@
  */
 void MuseSamplerResolver::init()
 {
-    Configuration* config = ConfigurationFactory::getCurrentConfiguration();
-    juce::File path = config->getUserLibraryPath();
+    Configuration* conf = ConfigurationFactory::getCurrentConfiguration();
+    juce::File path = conf->getUserLibraryPath();
     if (path.exists()) {
         m_libHandler = std::make_shared<MuseSamplerLibHandler>(path);
         if (checkLibrary()) {
@@ -40,7 +40,7 @@ void MuseSamplerResolver::init()
     }
 
     // Use fallback
-    path = config->getFallbackPath();
+    path = conf->getFallbackPath();
     m_libHandler = std::make_shared<MuseSamplerLibHandler>(path);
     if (!checkLibrary()) {
         m_libHandler.reset();

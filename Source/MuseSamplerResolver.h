@@ -70,8 +70,6 @@ private:
      * Checks whether the MuseSounds library is valid
      */
     bool checkLibrary() const;
-
-    Configuration* config;
     MuseSamplerLibHandlerPtr m_libHandler = nullptr;
 };
 

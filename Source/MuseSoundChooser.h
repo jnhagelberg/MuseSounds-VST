@@ -37,7 +37,7 @@ static StringArray ARTICULATION_NAMES = determineArticulationNames();
  * UI component that allows the user to select a MuseSounds instrument
  * and a set of articulations for the instrument
  */
-class MuseSoundChooser : public Component {
+class MuseSoundChooser : public juce::Component {
 public:
     
     MuseSoundChooser(MuseSamplerLibHandlerPtr lib);

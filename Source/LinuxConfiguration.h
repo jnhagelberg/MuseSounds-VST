@@ -27,7 +27,7 @@ public:
      * Singletons should not be cloneable.
      */
     LinuxConfiguration(LinuxConfiguration &other) = delete;
-    
+
     /**
      * Singletons should not be assignable.
      */
@@ -47,7 +47,7 @@ private:
         
     }
     
-    ~LinuxConfiguration() {
+    ~LinuxConfiguration() override {
         
     }
     

@@ -21,8 +21,8 @@
 #include <JuceHeader.h>
 
 struct Articulation {
-    Articulation(String name, ms_NoteArticulation art) {
-        this->name = name;
+    Articulation(String theName, ms_NoteArticulation art) {
+        this->name = theName;
         this->articulation = art;
     }
     juce::String name;

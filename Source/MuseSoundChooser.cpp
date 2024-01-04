@@ -16,7 +16,7 @@
 
 #include <stdio.h>
 #include "MuseSoundChooser.h"
-#include "musesamplerresolver.h"
+#include "MuseSamplerResolver.h"
 
 /**
  * Constructor

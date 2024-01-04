@@ -44,7 +44,7 @@ private:
         
     }
     
-    ~WindowsConfiguration() {
+    ~WindowsConfiguration() override {
         
     }
     

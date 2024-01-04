@@ -43,7 +43,7 @@ private:
         
     }
     
-    ~MacOsConfiguration() {
+    ~MacOsConfiguration() override {
         
     }
     

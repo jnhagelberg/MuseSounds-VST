@@ -32,9 +32,9 @@ using InstrumentList = std::vector<const MuseSamplerInstrument>;
  * MuseSounds package (eg "Muse Strings")
  */
 struct MuseSoundsPackage {
-    MuseSoundsPackage(int instId, const juce::String& name) {
-        this->instId = instId;
-        this->name = name;
+    MuseSoundsPackage(int theInstId, const juce::String& theName) {
+        this->instId = theInstId;
+        this->name = theName;
     }
     
     MuseSoundsPackage& operator=(MuseSoundsPackage const& item) {

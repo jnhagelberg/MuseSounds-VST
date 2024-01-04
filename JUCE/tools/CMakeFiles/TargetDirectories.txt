@@ -1,0 +1,7 @@
+/Users/jeff/git/AudioSynthesiserDemo/JUCE/tools/CMakeFiles/install.dir
+/Users/jeff/git/AudioSynthesiserDemo/JUCE/tools/CMakeFiles/ALL_BUILD.dir
+/Users/jeff/git/AudioSynthesiserDemo/JUCE/tools/CMakeFiles/ZERO_CHECK.dir
+/Users/jeff/git/AudioSynthesiserDemo/JUCE/tools/modules/CMakeFiles/install.dir
+/Users/jeff/git/AudioSynthesiserDemo/JUCE/tools/extras/Build/CMakeFiles/install.dir
+/Users/jeff/git/AudioSynthesiserDemo/JUCE/tools/extras/Build/juceaide/CMakeFiles/juceaide.dir
+/Users/jeff/git/AudioSynthesiserDemo/JUCE/tools/extras/Build/juceaide/CMakeFiles/install.dir

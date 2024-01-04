@@ -1,0 +1,191 @@
+/*
+ * Copyright (C) 2024 Jeffrey N. Hagelberg
+ *
+ * Based on Juce Synthesizer example
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 3 as
+ * published by the Free Software Foundation.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+#include "AbstractMuseSampler.h"
+
+AbstractMuseSampler::AbstractMuseSampler(MuseSamplerLibHandlerPtr lib) {
+    m_samplerLib = lib;
+}
+
+void AbstractMuseSampler::renderNextBlock(juce::AudioBuffer<float> &outputAudio, const juce::MidiBuffer &inputMidi, int bufferStartSample, int numSamplesToAdd) {
+    // must set the sample rate before using this!
+    jassert (! exactlyEqual (m_sampleRate, 0.0));
+    jassert(m_samplerLib != nullptr);
+
+    if (m_track == nullptr || m_sampler == nullptr) {
+        //sampler or track has not been initialized
+        return;
+    }
+//    if(m_renderingMode == RenderingMode::NORMAL) {
+//        m_samplerLib->setPosition(m_sampler, 0);
+//    }
+    //for now, assuming 2 channels
+    //const int targetChannels = outputAudio.getNumChannels();
+    
+    //reset track first
+//    if (m_renderingMode == RenderingMode::NORMAL) {
+//        m_samplerLib->clearTrack(m_sampler, m_track);
+//    }
+    std::for_each (inputMidi.begin(),
+                   inputMidi.cend(),
+                   [&] (const MidiMessageMetadata& meta) {
+                        handleMidiEvent (meta.getMessage());
+            });
+    
+    //if the track is not finalized there will be no sound
+    m_samplerLib->finalizeTrack(m_sampler, m_track);
+
+    //resize buffer if needed
+    if (numSamplesToAdd > m_bufferSize) {
+        setBufferSize(numSamplesToAdd);
+    }
+    
+    //render events
+    if (m_samplerLib->process(m_sampler, m_bus, numSamplesToAdd) != ms_Result_OK) {
+        return ;
+    }
+    
+    extractOutputSamples(bufferStartSample, numSamplesToAdd, outputAudio);
+    
+    m_currentPosition += numSamplesToAdd;
+    //m_samplerLib->r
+//    m_samplerLib->setPosition(m_sampler, 0);
+}
+
+
+void AbstractMuseSampler::handleMidiEvent (const MidiMessage& m)
+{
+    //const int channel = m.getChannel();
+    if(m.isTimeSignatureMetaEvent()) {
+        m.getTimeSignatureInfo(m_timesig_numerator, m_timesig_denominator);
+    }
+    else if (m.isTempoMetaEvent()) {
+        double secsPerQuarterNote = m.getTempoSecondsPerQuarterNote();
+        m_beatsPerMinute = 60.0 / (m_timesig_denominator * secsPerQuarterNote);
+    }
+    else if (m.isNoteOn() || m.isNoteOff()) {
+        //delegate to sub class
+        this->handleMidiNoteOnNoteOff(m);
+    }
+    else if (m.isAllNotesOff() || m.isAllSoundOff()) {
+        if (m_sampler != nullptr) {
+            m_samplerLib->allNotesOff(m_sampler);
+        }
+    }
+    else if (m.isPitchWheel()) {
+        //TODO
+    }
+    else if (m.isAftertouch()) {
+        //TODO
+    }
+    else if (m.isChannelPressure()) {
+        //TODO
+    }
+    else if (m.isController())
+    {
+        //TODO
+    }
+    else if (m.isProgramChange())
+    {
+        //TODO
+    }
+}
+
+AbstractMuseSampler::~AbstractMuseSampler()
+{
+    if (!m_samplerLib || !m_sampler) {
+        return;
+    }
+
+    m_samplerLib->destroy(m_sampler);
+}
+
+void AbstractMuseSampler::onInstrumentChanged(const MuseSamplerInstrument& instrument) {
+   
+    if (m_track != nullptr) {
+        if (instrument.instrumentId == m_currentInstrumentId) {
+            return;
+        }
+        m_samplerLib->clearTrack(m_sampler, m_track);
+        m_samplerLib->finalizeTrack(m_sampler, m_track);
+        m_samplerLib->clearScore(m_sampler);
+    }
+    m_currentInstrumentId = instrument.instrumentId;
+    void* oldTrack = m_track;
+
+    ms_Track newTrack = m_samplerLib->addTrack(m_sampler, m_currentInstrumentId);
+    m_track = newTrack;
+    int i = 10;
+}
+
+
+void AbstractMuseSampler::onArticulationsChanged(const std::vector<Articulation> &articulations) {
+    uint64_t result = 0;
+    for(Articulation art : articulations) {
+        result |= art.articulation;
+    }
+    m_selectedArticulations = static_cast<ms_NoteArticulation>(result);
+}
+
+void AbstractMuseSampler::setCurrentPlaybackSampleRate(double sampleRate) {
+    if (approximatelyEqual(sampleRate, m_sampleRate)) {
+        return;
+    }
+    
+    m_sampleRate = sampleRate;
+    
+    if (!m_sampler) {
+        m_sampler = m_samplerLib->create();
+        
+        if (m_samplerLib->initSampler(m_sampler, m_sampleRate, RENDER_STEP, AUDIO_CHANNELS_COUNT) != ms_Result_OK) {
+            std::cerr << "Unable to init MuseSampler" << "\n";
+            return;
+        } else {
+            std::cerr << "Successfully initialized sampler" << "\n";
+        }
+        m_samplerLib->setPlaying(m_sampler, true);
+        setBufferSize(m_bufferSize);
+        m_bus._num_channels = AUDIO_CHANNELS_COUNT;
+        
+        m_internalBuffer[0] = m_leftChannel.data();
+        m_internalBuffer[1] = m_rightChannel.data();
+        m_bus._channels = m_internalBuffer.data();
+    }
+}
+
+void AbstractMuseSampler::setBufferSize(int size) {
+    m_bufferSize = size;
+    m_leftChannel.resize(size);
+    m_rightChannel.resize(size);
+    m_bus._num_data_pts = size;
+}
+
+void AbstractMuseSampler::extractOutputSamples(int startSample, int samples, AudioBuffer<float> &outputAudio)
+{
+    auto* leftBuffer  = outputAudio.getWritePointer (0, startSample);
+    auto* rightBuffer = outputAudio.getWritePointer (1, startSample);
+
+    for (auto sampleIndex = 0; sampleIndex < samples; ++sampleIndex) {
+        float leftChannelValue = m_leftChannel[sampleIndex];
+        float rightChannelValue = m_rightChannel[sampleIndex];
+
+        leftBuffer[sampleIndex] += leftChannelValue;
+        rightBuffer[sampleIndex] += rightChannelValue;
+    }
+}
+
