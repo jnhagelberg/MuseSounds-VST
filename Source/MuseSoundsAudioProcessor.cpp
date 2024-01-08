@@ -9,8 +9,10 @@
 
 #include "MuseSoundsAudioProcessor.h"
 #include "MuseSamplerResolver.h"
-MuseSoundsAudioProcesor::MuseSoundsAudioProcesor(MuseSamplerLibHandlerPtr samplerLib) {
- //   AudioProcessor (BusesProperties().withOutput ("Output", AudioChannelSet::stereo(), true)),
+MuseSoundsAudioProcesor::MuseSoundsAudioProcesor(MuseSamplerLibHandlerPtr samplerLib) :
+AudioProcessor (BusesProperties()
+                .withInput("Input", AudioChannelSet::stereo(), true)
+                .withOutput ("Output", AudioChannelSet::stereo(), true)) {
 //    libHandler(samplerLib),
 //    sampler(RealTimeMuseSampler(samplerLib)) {
     
@@ -94,6 +96,11 @@ int MuseSoundsAudioProcesor::getNumPrograms() {
  //   return instrumentList->size();
     return 1;
 }
+
+const String MuseSoundsAudioProcesor::getProgramName (int index) {
+    return "Random Instrument";
+}
+
 int MuseSoundsAudioProcesor::getCurrentProgram() {
    // log("Calling getCurrentProgram");
     int result = 0;
@@ -104,10 +111,7 @@ int MuseSoundsAudioProcesor::getCurrentProgram() {
 void MuseSoundsAudioProcesor::setCurrentProgram (int) {
     return;
 }
-const juce::String MuseSoundsAudioProcesor::getProgramName (int) {
-    //log("Calling getProgramName");
-    return "Test Program";
-}
+
 void MuseSoundsAudioProcesor::changeProgramName (int, const String&) {
     return;
 }

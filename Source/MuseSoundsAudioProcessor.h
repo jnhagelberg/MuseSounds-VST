@@ -14,7 +14,7 @@
 
 class MuseSoundsAudioProcesor final : public juce::AudioProcessor {
 public:
-    MuseSoundsAudioProcesor(/*MuseSamplerLibHandlerPtr samplerLib */);
+    MuseSoundsAudioProcesor(MuseSamplerLibHandlerPtr samplerLib);
     void releaseResources() override;
     
     //plugin settings
@@ -30,8 +30,8 @@ public:
     int getNumPrograms() override;
     int getCurrentProgram() override;
     void setCurrentProgram (int) override;
-    const String getProgramName (int) override;
     void changeProgramName (int, const String&) override;
+    const String getProgramName (int index) override;
     
     //state information
     void getStateInformation (MemoryBlock&) override;
@@ -43,6 +43,8 @@ public:
     void processBlock (juce::AudioBuffer<float>& buffer, MidiBuffer& midi) override;
     void processBlock (juce::AudioBuffer<double>& buffer, MidiBuffer& midi) override;
     bool supportsDoublePrecisionProcessing() const override;
+
+    
 private:
     template<class T>
     void process(juce::AudioBuffer<T>& buffer, MidiBuffer& midi);
@@ -51,6 +53,6 @@ private:
     //MuseSamplerLibHandlerPtr libHandler;
     //RealTimeMuseSampler sampler;
     //std::shared_ptr<InstrumentList> instrumentList = nullptr;
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MuseSoundsAudioProcesor)
+   JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MuseSoundsAudioProcesor)
 };
 #endif /* MuseSoundsAudioProcessor_h */
