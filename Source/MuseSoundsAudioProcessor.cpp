@@ -139,15 +139,14 @@ double MuseSoundsAudioProcesor::getTailLengthSeconds() const {
 //program  information
 int MuseSoundsAudioProcesor::getNumPrograms() {
     log("Calling getNumPrograms");
-    //int result =  instrumentList->size();
+    int result =  instrumentList->size();
     log("Exiting getNumPrograms");
-    //return result;
- //   return instrumentList->size();
-    return 1;
+    return result;
 }
 
 const String MuseSoundsAudioProcesor::getProgramName (int index) {
-    return "Random Instrument";
+    MuseSamplerInstrument inst = instrumentList->at(index);
+    return inst.instrumentPackageName + ": " + inst.instrumentName;
 }
 
 int MuseSoundsAudioProcesor::getCurrentProgram() {
@@ -192,7 +191,6 @@ String MuseSoundsAudioProcesor::getInfo(String &header, MidiMessageMetadata &md)
 template <typename Element>
 void MuseSoundsAudioProcesor::process (AudioBuffer<Element>& audioBufferToFill, MidiBuffer& midiMessages) {
     
-    return;
     if (midiMessages.isEmpty()) {
         return;
     }
