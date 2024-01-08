@@ -45,11 +45,6 @@ inline Colour getUIColourIfAvailable (LookAndFeel_V4::ColourScheme::UIColour uiC
     return fallback;
 }
 
-template<class T>
-static bool eq(T n1, T n2) {
-    return abs(n1 - n2) < .0000001;
-}
-
 //==============================================================================
 #if JUCE_MODULE_AVAILABLE_juce_gui_extra
  inline CodeEditorComponent::ColourScheme getDarkCodeEditorColourScheme()

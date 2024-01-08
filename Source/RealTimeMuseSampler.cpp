@@ -26,7 +26,7 @@ RealTimeMuseSampler::~RealTimeMuseSampler() {
     
 }
 
-void RealTimeMuseSampler::handleMidiNoteOnNoteOff(const juce::MidiMessage& message) {
+void RealTimeMuseSampler::handleMidiNoteOnNoteOff(const AudioPlayHead* playbackHead, const juce::MidiMessage& message) {
     int midiNoteNumber = message.getNoteNumber();
     float velocity = message.getFloatVelocity();
 

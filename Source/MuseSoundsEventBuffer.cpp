@@ -11,7 +11,7 @@
 
 
 void MuseSoundsEventBuffer::addEvent(std::shared_ptr<const MuseSoundsEvent> event) {
-    m_values.insert({event->midiTimestamp, event});
+    m_values.insert({event->timestampInSamples, event});
 }
 
 int MuseSoundsEventBuffer::size() {

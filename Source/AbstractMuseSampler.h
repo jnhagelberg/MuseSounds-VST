@@ -19,12 +19,16 @@ public:
     AbstractMuseSampler(MuseSamplerLibHandlerPtr lib);
     virtual ~AbstractMuseSampler() override;
     using samples_t = uint64_t;
-    void renderNextBlock (juce::AudioBuffer< float > &outputAudio, const juce::MidiBuffer &inputMidi, int bufferStartSample, int numSamplesToAdd);
+    void renderNextBlock (const AudioPlayHead* playbackHead, juce::AudioBuffer< float > &outputAudio, const juce::MidiBuffer &inputMidi, int bufferStartSample, int numSamplesToAdd);
+    void renderNextBlock (const AudioPlayHead* playbackHead, juce::AudioBuffer<double> &outputAudio, const juce::MidiBuffer &inputMidi, int bufferStartSample, int numSamplesToAdd);
     void setCurrentPlaybackSampleRate(double sampleRate);
     void onInstrumentChanged (const MuseSamplerInstrument &newInst) override;
     void onArticulationsChanged(const std::vector<Articulation> &articulations) override;
 protected:
-    virtual void handleMidiNoteOnNoteOff(const juce::MidiMessage & message) = 0;
+    template<class T>
+    void renderNextBlockInternal(const AudioPlayHead* playbackHead, juce::AudioBuffer<T> &outputAudio, const juce::MidiBuffer &inputMidi, int bufferStartSample, int numSamplesToAdd);
+                                 
+    virtual void handleMidiNoteOnNoteOff(const AudioPlayHead* playHead, const juce::MidiMessage & message) = 0;
     MuseSamplerLibHandlerPtr m_samplerLib = nullptr;
     ms_MuseSampler m_sampler = nullptr;
     ms_Track m_track = nullptr;
@@ -41,10 +45,12 @@ protected:
     double m_beatsPerMinute = 80.0; //default until MIDI tempo received
     long long m_currentPosition = 0;
     void setBufferSize(int size);
+    
     void extractOutputSamples(int startSample, int samples, AudioBuffer<float> &outputAudio);
-    void handleMidiEvent (const MidiMessage& m);
+    void handleMidiEvent (const AudioPlayHead* playbackHead, const MidiMessage& m);
     int m_timesig_numerator = 4;
     int m_timesig_denominator = 4;
+    bool m_samplerInitialized=false;
 };
 
 #endif /* AbstractMuseSampler_h */

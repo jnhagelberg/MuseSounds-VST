@@ -1,0 +1,116 @@
+//
+//  MuseSoundsAudioProcesorTest.cpp
+//  MuseSoundsExplorer
+//
+//  Created by Jeff Hagelberg on 1/7/24.
+//
+
+#include <stdio.h>
+
+#include <JuceHeader.h>
+
+#include "MuseSoundsAudioProcessor.h"
+class MuseSoundsAudioProcessorTest  : public juce::UnitTest
+{
+public:
+    MuseSoundsAudioProcessorTest()  : juce::UnitTest ("Tests for MuseSoundsAudioProcessor") {}
+    
+    void runTest() override
+    {
+        
+        this->beginTest ("testCreateProcessor");
+        testCreateProcessor();
+        
+        //in testing with LogicPro, sammplePosition always equals timeStamp
+        this->beginTest ("testCanProcessEventWithNoEvents");
+        //  testCanProcessEventWithNoEvents();
+        
+        this->beginTest ("testCanProcessEventWithOneEvent");
+        //     testCanProcessEventWithOneEvent();
+        
+        
+        this->beginTest ("testCanProcessEventWithTwoEvents");
+        //   testCanProcessEventWithTwoEvents();
+        
+        this->beginTest ("testCanProcessEventWithThreeEvents");
+        // testCanProcessEventWithThreeEvents();
+        
+    }
+    
+    //TODO: allow mocking of MuseSampler
+    
+    void testCreateProcessor() {
+        AudioProcessor * processor = createPluginFilter();
+        expectGreaterThan(processor->getNumPrograms(), 0);
+        delete processor;
+        Logger* current = Logger::getCurrentLogger();
+        Logger::setCurrentLogger(nullptr);
+        if (current != nullptr) {
+            delete current;
+        }
+    }
+    
+//    void testCanProcessEventWithNoEvents() {
+//        MidiBuffer midiBuffer;
+//        AudioBuffer<float> audioBuffer;
+//        MuseSoundsAudioProcesor processor;
+//        processor.processBlock(audioBuffer, midiBuffer);
+//    }
+//    
+//    void testCanProcessEventWithOneEvent() {
+//        uint8 velo = 17;
+//        juce::MidiMessage noteOnMessage = MidiMessage::noteOn (1, 5, velo);
+//        MidiBuffer midiBuffer;
+// 
+//        noteOnMessage.setTimeStamp(1.0);
+//        midiBuffer.addEvent(noteOnMessage, 1);
+//        
+//        AudioBuffer<float> audioBuffer;
+//        MuseSoundsAudioProcesor processor;
+//        processor.processBlock(audioBuffer, midiBuffer);
+//    }
+//    
+//    void testCanProcessEventWithTwoEvents() {
+//        uint8 velo = 17;
+//        MidiBuffer midiBuffer;
+//        juce::MidiMessage noteOnMessage = MidiMessage::noteOn (1, 5, velo);
+//        noteOnMessage.setTimeStamp(1.0);
+//        midiBuffer.addEvent(noteOnMessage, 1.0);
+//
+//        juce::MidiMessage noteOffMessage = MidiMessage::noteOn (1, 3, velo);
+//        noteOffMessage.setTimeStamp(2.0);
+//        midiBuffer.addEvent(noteOffMessage, 2);
+//
+//        
+//        AudioBuffer<float> audioBuffer;
+//        MuseSoundsAudioProcesor processor;
+//        processor.processBlock(audioBuffer, midiBuffer);
+//    }
+//    
+//    void testCanProcessEventWithThreeEvents() {
+//        uint8 velo = 17;
+//        MidiBuffer midiBuffer;
+//        
+//        juce::MidiMessage noteOnMessage = MidiMessage::noteOn (1, 5, velo);
+//        noteOnMessage.setTimeStamp(1.0);
+//        midiBuffer.addEvent(noteOnMessage, 1);
+//
+//        
+//        juce::MidiMessage noteOffMessage = MidiMessage::noteOn (1, 3, velo);
+//        noteOffMessage.setTimeStamp(2.0);
+//        midiBuffer.addEvent(noteOffMessage, 2);
+//        
+//        juce::MidiMessage noteOffMessage2 = MidiMessage::noteOn (3, 3, velo);
+//        noteOffMessage2.setTimeStamp(3.0);
+//        midiBuffer.addEvent(noteOffMessage, 3);
+//
+//        AudioBuffer<float> audioBuffer;
+//        MuseSoundsAudioProcesor processor;
+//        processor.processBlock(audioBuffer, midiBuffer);
+//    }
+};
+ 
+// Creating a static instance will automatically add the instance to the array
+// returned by UnitTest::getAllTests(), so the test will be included when you call
+// UnitTestRunner::runAllTests()
+static MuseSoundsAudioProcessorTest test;

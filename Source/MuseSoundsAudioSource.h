@@ -32,6 +32,7 @@ private:
     // this collects real-time midi messages from the midi input device, and
     // turns them into blocks that we can process in our audio callback
     MidiMessageCollector midiCollector;
+    void log(const String & message);
 
     // this represents the state of which keys on our on-screen keyboard are held
     // down. When the mouse is clicked on the keyboard component, this object also

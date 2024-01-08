@@ -30,17 +30,23 @@ int MuseSoundsEventGenerator::getTotalIncompleteEvents() const {
     return total;
 }
 
-bool MuseSoundsEventGenerator::canProcessEvent(const MidiMessage &event) const {
-    return event.isNoteOnOrOff();
-}
 
 /**
 * Events must be added in sequential order by timestamp
 */
-void MuseSoundsEventGenerator::processMidiMessage(const MidiMessage& m) {
-    jassert(canProcessEvent(m));
-    int channel = m.getChannel();
-    int midiNoteNumber = m.getNoteNumber();
+void MuseSoundsEventGenerator::processMidiMessage(uint64_t currentTimeInSamples, const MidiMessageMetadata& md) {
+   
+    MidiMessage message = md.getMessage();
+    if (message.isAllNotesOff()) {
+        finalize(currentTimeInSamples + md.samplePosition);
+        return;
+    }
+    if (! message.isNoteOnOrOff()) {
+        return;
+    }
+    int channel = message.getChannel();
+    int midiNoteNumber = message.getNoteNumber();
+    uint8 velo = message.getVelocity();
     map_ptr_type mapForChannel = incompleteEvents[channel];
     
     //initialize map for this channel if needed
@@ -49,14 +55,17 @@ void MuseSoundsEventGenerator::processMidiMessage(const MidiMessage& m) {
         mapForChannel = incompleteEvents[channel];
     }
     
-    if (m.isNoteOn()) {
-        if (!mapForChannel->contains(midiNoteNumber)) {
+    //The sample number in the MidiMessageMetadata is relative to the current time
+    //in samples.  We need to convert it to an absolute time.
+    uint64_t overallTime = currentTimeInSamples + md.samplePosition;
+    if (message.isNoteOn() && velo > 0) { //treat velo=0 as note off
+         if (!mapForChannel->contains(midiNoteNumber)) {
             std::shared_ptr<MuseSoundsEvent> newEvent = std::make_shared<MuseSoundsEvent>();
-            float velocity = m.getFloatVelocity();
-            newEvent->velocity = velocity;
+            newEvent->velocity = velo;
             newEvent->channel = channel;
-            newEvent->midiTimestamp = m.getTimeStamp();
+            newEvent->timestampInSamples = overallTime;
             newEvent->noteNumber = midiNoteNumber;
+             mapForChannel->set(midiNoteNumber, newEvent);
         }
         else {
             //note was already on.  Ignore the event
@@ -66,7 +75,8 @@ void MuseSoundsEventGenerator::processMidiMessage(const MidiMessage& m) {
         if (mapForChannel->contains(midiNoteNumber)) {
             //note was turned on.  Add event to buffer to turn it off
             std::shared_ptr<MuseSoundsEvent> event = mapForChannel->getReference(midiNoteNumber);
-            completeEvent(mapForChannel, event, m.getTimeStamp());
+            completeEvent(mapForChannel, event, overallTime);
+            mapForChannel->remove(midiNoteNumber);
         }
         else {
             //note was not on.  Nothing to do.
@@ -74,9 +84,9 @@ void MuseSoundsEventGenerator::processMidiMessage(const MidiMessage& m) {
     }
 }
 
-void MuseSoundsEventGenerator::completeEvent(map_ptr_type mapForChannel, std::shared_ptr<MuseSoundsEvent> event, double offTime) {
-    double duration = event->midiTimestamp - offTime;
-    event->midiDuration = duration;
+void MuseSoundsEventGenerator::completeEvent(map_ptr_type mapForChannel, std::shared_ptr<MuseSoundsEvent> event, uint64_t offTime) {
+    int duration = event->timestampInSamples - offTime;
+    event->durationInSamples = duration;
     this->bufferToUpdate->addEvent(event);
     mapForChannel->remove(event->noteNumber);
 }
@@ -84,7 +94,7 @@ void MuseSoundsEventGenerator::completeEvent(map_ptr_type mapForChannel, std::sh
 /**
 *  Add any unresolved events to the buffer
 */
-void MuseSoundsEventGenerator::finalize(double finalEventTime) {
+void MuseSoundsEventGenerator::finalize(uint64_t finalEventTime) {
     for(int channel = 0; channel < N_MIDI_CHANNELS; channel++) {
         map_ptr_type mapForChannel = incompleteEvents[channel];
         if (mapForChannel != NULL_MAP_POINTER) {

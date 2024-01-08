@@ -12,6 +12,6 @@ juce::String& operator<<(juce::String &strm, const MuseSoundsEvent &event) {
     return strm << "MuseSoundsEvent[noteNumber=" << event.noteNumber <<
     ", velocity=" << event.velocity <<
     ", channel=" << event.channel <<
-    ", midiTimestamp=" << event.midiTimestamp <<
-    ", midiDuration=" << event.midiDuration << "]";
+    ", midiTimestamp=" << event.timestampInSamples <<
+    ", midiDuration=" << event.durationInSamples << "]";
 }

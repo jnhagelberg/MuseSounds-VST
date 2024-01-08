@@ -25,7 +25,7 @@ public:
     RealTimeMuseSampler(MuseSamplerLibHandlerPtr lib);
     ~RealTimeMuseSampler() override ;
 protected:
-    void handleMidiNoteOnNoteOff(const juce::MidiMessage& message) override;
+    void handleMidiNoteOnNoteOff(const AudioPlayHead* playHead, const juce::MidiMessage& message) override;
 };
 
 #endif /* MuseSampler_h */

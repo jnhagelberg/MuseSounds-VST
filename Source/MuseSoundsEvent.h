@@ -23,58 +23,42 @@ struct MuseSoundsEvent {
         
     }
     
-    MuseSoundsEvent(double ts, double duration, int midiChannel, int midiNoteNumber, float velo) :
+    MuseSoundsEvent(uint64_t ts, int duration, int midiChannel, int midiNoteNumber, uint8 velo) :
         noteNumber(midiNoteNumber),
         velocity(velo),
         channel(midiChannel),
-        midiTimestamp(ts),
-        midiDuration(duration)
+        timestampInSamples(ts),
+        durationInSamples(duration)
     {
         
     }
     
     int noteNumber;
-    float velocity;
+    uint8 velocity;
     int channel;
     
-    //==============================================================================
-    /** Returns the timestamp associated with this message.
-
-        The exact meaning of this time and its units will vary, as messages are used in
-        a variety of different contexts.
-
-        If you're getting the message from a midi file, this could be a time in seconds, or
-        a number of ticks - see MidiFile::convertTimestampTicksToSeconds().
-
-        If the message is being used in a MidiBuffer, it might indicate the number of
-        audio samples from the start of the buffer.
-
-        If the message was created by a MidiInput, see MidiInputCallback::handleIncomingMidiMessage()
-        for details of the way that it initialises this value.
-
-        @see setTimeStamp, addToTimeStamp
-    */
-    double midiTimestamp;
+    //absolute timestamp in units of audio samplers
+    uint64_t timestampInSamples;
     
-    //duration in the same units as the timestamp
-    double midiDuration;
+    //duration in terms of audio samples
+    int durationInSamples;
     
     //Overloads < for use in sorting
     bool operator<(const MuseSoundsEvent& other) const noexcept  {
-        return midiTimestamp <  other.midiTimestamp;
+        return timestampInSamples <  other.timestampInSamples;
     }
     
     bool operator>(const MuseSoundsEvent& other) const noexcept  {
-        return midiTimestamp > other.midiTimestamp;
+        return timestampInSamples > other.timestampInSamples;
     }
   
     bool operator==(const MuseSoundsEvent& other) const noexcept {
         return
         noteNumber == other.noteNumber &&
-        eq(velocity, other.velocity) &&
+        velocity == other.velocity &&
         channel == other.channel &&
-        eq(midiTimestamp,other.midiTimestamp) &&
-        eq(midiDuration, other.midiDuration);
+        timestampInSamples == other.timestampInSamples &&
+        durationInSamples == other.durationInSamples;
     }
 private:
     friend juce::String& operator<<(juce::String&, const MuseSoundsEvent&);

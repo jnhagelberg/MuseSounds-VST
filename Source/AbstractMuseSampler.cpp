@@ -20,13 +20,18 @@
 
 AbstractMuseSampler::AbstractMuseSampler(MuseSamplerLibHandlerPtr lib) {
     m_samplerLib = lib;
+    m_sampler = m_samplerLib->create();
 }
-
-void AbstractMuseSampler::renderNextBlock(juce::AudioBuffer<float> &outputAudio, const juce::MidiBuffer &inputMidi, int bufferStartSample, int numSamplesToAdd) {
+void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juce::AudioBuffer<float> &outputAudio, const juce::MidiBuffer &inputMidi, int bufferStartSample, int numSamplesToAdd) {
+  
     // must set the sample rate before using this!
     jassert (! exactlyEqual (m_sampleRate, 0.0));
     jassert(m_samplerLib != nullptr);
 
+    if (m_sampleRate <= 0) {
+        //not initialized
+        return;
+    }
     if (m_track == nullptr || m_sampler == nullptr) {
         //sampler or track has not been initialized
         return;
@@ -44,7 +49,8 @@ void AbstractMuseSampler::renderNextBlock(juce::AudioBuffer<float> &outputAudio,
     std::for_each (inputMidi.begin(),
                    inputMidi.cend(),
                    [&] (const MidiMessageMetadata& meta) {
-                        handleMidiEvent (meta.getMessage());
+                    
+                        handleMidiEvent (playbackHead, meta.getMessage());
             });
     
     //if the track is not finalized there will be no sound
@@ -68,7 +74,7 @@ void AbstractMuseSampler::renderNextBlock(juce::AudioBuffer<float> &outputAudio,
 }
 
 
-void AbstractMuseSampler::handleMidiEvent (const MidiMessage& m)
+void AbstractMuseSampler::handleMidiEvent (const AudioPlayHead* playbackHead, const MidiMessage& m)
 {
     //const int channel = m.getChannel();
     if(m.isTimeSignatureMetaEvent()) {
@@ -80,7 +86,7 @@ void AbstractMuseSampler::handleMidiEvent (const MidiMessage& m)
     }
     else if (m.isNoteOn() || m.isNoteOff()) {
         //delegate to sub class
-        this->handleMidiNoteOnNoteOff(m);
+        this->handleMidiNoteOnNoteOff(playbackHead, m);
     }
     else if (m.isAllNotesOff() || m.isAllSoundOff()) {
         if (m_sampler != nullptr) {
@@ -149,8 +155,7 @@ void AbstractMuseSampler::setCurrentPlaybackSampleRate(double sampleRate) {
     
     m_sampleRate = sampleRate;
     
-    if (!m_sampler) {
-        m_sampler = m_samplerLib->create();
+    if (!m_samplerInitialized) {
         
         if (m_samplerLib->initSampler(m_sampler, m_sampleRate, RENDER_STEP, AUDIO_CHANNELS_COUNT) != ms_Result_OK) {
             std::cerr << "Unable to init MuseSampler" << "\n";
@@ -165,6 +170,7 @@ void AbstractMuseSampler::setCurrentPlaybackSampleRate(double sampleRate) {
         m_internalBuffer[0] = m_leftChannel.data();
         m_internalBuffer[1] = m_rightChannel.data();
         m_bus._channels = m_internalBuffer.data();
+        m_samplerInitialized = true;
     }
 }
 
@@ -177,6 +183,7 @@ void AbstractMuseSampler::setBufferSize(int size) {
 
 void AbstractMuseSampler::extractOutputSamples(int startSample, int samples, AudioBuffer<float> &outputAudio)
 {
+    //TBD - might be able to support double precision processing
     auto* leftBuffer  = outputAudio.getWritePointer (0, startSample);
     auto* rightBuffer = outputAudio.getWritePointer (1, startSample);
 
