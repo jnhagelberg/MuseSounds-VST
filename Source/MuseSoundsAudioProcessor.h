@@ -50,8 +50,8 @@ private:
     void process(juce::AudioBuffer<T>& buffer, MidiBuffer& midi);
     void log(const String &message) const;
     String getInfo(String &header, MidiMessageMetadata &md);
-    //MuseSamplerLibHandlerPtr libHandler;
-    //RealTimeMuseSampler sampler;
+    MuseSamplerLibHandlerPtr libHandler;
+    RealTimeMuseSampler sampler;
     //std::shared_ptr<InstrumentList> instrumentList = nullptr;
    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MuseSoundsAudioProcesor)
 };

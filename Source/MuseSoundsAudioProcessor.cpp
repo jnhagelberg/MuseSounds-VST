@@ -9,12 +9,14 @@
 
 #include "MuseSoundsAudioProcessor.h"
 #include "MuseSamplerResolver.h"
+#include "Utilities.h"
+
 MuseSoundsAudioProcesor::MuseSoundsAudioProcesor(MuseSamplerLibHandlerPtr samplerLib) :
 AudioProcessor (BusesProperties()
                 .withInput("Input", AudioChannelSet::stereo(), true)
-                .withOutput ("Output", AudioChannelSet::stereo(), true)) {
-//    libHandler(samplerLib),
-//    sampler(RealTimeMuseSampler(samplerLib)) {
+                .withOutput ("Output", AudioChannelSet::stereo(), true)),
+        libHandler(samplerLib),
+        sampler(RealTimeMuseSampler(samplerLib)) {
     
    log("Entering MuseSoundsAudioProcesor constructor");
 
@@ -57,12 +59,58 @@ log("Calling releaseResources");
 //    }
 }
 
+
 bool MuseSoundsAudioProcesor::isBusesLayoutSupported (const BusesLayout& layouts) const  {
-    if (layouts.getMainOutputChannels() > 2) {
+    log("Checking if layout supported:");
+    int nInputBuses = layouts.inputBuses.size();
+    int nOutputBuses = layouts.outputBuses.size();
+    log("Input Buses: " + String(nInputBuses));
+    log("Output Buses: " + String(nOutputBuses));
+            
+    log("Main Output Channels: " + String(layouts.getMainOutputChannels()));
+    log("Main Input Channels: " + String(layouts.getMainInputChannels()));
+        
+    for(int i = 0; i < nInputBuses; i++) {
+        int nChannels = layouts.getNumChannels(true, i);
+        log("Channels for input bus " + String(i) + ": " + String(nChannels));
+        
+    }
+
+    for(int i = 0; i < nOutputBuses; i++) {
+        int nChannels = layouts.getNumChannels(false, i);
+        log("Channels for input bus " + String(i) + ": " + String(nChannels));
+    }
+
+        
+    bool isMonoOutput = layouts.getMainOutputChannelSet() == AudioChannelSet::mono();
+    bool isStereoOutput = layouts.getMainOutputChannelSet() == AudioChannelSet::stereo();
+    bool isMonoInput = layouts.getMainInputChannelSet() == AudioChannelSet::mono();
+    bool isStereoInput = layouts.getMainInputChannelSet() == AudioChannelSet::stereo();
+    
+    bool isFivePointOne = layouts.getMainOutputChannelSet() == AudioChannelSet::create5point1();
+
+    log(String("MonoInput: ") + toString(isMonoInput));
+    log(String("StereoInput: ") + toString(isStereoInput));
+    log(String("MonoOutput: ") + toString(isMonoOutput));
+    log(String("StereoOutput: ") + toString(isStereoOutput));
+    log(String("5.1: ") + toString(isFivePointOne));
+
+    if ((isMonoInput && isMonoOutput) || (isStereoInput && isStereoOutput)) {
+        log("Returning true");
+        return true;
+    }
+    log("Returning false");
+    return false;
+    
+    if (layouts.inputBuses.size() != 1) {
+        log("Returning false");
         return false;
     }
-    return layouts.inputBuses.size() == 1;
+    log("Returning true");
+    return true;
 }
+        
+
 
 AudioProcessorEditor* MuseSoundsAudioProcesor::createEditor() {
   //  log("Calling createEditor");

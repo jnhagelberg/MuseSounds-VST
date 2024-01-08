@@ -45,6 +45,10 @@ inline Colour getUIColourIfAvailable (LookAndFeel_V4::ColourScheme::UIColour uiC
     return fallback;
 }
 
+inline String toString(bool b) {
+    return b ? String("true") : String("false");
+}
+
 //==============================================================================
 #if JUCE_MODULE_AVAILABLE_juce_gui_extra
  inline CodeEditorComponent::ColourScheme getDarkCodeEditorColourScheme()
