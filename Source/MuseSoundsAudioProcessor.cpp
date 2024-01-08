@@ -22,8 +22,8 @@ AudioProcessor (BusesProperties()
 
     instrumentList = std::make_shared<InstrumentList>(MuseSamplerResolver::readInstrumentList(samplerLib));
     
-//    MuseSamplerInstrument randomInst = instrumentList->at(0);
-//    sampler.onInstrumentChanged(randomInst);
+    MuseSamplerInstrument randomInst = instrumentList->at(0);
+    sampler.onInstrumentChanged(randomInst);
     //TODO: make sample lib pointer a Singleton
     //  this->addParameter(th)
         
