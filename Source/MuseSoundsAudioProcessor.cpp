@@ -16,7 +16,7 @@ AudioProcessor (BusesProperties()
 //    libHandler(samplerLib),
 //    sampler(RealTimeMuseSampler(samplerLib)) {
     
-   // log("Entering MuseSoundsAudioProcesor constructor");
+   log("Entering MuseSoundsAudioProcesor constructor");
 
 //    instrumentList = std::make_shared<InstrumentList>(MuseSamplerResolver::readInstrumentList(samplerLib));
     
@@ -25,17 +25,17 @@ AudioProcessor (BusesProperties()
     //TODO: make sample lib pointer a Singleton
     //  this->addParameter(th)
         
-//    File logFile("/tmp/muses-sounds.log");
-//    FileLogger* logger = new FileLogger(logFile, "Hello!");
-//    Logger::setCurrentLogger(logger);
-//    log("Exiting MuseSoundsAudioProcesor constructor");
+    File logFile("/tmp/muses-sounds.log");
+    FileLogger* logger = new FileLogger(logFile, "Hello!");
+    Logger::setCurrentLogger(logger);
+    log("Exiting MuseSoundsAudioProcesor constructor");
 }
 
 
 void MuseSoundsAudioProcesor::prepareToPlay (double sampleRate, int) {
- //   log("Entering prepareToPlay");
+    log("Entering prepareToPlay");
 //    sampler.setCurrentPlaybackSampleRate(sampleRate);
- //   log("Exiting prepareToPlay");
+    log("Exiting prepareToPlay");
 }
 
 bool MuseSoundsAudioProcesor::supportsDoublePrecisionProcessing() const {
@@ -44,12 +44,12 @@ bool MuseSoundsAudioProcesor::supportsDoublePrecisionProcessing() const {
 }
 
 void MuseSoundsAudioProcesor::log(const String& message) const {
-   // Logger::getCurrentLogger()->writeToLog(message);
+    Logger::getCurrentLogger()->writeToLog(message);
 }
 
 //called after playback has stopped
 void MuseSoundsAudioProcesor::releaseResources() {
-//    log("Calling releaseResources");
+log("Calling releaseResources");
 //    Logger* logger = Logger::getCurrentLogger();
 //    Logger::setCurrentLogger(nullptr);
 //    if (logger != nullptr) {
@@ -58,9 +58,10 @@ void MuseSoundsAudioProcesor::releaseResources() {
 }
 
 bool MuseSoundsAudioProcesor::isBusesLayoutSupported (const BusesLayout& layouts) const  {
-    //    return layouts.getMainOutputChannelSet() == AudioChannelSet::mono()
-    //        || layouts.getMainOutputChannelSet() == AudioChannelSet::stereo();
-    return true;
+    if (layouts.getMainOutputChannels() > 2) {
+        return false;
+    }
+    return layouts.inputBuses.size() == 1;
 }
 
 AudioProcessorEditor* MuseSoundsAudioProcesor::createEditor() {
@@ -89,9 +90,9 @@ double MuseSoundsAudioProcesor::getTailLengthSeconds() const {
 }
 //program  information
 int MuseSoundsAudioProcesor::getNumPrograms() {
-    //log("Calling getNumPrograms");
+    log("Calling getNumPrograms");
     //int result =  instrumentList->size();
-    //log("Exiting getNumPrograms");
+    log("Exiting getNumPrograms");
     //return result;
  //   return instrumentList->size();
     return 1;
@@ -102,9 +103,9 @@ const String MuseSoundsAudioProcesor::getProgramName (int index) {
 }
 
 int MuseSoundsAudioProcesor::getCurrentProgram() {
-   // log("Calling getCurrentProgram");
+    log("Calling getCurrentProgram");
     int result = 0;
-    //log("Exiting getCurrentProgram");
+    log("Exiting getCurrentProgram");
     return result;
     
 }
@@ -127,9 +128,9 @@ void MuseSoundsAudioProcesor::processBlock(juce::AudioBuffer<double>& buffer, Mi
     return;
 }
 void MuseSoundsAudioProcesor::processBlock (AudioBuffer<float>& buffer, MidiBuffer& midi) {
-    //log("Calling processBlock");
+    log("Calling processBlock");
     //process(buffer, midi);
-    //log("Existing processBlock");
+    log("Existing processBlock");
     return;
 }
 
