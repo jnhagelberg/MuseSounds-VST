@@ -9,7 +9,7 @@
 
 #include "MuseSoundsAudioProcessor.h"
 #include "MuseSamplerResolver.h"
-MuseSoundsAudioProcesor::MuseSoundsAudioProcesor(/*MuseSamplerLibHandlerPtr samplerLib */) {
+MuseSoundsAudioProcesor::MuseSoundsAudioProcesor(MuseSamplerLibHandlerPtr samplerLib) {
  //   AudioProcessor (BusesProperties().withOutput ("Output", AudioChannelSet::stereo(), true)),
 //    libHandler(samplerLib),
 //    sampler(RealTimeMuseSampler(samplerLib)) {
@@ -210,8 +210,8 @@ void MuseSoundsAudioProcesor::process (AudioBuffer<Element>& audioBufferToFill, 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
    
-   // MuseSamplerResolver resolver;
-   // resolver.init();
-   // MuseSamplerLibHandlerPtr handler =  resolver.getMuseSoundsLibPointer();
-    return new MuseSoundsAudioProcesor();
+   MuseSamplerResolver resolver;
+   resolver.init();
+   MuseSamplerLibHandlerPtr handler =  resolver.getMuseSoundsLibPointer();
+    return new MuseSoundsAudioProcesor(handler);
 }
