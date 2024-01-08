@@ -41,7 +41,7 @@ public:
     void prepareToPlay (double sampleRate, int) override;
     juce::AudioProcessorEditor* createEditor() override;
     void processBlock (juce::AudioBuffer<float>& buffer, MidiBuffer& midi) override;
-    void processBlock (juce::AudioBuffer<double>& buffer, MidiBuffer& midi) override;
+    //void processBlock (juce::AudioBuffer<double>& buffer, MidiBuffer& midi) override;
     bool supportsDoublePrecisionProcessing() const override;
 
     

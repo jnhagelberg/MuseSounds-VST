@@ -42,7 +42,7 @@ void MuseSoundsAudioProcesor::prepareToPlay (double sampleRate, int) {
 
 bool MuseSoundsAudioProcesor::supportsDoublePrecisionProcessing() const {
  //   log("Calling supportsDoublePrecisionProcessing");
-    return true;
+    return false;
 }
 
 void MuseSoundsAudioProcesor::log(const String& message) const {
@@ -172,9 +172,9 @@ void MuseSoundsAudioProcesor::setStateInformation (const void*, int) {
     return;
 }
 
-void MuseSoundsAudioProcesor::processBlock(juce::AudioBuffer<double>& buffer, MidiBuffer& midi) {
-    return;
-}
+//void MuseSoundsAudioProcesor::processBlock(juce::AudioBuffer<double>& buffer, MidiBuffer& midi) {
+//    return;
+//}
 void MuseSoundsAudioProcesor::processBlock (AudioBuffer<float>& buffer, MidiBuffer& midi) {
     log("Calling processBlock");
     //process(buffer, midi);
