@@ -20,7 +20,7 @@ AudioProcessor (BusesProperties()
     
    log("Entering MuseSoundsAudioProcesor constructor");
 
-//    instrumentList = std::make_shared<InstrumentList>(MuseSamplerResolver::readInstrumentList(samplerLib));
+    instrumentList = std::make_shared<InstrumentList>(MuseSamplerResolver::readInstrumentList(samplerLib));
     
 //    MuseSamplerInstrument randomInst = instrumentList->at(0);
 //    sampler.onInstrumentChanged(randomInst);

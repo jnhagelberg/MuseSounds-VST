@@ -52,7 +52,7 @@ private:
     String getInfo(String &header, MidiMessageMetadata &md);
     MuseSamplerLibHandlerPtr libHandler;
     RealTimeMuseSampler sampler;
-    //std::shared_ptr<InstrumentList> instrumentList = nullptr;
+    std::shared_ptr<InstrumentList> instrumentList = nullptr;
    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MuseSoundsAudioProcesor)
 };
 #endif /* MuseSoundsAudioProcessor_h */
