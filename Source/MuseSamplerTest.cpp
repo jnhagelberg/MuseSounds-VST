@@ -48,6 +48,12 @@ public:
         
         this->beginTest ("setInstrumentChangeIsNoopWhenSampleRateUnSet");
         setInstrumentChangeIsNoopWhenSampleRateUnSet();
+        
+        this->beginTest ("setInstrumentChangeWhenSampleRateSet");
+        setInstrumentChangeWhenSampleRateSet();
+        
+        this->beginTest ("setInstrumentChangeWhenSampleRateUnSet");
+        setInstrumentChangeWhenSampleRateUnSet();
     }
     
     void testInitiallySetSampleRateWithNoInstrumentSet() {
@@ -170,6 +176,37 @@ public:
         expect(!sampler->isTrackInitialized());
     }
 
+    
+    void setInstrumentChangeWhenSampleRateSet() {
+        std::shared_ptr<RealTimeMuseSampler> sampler = createSampler();
+        expectEquals(sampler->getSelectedInstrumentId(), -1);
+        sampler->setCurrentPlaybackSampleRate(41000);
+        expect(sampler->isSamplerInitialized());
+        expect(!sampler->isTrackInitialized());
+        expectEquals(sampler->getSelectedInstrumentId(), -1);
+        sampler->onInstrumentChanged(list.at(0));
+        expectEquals(sampler->getSelectedInstrumentId(), list.at(0).instrumentId);
+        expect(sampler->isSamplerInitialized());
+        expect(sampler->isTrackInitialized());
+        sampler->onInstrumentChanged(list.at(1));
+        expectEquals(sampler->getSelectedInstrumentId(), list.at(1).instrumentId);
+        expect(sampler->isSamplerInitialized());
+        expect(sampler->isTrackInitialized());
+    }
+    
+    void setInstrumentChangeWhenSampleRateUnSet() {
+        std::shared_ptr<RealTimeMuseSampler> sampler = createSampler();
+        expectEquals(sampler->getSelectedInstrumentId(), -1);
+        sampler->onInstrumentChanged(list.at(0));
+        expectEquals(sampler->getSelectedInstrumentId(), list.at(0).instrumentId);
+        expect(!sampler->isSamplerInitialized());
+        expect(!sampler->isTrackInitialized());
+        sampler->onInstrumentChanged(list.at(1));
+        expectEquals(sampler->getSelectedInstrumentId(), list.at(1).instrumentId);
+        expect(!sampler->isSamplerInitialized());
+        expect(!sampler->isTrackInitialized());
+    }
+    
     std::shared_ptr<RealTimeMuseSampler> createSampler() {
 
         return std::make_shared<RealTimeMuseSampler>(ptr);

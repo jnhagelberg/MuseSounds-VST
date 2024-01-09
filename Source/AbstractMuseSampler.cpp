@@ -23,6 +23,8 @@ AbstractMuseSampler::AbstractMuseSampler(MuseSamplerLibHandlerPtr lib) {
 }
 void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juce::AudioBuffer<float> &outputAudio, const juce::MidiBuffer &inputMidi, int bufferStartSample, int numSamplesToAdd) {
     
+    return;
+    
     // must set the sample rate before using this!
     jassert (! exactlyEqual (m_sampleRate, 0.0));
     jassert(m_samplerLib != nullptr);
@@ -31,16 +33,9 @@ void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juc
         //sampler or track has not been initialized
         return;
     }
-//    if(m_renderingMode == RenderingMode::NORMAL) {
-//        m_samplerLib->setPosition(m_sampler, 0);
-//    }
-    //for now, assuming 2 channels
-    //const int targetChannels = outputAudio.getNumChannels();
+
+    Logger::getCurrentLogger()->writeToLog("AbstractMuseSampler::renderNextBlock called");
     
-    //reset track first
-//    if (m_renderingMode == RenderingMode::NORMAL) {
-//        m_samplerLib->clearTrack(m_sampler, m_track);
-//    }
     std::for_each (inputMidi.begin(),
                    inputMidi.cend(),
                    [&] (const MidiMessageMetadata& meta) {
@@ -71,6 +66,7 @@ void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juc
 
 void AbstractMuseSampler::handleMidiEvent (const AudioPlayHead* playbackHead, const MidiMessage& m)
 {
+    return;
     //const int channel = m.getChannel();
     if(m.isTimeSignatureMetaEvent()) {
         m.getTimeSignatureInfo(m_timesig_numerator, m_timesig_denominator);
@@ -206,6 +202,7 @@ void AbstractMuseSampler::setBufferSize(int size) {
 
 void AbstractMuseSampler::extractOutputSamples(int startSample, int samples, AudioBuffer<float> &outputAudio)
 {
+    
     bool isMono = outputAudio.getNumChannels() == 1;
     
     //TBD - might be able to support double precision processing
@@ -222,7 +219,7 @@ void AbstractMuseSampler::extractOutputSamples(int startSample, int samples, Aud
 
         if (isMono) {
             //for mono use the average of the sample values
-            float value = (leftChannelValue + rightChannelValue) / 2.0;
+            float value = (leftChannelValue + rightChannelValue) / 2.0f;
             leftBuffer[sampleIndex] += leftChannelValue;
         }
         else {
