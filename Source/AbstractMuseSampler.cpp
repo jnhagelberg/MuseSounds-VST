@@ -20,18 +20,13 @@
 
 AbstractMuseSampler::AbstractMuseSampler(MuseSamplerLibHandlerPtr lib) {
     m_samplerLib = lib;
-    m_sampler = m_samplerLib->create();
 }
 void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juce::AudioBuffer<float> &outputAudio, const juce::MidiBuffer &inputMidi, int bufferStartSample, int numSamplesToAdd) {
-  
+    
     // must set the sample rate before using this!
     jassert (! exactlyEqual (m_sampleRate, 0.0));
     jassert(m_samplerLib != nullptr);
 
-    if (m_sampleRate <= 0) {
-        //not initialized
-        return;
-    }
     if (m_track == nullptr || m_sampler == nullptr) {
         //sampler or track has not been initialized
         return;
@@ -121,23 +116,7 @@ AbstractMuseSampler::~AbstractMuseSampler()
     m_samplerLib->destroy(m_sampler);
 }
 
-void AbstractMuseSampler::onInstrumentChanged(const MuseSamplerInstrument& instrument) {
-   
-    if (m_track != nullptr) {
-        if (instrument.instrumentId == m_currentInstrumentId) {
-            return;
-        }
-        m_samplerLib->clearTrack(m_sampler, m_track);
-        m_samplerLib->finalizeTrack(m_sampler, m_track);
-        m_samplerLib->clearScore(m_sampler);
-    }
-    m_currentInstrumentId = instrument.instrumentId;
-    void* oldTrack = m_track;
 
-    ms_Track newTrack = m_samplerLib->addTrack(m_sampler, m_currentInstrumentId);
-    m_track = newTrack;
-    int i = 10;
-}
 
 
 void AbstractMuseSampler::onArticulationsChanged(const std::vector<Articulation> &articulations) {
@@ -152,18 +131,28 @@ void AbstractMuseSampler::setCurrentPlaybackSampleRate(double sampleRate) {
     if (approximatelyEqual(sampleRate, m_sampleRate)) {
         return;
     }
-    
+    m_sampler = m_samplerLib->create();
+    double oldSampleRate =m_sampleRate;
     m_sampleRate = sampleRate;
     
-    if (!m_samplerInitialized) {
-        
-        if (m_samplerLib->initSampler(m_sampler, m_sampleRate, RENDER_STEP, AUDIO_CHANNELS_COUNT) != ms_Result_OK) {
-            std::cerr << "Unable to init MuseSampler" << "\n";
-            return;
-        } else {
-            std::cerr << "Successfully initialized sampler" << "\n";
-        }
-        m_samplerLib->setPlaying(m_sampler, true);
+    if (m_samplerLib->initSampler(m_sampler, m_sampleRate, RENDER_STEP, AUDIO_CHANNELS_COUNT) != ms_Result_OK) {
+        std::cerr << "Unable to init MuseSampler" << "\n";
+        return;
+    } else {
+        std::cerr << "Successfully initialized sampler using sample rate " << sampleRate << "\n";
+    }
+    
+    m_samplerLib->setPlaying(m_sampler, true);
+
+    //we have created a new sampler.  If there was a track before it
+    //is now invalid.
+    if(m_currentInstrumentId >= 0) {
+        //initialize track now that we know the sample rate
+        setupTrack();
+    }
+    
+    if (! m_samplerInitialized) {
+
         setBufferSize(m_bufferSize);
         m_bus._num_channels = AUDIO_CHANNELS_COUNT;
         
@@ -172,6 +161,40 @@ void AbstractMuseSampler::setCurrentPlaybackSampleRate(double sampleRate) {
         m_bus._channels = m_internalBuffer.data();
         m_samplerInitialized = true;
     }
+}
+
+int AbstractMuseSampler::getSelectedInstrumentId() const {
+    return m_currentInstrumentId;
+}
+bool AbstractMuseSampler::isTrackInitialized() const {
+    return m_track != nullptr;
+}
+bool AbstractMuseSampler::isSamplerInitialized() const {
+    return m_sampler != nullptr;
+}
+
+void AbstractMuseSampler::setupTrack() {
+    if (m_track != nullptr) {
+        m_samplerLib->clearTrack(m_sampler, m_track);
+        m_samplerLib->finalizeTrack(m_sampler, m_track);
+        m_samplerLib->clearScore(m_sampler);
+    }
+    m_track = m_samplerLib->addTrack(m_sampler, m_currentInstrumentId);
+}
+
+void AbstractMuseSampler::onInstrumentChanged(const MuseSamplerInstrument& instrument) {
+
+    if(instrument.instrumentId == m_currentInstrumentId) {
+        //nothing to do
+        return;
+    }
+    m_currentInstrumentId = instrument.instrumentId;
+    if (m_sampler == nullptr) {
+        //cannot set up track -- sampler has not bee initialized.
+        //defer initialization to when the sample rate is set
+        return;
+    }
+    setupTrack();
 }
 
 void AbstractMuseSampler::setBufferSize(int size) {

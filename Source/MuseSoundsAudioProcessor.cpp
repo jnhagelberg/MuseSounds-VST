@@ -37,7 +37,7 @@ AudioProcessor (BusesProperties()
 
 void MuseSoundsAudioProcesor::prepareToPlay (double sampleRate, int) {
     log("Entering prepareToPlay");
-//    sampler.setCurrentPlaybackSampleRate(sampleRate);
+    sampler.setCurrentPlaybackSampleRate(sampleRate);
     log("Exiting prepareToPlay");
 }
 
@@ -172,9 +172,6 @@ void MuseSoundsAudioProcesor::setStateInformation (const void*, int) {
     return;
 }
 
-//void MuseSoundsAudioProcesor::processBlock(juce::AudioBuffer<double>& buffer, MidiBuffer& midi) {
-//    return;
-//}
 void MuseSoundsAudioProcesor::processBlock (AudioBuffer<float>& buffer, MidiBuffer& midi) {
     log("Calling processBlock");
     process(buffer, midi);

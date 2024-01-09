@@ -24,6 +24,9 @@ public:
     void setCurrentPlaybackSampleRate(double sampleRate);
     void onInstrumentChanged (const MuseSamplerInstrument &newInst) override;
     void onArticulationsChanged(const std::vector<Articulation> &articulations) override;
+    bool isTrackInitialized() const;
+    bool isSamplerInitialized() const;
+    int getSelectedInstrumentId() const;
 protected:
     template<class T>
     void renderNextBlockInternal(const AudioPlayHead* playbackHead, juce::AudioBuffer<T> &outputAudio, const juce::MidiBuffer &inputMidi, int bufferStartSample, int numSamplesToAdd);
@@ -51,6 +54,8 @@ protected:
     int m_timesig_numerator = 4;
     int m_timesig_denominator = 4;
     bool m_samplerInitialized=false;
+    void setupTrack();
+
 };
 
 #endif /* AbstractMuseSampler_h */
