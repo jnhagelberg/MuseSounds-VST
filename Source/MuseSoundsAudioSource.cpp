@@ -13,8 +13,8 @@ MuseSoundsAudioSource::MuseSoundsAudioSource (MuseSamplerLibHandlerPtr samplerLi
 
 void MuseSoundsAudioSource::prepareToPlay (int /*samplesPerBlockExpected*/, double sampleRate) {
     midiCollector.reset (sampleRate);
-
-    sampler.setCurrentPlaybackSampleRate (sampleRate);
+    
+    sampler.setCurrentPlaybackSampleRate (2, 512, sampleRate);
 }
     
 RealTimeMuseSampler* MuseSoundsAudioSource::getSampler() {

@@ -35,9 +35,11 @@ AudioProcessor (BusesProperties()
 }
 
 
-void MuseSoundsAudioProcesor::prepareToPlay (double sampleRate, int) {
+void MuseSoundsAudioProcesor::prepareToPlay (double sampleRate, int expectedSamplesPerBlock) {
     log("Entering prepareToPlay");
-    sampler.setCurrentPlaybackSampleRate(sampleRate);
+    //int nOutputChannels = getBusesLayout().getNumChannels(false, 0);
+    
+    sampler.setCurrentPlaybackSampleRate(2, expectedSamplesPerBlock, sampleRate);
     log("Exiting prepareToPlay");
 }
 

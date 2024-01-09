@@ -58,7 +58,7 @@ public:
     
     void testInitiallySetSampleRateWithNoInstrumentSet() {
         std::shared_ptr<RealTimeMuseSampler> sampler = createSampler();
-        sampler->setCurrentPlaybackSampleRate(41000);
+        sampler->setCurrentPlaybackSampleRate(2, 512, 41000);
         expect(sampler->isSamplerInitialized());
         expect(!sampler->isTrackInitialized());
         expectEquals(sampler->getSelectedInstrumentId(), -1);
@@ -76,7 +76,7 @@ public:
         expect(!sampler->isSamplerInitialized());
         expect(!sampler->isTrackInitialized());
 
-        sampler->setCurrentPlaybackSampleRate(41000);
+        sampler->setCurrentPlaybackSampleRate(2, 512, 41000);
         expect(sampler->isSamplerInitialized());
         expect(sampler->isTrackInitialized());
  
@@ -84,10 +84,10 @@ public:
     
     void testChangeSampleRateWithNoInstrumentSet() {
         std::shared_ptr<RealTimeMuseSampler> sampler = createSampler();
-        sampler->setCurrentPlaybackSampleRate(41000);
+        sampler->setCurrentPlaybackSampleRate(2, 512, 41000);
         expect(sampler->isSamplerInitialized());
         expect(!sampler->isTrackInitialized());
-        sampler->setCurrentPlaybackSampleRate(48000);
+        sampler->setCurrentPlaybackSampleRate(2, 512, 48000);
         expect(sampler->isSamplerInitialized());
         expect(!sampler->isTrackInitialized());
         expectEquals(sampler->getSelectedInstrumentId(), -1);
@@ -105,21 +105,21 @@ public:
         expect(!sampler->isSamplerInitialized());
         expect(!sampler->isTrackInitialized());
 
-        sampler->setCurrentPlaybackSampleRate(41000);
+        sampler->setCurrentPlaybackSampleRate(2, 512, 41000);
         expect(sampler->isSamplerInitialized());
         expect(sampler->isTrackInitialized());
         
-        sampler->setCurrentPlaybackSampleRate(48000);
+        sampler->setCurrentPlaybackSampleRate(2, 512, 48000);
         expect(sampler->isSamplerInitialized());
         expect(sampler->isTrackInitialized());
     }
     
     void testChangeSampleRateWithNoInstrumentSetIsNoop() {
         std::shared_ptr<RealTimeMuseSampler> sampler = createSampler();
-        sampler->setCurrentPlaybackSampleRate(41000);
+        sampler->setCurrentPlaybackSampleRate(2, 512, 41000);
         expect(sampler->isSamplerInitialized());
         expect(!sampler->isTrackInitialized());
-        sampler->setCurrentPlaybackSampleRate(41000);
+        sampler->setCurrentPlaybackSampleRate(2, 512, 41000);
         expect(sampler->isSamplerInitialized());
         expect(!sampler->isTrackInitialized());
         expectEquals(sampler->getSelectedInstrumentId(), -1);
@@ -137,11 +137,11 @@ public:
         expect(!sampler->isSamplerInitialized());
         expect(!sampler->isTrackInitialized());
 
-        sampler->setCurrentPlaybackSampleRate(41000);
+        sampler->setCurrentPlaybackSampleRate(2, 512, 41000);
         expect(sampler->isSamplerInitialized());
         expect(sampler->isTrackInitialized());
         
-        sampler->setCurrentPlaybackSampleRate(41000);
+        sampler->setCurrentPlaybackSampleRate(2, 512, 41000);
         expect(sampler->isSamplerInitialized());
         expect(sampler->isTrackInitialized());
     }
@@ -149,7 +149,7 @@ public:
     void setInstrumentChangeIsNoopWhenSampleRateSet() {
         std::shared_ptr<RealTimeMuseSampler> sampler = createSampler();
         expectEquals(sampler->getSelectedInstrumentId(), -1);
-        sampler->setCurrentPlaybackSampleRate(41000);
+        sampler->setCurrentPlaybackSampleRate(2, 512, 41000);
         expect(sampler->isSamplerInitialized());
         expect(!sampler->isTrackInitialized());
         expectEquals(sampler->getSelectedInstrumentId(), -1);
@@ -180,7 +180,7 @@ public:
     void setInstrumentChangeWhenSampleRateSet() {
         std::shared_ptr<RealTimeMuseSampler> sampler = createSampler();
         expectEquals(sampler->getSelectedInstrumentId(), -1);
-        sampler->setCurrentPlaybackSampleRate(41000);
+        sampler->setCurrentPlaybackSampleRate(2, 512, 41000);
         expect(sampler->isSamplerInitialized());
         expect(!sampler->isTrackInitialized());
         expectEquals(sampler->getSelectedInstrumentId(), -1);

@@ -21,7 +21,7 @@ public:
     using samples_t = uint64_t;
     void renderNextBlock (const AudioPlayHead* playbackHead, juce::AudioBuffer< float > &outputAudio, const juce::MidiBuffer &inputMidi, int bufferStartSample, int numSamplesToAdd);
     void renderNextBlock (const AudioPlayHead* playbackHead, juce::AudioBuffer<double> &outputAudio, const juce::MidiBuffer &inputMidi, int bufferStartSample, int numSamplesToAdd);
-    void setCurrentPlaybackSampleRate(double sampleRate);
+    void setCurrentPlaybackSampleRate(int numChannels, int expectedSamplesPerBlock, double sampleRate);
     void onInstrumentChanged (const MuseSamplerInstrument &newInst) override;
     void onArticulationsChanged(const std::vector<Articulation> &articulations) override;
     bool isTrackInitialized() const;
@@ -55,6 +55,7 @@ protected:
     int m_timesig_denominator = 4;
     bool m_samplerInitialized=false;
     void setupTrack();
+    void log(const String& message);
 
 };
 

@@ -19,21 +19,27 @@
 #include "AbstractMuseSampler.h"
 
 AbstractMuseSampler::AbstractMuseSampler(MuseSamplerLibHandlerPtr lib) {
+    log("AbstractMuseSampler()");
     m_samplerLib = lib;
 }
+
+void AbstractMuseSampler::log(const String& message) {
+    Logger::getCurrentLogger()->writeToLog("AbstractMuseSampler:" + message);
+}
+
 void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juce::AudioBuffer<float> &outputAudio, const juce::MidiBuffer &inputMidi, int bufferStartSample, int numSamplesToAdd) {
     
     
     // must set the sample rate before using this!
-    jassert (! exactlyEqual (m_sampleRate, 0.0));
-    jassert(m_samplerLib != nullptr);
+//    jassert (! exactlyEqual (m_sampleRate, 0.0));
+//    jassert(m_samplerLib != nullptr);
 
     if (m_track == nullptr || m_sampler == nullptr) {
         //sampler or track has not been initialized
         return;
     }
 
-    Logger::getCurrentLogger()->writeToLog("AbstractMuseSampler::renderNextBlock called");
+    log("AbstractMuseSampler::renderNextBlock called");
     
     std::for_each (inputMidi.begin(),
                    inputMidi.cend(),
@@ -41,7 +47,7 @@ void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juc
                     
                         handleMidiEvent (playbackHead, meta.getMessage());
             });
-    return;
+    ;
     //if the track is not finalized there will be no sound
     m_samplerLib->finalizeTrack(m_sampler, m_track);
 
@@ -65,7 +71,7 @@ void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juc
 
 void AbstractMuseSampler::handleMidiEvent (const AudioPlayHead* playbackHead, const MidiMessage& m)
 {
-    return;
+    //return;
     //const int channel = m.getChannel();
     if(m.isTimeSignatureMetaEvent()) {
         m.getTimeSignatureInfo(m_timesig_numerator, m_timesig_denominator);
@@ -111,9 +117,6 @@ AbstractMuseSampler::~AbstractMuseSampler()
     m_samplerLib->destroy(m_sampler);
 }
 
-
-
-
 void AbstractMuseSampler::onArticulationsChanged(const std::vector<Articulation> &articulations) {
     uint64_t result = 0;
     for(Articulation art : articulations) {
@@ -122,19 +125,20 @@ void AbstractMuseSampler::onArticulationsChanged(const std::vector<Articulation>
     m_selectedArticulations = static_cast<ms_NoteArticulation>(result);
 }
 
-void AbstractMuseSampler::setCurrentPlaybackSampleRate(double sampleRate) {
+void AbstractMuseSampler::setCurrentPlaybackSampleRate(int numChannels, int expectedSamplesPerBlock, double sampleRate) {
     if (approximatelyEqual(sampleRate, m_sampleRate)) {
         return;
     }
+    log("Setting sample rate to " + String(sampleRate));
     m_sampler = m_samplerLib->create();
-    double oldSampleRate =m_sampleRate;
+    double oldSampleRate = m_sampleRate;
     m_sampleRate = sampleRate;
     
     if (m_samplerLib->initSampler(m_sampler, m_sampleRate, RENDER_STEP, AUDIO_CHANNELS_COUNT) != ms_Result_OK) {
-        std::cerr << "Unable to init MuseSampler" << "\n";
+        log("Unable to init MuseSampler");
         return;
     } else {
-        std::cerr << "Successfully initialized sampler using sample rate " << sampleRate << "\n";
+        log("Successfully initialized sampler using sample rate " + String(sampleRate));
     }
     
     m_samplerLib->setPlaying(m_sampler, true);
@@ -147,7 +151,7 @@ void AbstractMuseSampler::setCurrentPlaybackSampleRate(double sampleRate) {
     }
     
     if (! m_samplerInitialized) {
-
+        log("Initializing buffer");
         setBufferSize(m_bufferSize);
         m_bus._num_channels = AUDIO_CHANNELS_COUNT;
         
@@ -178,7 +182,7 @@ void AbstractMuseSampler::setupTrack() {
 }
 
 void AbstractMuseSampler::onInstrumentChanged(const MuseSamplerInstrument& instrument) {
-
+    log("Setting instrument to " + String(instrument.instrumentId ) + ": " + String(instrument.instrumentName));
     if(instrument.instrumentId == m_currentInstrumentId) {
         //nothing to do
         return;
