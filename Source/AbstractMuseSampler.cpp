@@ -23,7 +23,6 @@ AbstractMuseSampler::AbstractMuseSampler(MuseSamplerLibHandlerPtr lib) {
 }
 void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juce::AudioBuffer<float> &outputAudio, const juce::MidiBuffer &inputMidi, int bufferStartSample, int numSamplesToAdd) {
     
-    return;
     
     // must set the sample rate before using this!
     jassert (! exactlyEqual (m_sampleRate, 0.0));
@@ -42,7 +41,7 @@ void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juc
                     
                         handleMidiEvent (playbackHead, meta.getMessage());
             });
-    
+    return;
     //if the track is not finalized there will be no sound
     m_samplerLib->finalizeTrack(m_sampler, m_track);
 
