@@ -18,12 +18,13 @@ AudioProcessor (BusesProperties()
         libHandler(samplerLib),
         sampler(RealTimeMuseSampler(samplerLib)) {
     
-   log("Entering MuseSoundsAudioProcesor constructor");
+    log("Entering MuseSoundsAudioProcesor constructor");
 
     instrumentList = std::make_shared<InstrumentList>(MuseSamplerResolver::readInstrumentList(samplerLib));
     
     MuseSamplerInstrument randomInst = instrumentList->at(0);
     sampler.onInstrumentChanged(randomInst);
+            
     //TODO: make sample lib pointer a Singleton
     //  this->addParameter(th)
         
@@ -246,7 +247,7 @@ void MuseSoundsAudioProcesor::process (AudioBuffer<Element>& audioBufferToFill, 
         
     }
 
-  //  Logger::getCurrentLogger()->writeToLog("Num Samples: " + String(audioBufferToFill.getNumSamples()));
+    Logger::getCurrentLogger()->writeToLog("Num Samples: " + String(audioBufferToFill.getNumSamples()));
 
 
  //   sampler.renderNextBlock (head, audioBufferToFill, midiMessages, 0, audioBufferToFill.getNumSamples());

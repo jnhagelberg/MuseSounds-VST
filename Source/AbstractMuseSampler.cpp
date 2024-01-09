@@ -183,16 +183,29 @@ void AbstractMuseSampler::setBufferSize(int size) {
 
 void AbstractMuseSampler::extractOutputSamples(int startSample, int samples, AudioBuffer<float> &outputAudio)
 {
+    bool isMono = outputAudio.getNumChannels() == 1;
+    
     //TBD - might be able to support double precision processing
-    auto* leftBuffer  = outputAudio.getWritePointer (0, startSample);
-    auto* rightBuffer = outputAudio.getWritePointer (1, startSample);
-
-    for (auto sampleIndex = 0; sampleIndex < samples; ++sampleIndex) {
+    float* leftBuffer  = outputAudio.getWritePointer (0, startSample);
+    float* rightBuffer = nullptr;
+    
+    if (! isMono) {
+        rightBuffer = outputAudio.getWritePointer (1, startSample);
+    }
+    
+    for (auto sampleIndex = 0; sampleIndex < samples; sampleIndex++) {
         float leftChannelValue = m_leftChannel[sampleIndex];
         float rightChannelValue = m_rightChannel[sampleIndex];
 
-        leftBuffer[sampleIndex] += leftChannelValue;
-        rightBuffer[sampleIndex] += rightChannelValue;
+        if (isMono) {
+            //for mono use the average of the sample values
+            float value = (leftChannelValue + rightChannelValue) / 2.0;
+            leftBuffer[sampleIndex] += leftChannelValue;
+        }
+        else {
+            leftBuffer[sampleIndex] += leftChannelValue;
+            rightBuffer[sampleIndex] += rightChannelValue;
+        }
     }
 }
 
