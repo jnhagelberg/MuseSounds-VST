@@ -39,7 +39,7 @@ void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juc
         return;
     }
 
-    log("AbstractMuseSampler::renderNextBlock called");
+    log("AbstractMuseSampler::renderNextBlock called.  Num Samples to add: " + String(numSamplesToAdd) + ".  Buffer size=" + String(m_bufferSize));
     
     std::for_each (inputMidi.begin(),
                    inputMidi.cend(),
@@ -53,15 +53,27 @@ void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juc
 
     //resize buffer if needed
     if (numSamplesToAdd > m_bufferSize) {
+        log("Increasing buffer size from " + String(m_bufferSize) + " to " + String(numSamplesToAdd));
         setBufferSize(numSamplesToAdd);
     }
     
     //render events
-    if (m_samplerLib->process(m_sampler, m_bus, numSamplesToAdd) != ms_Result_OK) {
+    ms_OutputBuffer bus;
+    const int nChannels = outputAudio.getNumChannels();
+    bus._num_channels = nChannels;
+    float* buffer[nChannels];
+    //std::array<float*, nChannels> internalBuffer;
+    for(int i = 0; i < nChannels; i++) {
+          buffer[i] = outputAudio.getWritePointer(i);
+    }
+    bus._channels = buffer;
+    bus._num_data_pts = outputAudio.getNumSamples();
+    if (m_samplerLib->process(m_sampler, bus, numSamplesToAdd) != ms_Result_OK) {
+        log("Unable to process samples");
         return ;
     }
     
-    extractOutputSamples(bufferStartSample, numSamplesToAdd, outputAudio);
+   // extractOutputSamples(bufferStartSample, numSamplesToAdd, outputAudio);
     
     m_currentPosition += numSamplesToAdd;
     //m_samplerLib->r
@@ -134,7 +146,7 @@ void AbstractMuseSampler::setCurrentPlaybackSampleRate(int numChannels, int expe
     double oldSampleRate = m_sampleRate;
     m_sampleRate = sampleRate;
     
-    if (m_samplerLib->initSampler(m_sampler, m_sampleRate, RENDER_STEP, AUDIO_CHANNELS_COUNT) != ms_Result_OK) {
+    if (m_samplerLib->initSampler(m_sampler, m_sampleRate, expectedSamplesPerBlock, numChannels) != ms_Result_OK) {
         log("Unable to init MuseSampler");
         return;
     } else {
@@ -197,6 +209,7 @@ void AbstractMuseSampler::onInstrumentChanged(const MuseSamplerInstrument& instr
 }
 
 void AbstractMuseSampler::setBufferSize(int size) {
+    log("Setting buffer size to " + String(size));
     m_bufferSize = size;
     m_leftChannel.resize(size);
     m_rightChannel.resize(size);
