@@ -45,7 +45,7 @@ void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juc
                    inputMidi.cend(),
                    [&] (const MidiMessageMetadata& meta) {
                     
-                        handleMidiEvent (playbackHead, meta.getMessage());
+                        handleMidiEvent (playbackHead, meta.samplePosition, meta.getMessage());
             });
     ;
     //if the track is not finalized there will be no sound
@@ -81,7 +81,7 @@ void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juc
 }
 
 
-void AbstractMuseSampler::handleMidiEvent (const AudioPlayHead* playbackHead, const MidiMessage& m)
+void AbstractMuseSampler::handleMidiEvent (const AudioPlayHead* playbackHead, const int sampleNumber, const MidiMessage& m)
 {
     //return;
     //const int channel = m.getChannel();
@@ -94,7 +94,7 @@ void AbstractMuseSampler::handleMidiEvent (const AudioPlayHead* playbackHead, co
     }
     else if (m.isNoteOn() || m.isNoteOff()) {
         //delegate to sub class
-        this->handleMidiNoteOnNoteOff(playbackHead, m);
+        this->handleMidiNoteOnNoteOff(playbackHead, sampleNumber, m);
     }
     else if (m.isAllNotesOff() || m.isAllSoundOff()) {
         if (m_sampler != nullptr) {

@@ -175,9 +175,9 @@ void MuseSoundsAudioProcesor::setStateInformation (const void*, int) {
 }
 
 void MuseSoundsAudioProcesor::processBlock (AudioBuffer<float>& buffer, MidiBuffer& midi) {
-    log("Calling processBlock");
+    //log("Calling processBlock");
     process(buffer, midi);
-    log("Existing processBlock");
+    //log("Existing processBlock");
     return;
 }
 
@@ -247,7 +247,6 @@ void MuseSoundsAudioProcesor::process (AudioBuffer<Element>& audioBufferToFill, 
     }
 
     Logger::getCurrentLogger()->writeToLog("Num Samples: " + String(audioBufferToFill.getNumSamples()));
-
 
     sampler.renderNextBlock (head, audioBufferToFill, midiMessages, 0, audioBufferToFill.getNumSamples());
     

@@ -26,11 +26,27 @@ RealTimeMuseSampler::~RealTimeMuseSampler() {
     
 }
 
-void RealTimeMuseSampler::handleMidiNoteOnNoteOff(const AudioPlayHead* playbackHead, const juce::MidiMessage& message) {
+void RealTimeMuseSampler::handleMidiNoteOnNoteOff(const AudioPlayHead* playbackHead, const int sampleNumber, const juce::MidiMessage& message) {
     int midiNoteNumber = message.getNoteNumber();
     float velocity = message.getFloatVelocity();
-
-    if (message.isNoteOn()) {
+  
+    if(message.isNoteOnOrOff()) {
+//        int64_t overallPosition = sampleNumber;
+//        if (playbackHead != nullptr) {
+//            Optional<AudioPlayHead::PositionInfo> posInfoOpt = playbackHead->getPosition();
+//            if (posInfoOpt.hasValue()) {
+//                Optional<uint64_t> timeInSamples = posInfoOpt->getTimeInSamples();
+//                if (timeInSamples.hasValue()) {
+//                    overallPosition += *timeInSamples;
+//                }
+//            }
+//        }
+//        m_samplerLib->setPosition(m_sampler, overallPosition);
+    }
+//    int absolutePosition = playbackHead->g
+    //m_samplerLib->setPosition(
+    
+    if (message.isNoteOn() && message.getVelocity() > 0) {
 
         ms_AuditionStartNoteEvent_2 auditionEvent;
         auditionEvent._articulation = m_selectedArticulations;
