@@ -12,19 +12,22 @@
 #include "RealTimeMuseSampler.h"
 #include "MuseSamplerResolver.h"
 #include "DefaultSamplerLib.h"
+#include "MockSamplerLib.h"
 class MuseSamplerTest  : public juce::UnitTest
 {
 public:
     MuseSamplerTest()  : juce::UnitTest ("Tests for MuseSampler") {}
     MuseSamplerResolver resolver;
-    MuseSamplerLibHandlerPtr ptr;
+//    MuseSamplerLibHandlerPtr ptr;
+    std::shared_ptr<MockSamplerLib> mockLib = std::make_shared<MockSamplerLib>();
     InstrumentList list;
     
     void runTest() override
     {
         resolver.init();
-        ptr = resolver.getMuseSoundsLibPointer();
-        list = MuseSamplerResolver::readInstrumentList(ptr);
+//        ptr = resolver.getMuseSoundsLibPointer();
+    
+        list = mockLib->readInstrumentList();
         
         this->beginTest ("testInitiallySetSampleRateWithNoInstrumentSet");
         testInitiallySetSampleRateWithNoInstrumentSet();
@@ -209,8 +212,8 @@ public:
     }
     
     std::shared_ptr<RealTimeMuseSampler> createSampler() {
-        std::shared_ptr<DefaultSamplerLib> samplerLib = std::make_shared<DefaultSamplerLib>(ptr);
-        return std::make_shared<RealTimeMuseSampler>(samplerLib);
+//        std::shared_ptr<DefaultSamplerLib> samplerLib = std::make_shared<DefaultSamplerLib>(ptr);
+        return std::make_shared<RealTimeMuseSampler>(mockLib);
     }
 
    

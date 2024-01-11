@@ -61,9 +61,32 @@ ms_Track DefaultSamplerLib::addTrack(ms_MuseSampler sampler, int instrumentId) {
 }
 
 InstrumentList DefaultSamplerLib::readInstrumentList() {
-    return MuseSamplerResolver::readInstrumentList(libPtr);
-}
+    InstrumentList result;
 
-InstrumentGroupings DefaultSamplerLib::getGroupedInstruments() {
-    return MuseSamplerResolver::getGroupedInstruments(libPtr);
+    if (!libPtr) {
+        return result;
+    }
+
+    auto instrumentList = libPtr->getInstrumentList();
+    while (auto instrument = libPtr->getNextInstrument(instrumentList))
+    {
+        MuseSamplerInstrument toAdd;
+        int instrumentId = libPtr->getInstrumentId(instrument);
+        toAdd.instrumentId = instrumentId;
+        
+        String instrumentName = String::fromUTF8(libPtr->getInstrumentName(instrument));
+        toAdd.instrumentName = instrumentName;
+        
+        String instrumentPackageName = String::fromUTF8(libPtr->getInstrumentCategory(instrument));
+        toAdd.instrumentPackageName = instrumentPackageName;
+
+        std::cout << "instrumentId: " << instrumentId << "\n";
+        std::cout << "instrumentName: " << instrumentName << "\n";
+        std::cout << "instrumentPackageName: " << instrumentPackageName << "\n";
+        std::cout << "\n";
+        result.push_back(std::move(toAdd));
+    }
+
+    return result;
+
 }

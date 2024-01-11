@@ -27,7 +27,6 @@ public:
     void clearTrack(ms_MuseSampler sampler, ms_Track track) override;
     ms_Track addTrack(ms_MuseSampler sampler, int instrumentId) override;
     InstrumentList readInstrumentList() override;
-    InstrumentGroupings getGroupedInstruments() override;
 
 private:
     MuseSamplerLibHandlerPtr libPtr;

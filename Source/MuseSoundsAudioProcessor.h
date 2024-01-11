@@ -16,6 +16,7 @@
 class MuseSoundsAudioProcesor final : public juce::AudioProcessor {
 public:
     MuseSoundsAudioProcesor(std::shared_ptr<ISamplerLib> samplerLib);
+    ~MuseSoundsAudioProcesor() override;
     void releaseResources() override;
     
     //plugin settings
@@ -54,6 +55,7 @@ private:
     std::shared_ptr<ISamplerLib> libHandler;
     RealTimeMuseSampler sampler;
     std::shared_ptr<InstrumentList> instrumentList = nullptr;
+    FileLogger* logger = nullptr;
    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MuseSoundsAudioProcesor)
 };
 #endif /* MuseSoundsAudioProcessor_h */

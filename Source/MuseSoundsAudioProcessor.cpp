@@ -30,11 +30,15 @@ AudioProcessor (BusesProperties()
     //  this->addParameter(th)
         
     File logFile("/tmp/muses-sounds.log");
-    FileLogger* logger = new FileLogger(logFile, "Hello!");
+    logger = new FileLogger(logFile, "Hello!");
     Logger::setCurrentLogger(logger);
     log("Exiting MuseSoundsAudioProcesor constructor");
 }
 
+MuseSoundsAudioProcesor::~MuseSoundsAudioProcesor() {
+    Logger::setCurrentLogger(nullptr);
+    delete logger;
+}
 
 void MuseSoundsAudioProcesor::prepareToPlay (double sampleRate, int expectedSamplesPerBlock) {
     log("Entering prepareToPlay");
@@ -160,8 +164,9 @@ int MuseSoundsAudioProcesor::getCurrentProgram() {
     return result;
     
 }
-void MuseSoundsAudioProcesor::setCurrentProgram (int) {
-    return;
+void MuseSoundsAudioProcesor::setCurrentProgram (int program) {
+    MuseSamplerInstrument instrument = instrumentList->at(program);
+    sampler.onInstrumentChanged(instrument);
 }
 
 void MuseSoundsAudioProcesor::changeProgramName (int, const String&) {

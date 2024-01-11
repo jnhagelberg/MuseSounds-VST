@@ -25,8 +25,16 @@ public:
     virtual void finalizeTrack(ms_MuseSampler sampler, ms_Track track) = 0;
     virtual void clearTrack(ms_MuseSampler sampler, ms_Track track) = 0;
     virtual ms_Track addTrack(ms_MuseSampler sampler, int instrumentId) = 0;
+    
+    /**
+     *  Reads the list of available instruments from the MuseSounds library
+     */
     virtual InstrumentList readInstrumentList() = 0;
-    virtual InstrumentGroupings getGroupedInstruments() = 0;
+    
+    /**
+     * Gets the avaiilable instruments, grouped by MuseSounds package
+     */
+    InstrumentGroupings getGroupedInstruments();
 };
 
 #endif /* ISamplerLib_h */
