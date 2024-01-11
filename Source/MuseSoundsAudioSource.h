@@ -21,7 +21,7 @@
 
 class MuseSoundsAudioSource final : public AudioSource {
 public:
-    MuseSoundsAudioSource (MuseSamplerLibHandlerPtr samplerLib, MidiKeyboardState& keyState);
+    MuseSoundsAudioSource (std::shared_ptr<ISamplerLib> samplerLib, MidiKeyboardState& keyState);
     void prepareToPlay (int /*samplesPerBlockExpected*/, double sampleRate) override;
     RealTimeMuseSampler* getSampler();
     void releaseResources() override;

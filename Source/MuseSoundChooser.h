@@ -22,6 +22,7 @@
 #include "libhandler.h"
 #include "MuseSamplerInstrument.h"
 #include "InstrumentChangeListener.h"
+#include "ISamplerLib.h"
 
 static StringArray determineArticulationNames()  {
     StringArray result;
@@ -40,7 +41,7 @@ static StringArray ARTICULATION_NAMES = determineArticulationNames();
 class MuseSoundChooser : public juce::Component {
 public:
     
-    MuseSoundChooser(MuseSamplerLibHandlerPtr lib);
+    MuseSoundChooser(std::shared_ptr<ISamplerLib> lib);
     /**
      * Gets the currently selected instrument
      */
@@ -72,7 +73,7 @@ private:
     juce::Label categoryLabel;
     juce::Label instrumentChooserLabel;
     ArrowListSelector articulationSelector;
-    MuseSamplerLibHandlerPtr libPointer = nullptr;
+    std::shared_ptr<ISamplerLib> libPointer = nullptr;
     InstrumentGroupings instrumentsByCategory;
     ListenerList<InstrumentChangeListener> listeners;
     void updateInstrumentChooser();

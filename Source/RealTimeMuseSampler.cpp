@@ -18,7 +18,7 @@
 
 #include "RealTimeMuseSampler.h"
 
-RealTimeMuseSampler::RealTimeMuseSampler(MuseSamplerLibHandlerPtr lib) : AbstractMuseSampler{lib} {
+RealTimeMuseSampler::RealTimeMuseSampler(std::shared_ptr<ISamplerLib> lib) : AbstractMuseSampler{lib} {
     
 }
 

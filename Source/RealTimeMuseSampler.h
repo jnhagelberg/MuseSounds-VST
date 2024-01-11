@@ -22,7 +22,7 @@
 
 class RealTimeMuseSampler: public AbstractMuseSampler {
 public:
-    RealTimeMuseSampler(MuseSamplerLibHandlerPtr lib);
+    RealTimeMuseSampler(std::shared_ptr<ISamplerLib> lib);
     ~RealTimeMuseSampler() override ;
 protected:
     void handleMidiNoteOnNoteOff(const AudioPlayHead* playHead, const int sampleNumber, const juce::MidiMessage& message) override;

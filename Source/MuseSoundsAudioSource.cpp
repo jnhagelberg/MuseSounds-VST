@@ -7,7 +7,7 @@
 
 #include "MuseSoundsAudioSource.h"
 
-MuseSoundsAudioSource::MuseSoundsAudioSource (MuseSamplerLibHandlerPtr samplerLib, MidiKeyboardState& keyState)  : keyboardState (keyState),
+MuseSoundsAudioSource::MuseSoundsAudioSource (std::shared_ptr<ISamplerLib> samplerLib, MidiKeyboardState& keyState)  : keyboardState (keyState),
     sampler(RealTimeMuseSampler(samplerLib)) {
 }
 

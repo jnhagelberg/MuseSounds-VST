@@ -8,7 +8,7 @@
 
 #include "DeferredPlaybackMuseSampler.h"
 
-DeferredPlaybackMuseSampler::DeferredPlaybackMuseSampler(MuseSamplerLibHandlerPtr lib) : AbstractMuseSampler{lib} {
+DeferredPlaybackMuseSampler::DeferredPlaybackMuseSampler(std::shared_ptr<ISamplerLib> lib) : AbstractMuseSampler{lib} {
     
 }
 

@@ -13,10 +13,11 @@
 #include <stdio.h>
 #include "libhandler.h"
 #include "AbstractMuseSampler.h"
+#include "ISamplerLib.h"
 
 class DeferredPlaybackMuseSampler : public AbstractMuseSampler {
 public:
-    DeferredPlaybackMuseSampler(MuseSamplerLibHandlerPtr lib);
+    DeferredPlaybackMuseSampler(std::shared_ptr<ISamplerLib> lib);
     ~DeferredPlaybackMuseSampler();
 protected:
     void handleMidiNoteOnNoteOff(const juce::MidiMessage& message);

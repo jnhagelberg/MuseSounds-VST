@@ -17,15 +17,15 @@
 #include <stdio.h>
 #include "MuseSoundChooser.h"
 #include "MuseSamplerResolver.h"
-
+#include "ISamplerLib.h"
 /**
  * Constructor
  */
-MuseSoundChooser::MuseSoundChooser(MuseSamplerLibHandlerPtr lib) : articulationSelector(ArrowListSelector("Selected Articulations" , "Available Articulations", ARTICULATION_NAMES))
+MuseSoundChooser::MuseSoundChooser(std::shared_ptr<ISamplerLib> lib) : articulationSelector(ArrowListSelector("Selected Articulations" , "Available Articulations", ARTICULATION_NAMES))
 {
     this->libPointer = lib;
     
-    instrumentsByCategory = MuseSamplerResolver::getGroupedInstruments(lib);
+    instrumentsByCategory = lib->getGroupedInstruments();
     
     //set up category chooser
     for(MuseSoundsPackage category : instrumentsByCategory.packages) {

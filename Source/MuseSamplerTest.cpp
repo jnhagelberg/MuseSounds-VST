@@ -11,6 +11,7 @@
 
 #include "RealTimeMuseSampler.h"
 #include "MuseSamplerResolver.h"
+#include "DefaultSamplerLib.h"
 class MuseSamplerTest  : public juce::UnitTest
 {
 public:
@@ -208,8 +209,8 @@ public:
     }
     
     std::shared_ptr<RealTimeMuseSampler> createSampler() {
-
-        return std::make_shared<RealTimeMuseSampler>(ptr);
+        std::shared_ptr<DefaultSamplerLib> samplerLib = std::make_shared<DefaultSamplerLib>(ptr);
+        return std::make_shared<RealTimeMuseSampler>(samplerLib);
     }
 
    

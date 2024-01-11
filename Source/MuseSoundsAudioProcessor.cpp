@@ -10,8 +10,9 @@
 #include "MuseSoundsAudioProcessor.h"
 #include "MuseSamplerResolver.h"
 #include "Utilities.h"
+#include "DefaultSamplerLib.h"
 
-MuseSoundsAudioProcesor::MuseSoundsAudioProcesor(MuseSamplerLibHandlerPtr samplerLib) :
+MuseSoundsAudioProcesor::MuseSoundsAudioProcesor(std::shared_ptr<ISamplerLib> samplerLib) :
 AudioProcessor (BusesProperties()
                 .withInput("Input", AudioChannelSet::stereo(), true)
                 .withOutput ("Output", AudioChannelSet::stereo(), true)),
@@ -20,7 +21,7 @@ AudioProcessor (BusesProperties()
     
     log("Entering MuseSoundsAudioProcesor constructor");
 
-    instrumentList = std::make_shared<InstrumentList>(MuseSamplerResolver::readInstrumentList(samplerLib));
+    instrumentList = std::make_shared<InstrumentList>(samplerLib->readInstrumentList());
     
     MuseSamplerInstrument randomInst = instrumentList->at(0);
     sampler.onInstrumentChanged(randomInst);
@@ -191,9 +192,9 @@ String MuseSoundsAudioProcesor::getInfo(String &header, MidiMessageMetadata &md)
 template <typename Element>
 void MuseSoundsAudioProcesor::process (AudioBuffer<Element>& audioBufferToFill, MidiBuffer& midiMessages) {
     
-    if (midiMessages.isEmpty()) {
-        return;
-    }
+//    if (midiMessages.isEmpty()) {
+//        return;
+//    }
     
     int numMidiEvents = midiMessages.getNumEvents();
     int lastEventTime = midiMessages.getLastEventTime();
@@ -219,32 +220,32 @@ void MuseSoundsAudioProcesor::process (AudioBuffer<Element>& audioBufferToFill, 
         }
     }
     int startSample = 0;
-    MidiBufferIterator  testIt = midiMessages.findNextSamplePosition (startSample);
-    if (testIt != midiMessages.end()) {
-        MidiMessageMetadata testMeta = *testIt;
-        String testMessage = "TestMessage";
-        Logger::getCurrentLogger()->writeToLog(getInfo(testMessage, testMeta));
-    }
+//    MidiBufferIterator  testIt = midiMessages.findNextSamplePosition (startSample);
+//    if (testIt != midiMessages.end()) {
+//        MidiMessageMetadata testMeta = *testIt;
+//        String testMessage = "TestMessage";
+//        Logger::getCurrentLogger()->writeToLog(getInfo(testMessage, testMeta));
+//    }
     
-    MidiBufferIterator firstIt = midiMessages.begin();
-    if (firstIt != midiMessages.end()) {
-        MidiMessageMetadata firstMeta = *firstIt;
-        String firstMessage = "FirstMessage";
-        Logger::getCurrentLogger()->writeToLog(getInfo(firstMessage, firstMeta));
-    }
+//    MidiBufferIterator firstIt = midiMessages.begin();
+//    if (firstIt != midiMessages.end()) {
+//        MidiMessageMetadata firstMeta = *firstIt;
+//        String firstMessage = "FirstMessage";
+//        Logger::getCurrentLogger()->writeToLog(getInfo(firstMessage, firstMeta));
+//    }
     
-    if (firstIt != midiMessages.end()) {
-        //find last message
-        MidiMessageMetadata lastMeta = *firstIt;
-        while(firstIt != midiMessages.end()) {
-            lastMeta = *firstIt;
-            firstIt++;
-        }
-        
-        String lastMessage = "LastMessage";
-        Logger::getCurrentLogger()->writeToLog(getInfo(lastMessage, lastMeta));
-        
-    }
+//    if (firstIt != midiMessages.end()) {
+//        //find last message
+//        MidiMessageMetadata lastMeta = *firstIt;
+//        while(firstIt != midiMessages.end()) {
+//            lastMeta = *firstIt;
+//            firstIt++;
+//        }
+//        
+//        String lastMessage = "LastMessage";
+//        Logger::getCurrentLogger()->writeToLog(getInfo(lastMessage, lastMeta));
+//        
+//    }
 
     Logger::getCurrentLogger()->writeToLog("Num Samples: " + String(audioBufferToFill.getNumSamples()));
 
@@ -260,8 +261,9 @@ void MuseSoundsAudioProcesor::process (AudioBuffer<Element>& audioBufferToFill, 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
    
-   MuseSamplerResolver resolver;
-   resolver.init();
-   MuseSamplerLibHandlerPtr handler =  resolver.getMuseSoundsLibPointer();
-    return new MuseSoundsAudioProcesor(handler);
+    MuseSamplerResolver resolver;
+    resolver.init();
+    MuseSamplerLibHandlerPtr handler =  resolver.getMuseSoundsLibPointer();
+    std::shared_ptr<DefaultSamplerLib> samplerLib = std::make_shared<DefaultSamplerLib>(handler);
+    return new MuseSoundsAudioProcesor(samplerLib);
 }

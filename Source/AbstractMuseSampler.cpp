@@ -18,7 +18,7 @@
 
 #include "AbstractMuseSampler.h"
 
-AbstractMuseSampler::AbstractMuseSampler(MuseSamplerLibHandlerPtr lib) {
+AbstractMuseSampler::AbstractMuseSampler(std::shared_ptr<ISamplerLib> lib) {
     log("AbstractMuseSampler()");
     m_samplerLib = lib;
 }
@@ -28,6 +28,20 @@ void AbstractMuseSampler::log(const String& message) {
 }
 
 void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juce::AudioBuffer<float> &outputAudio, const juce::MidiBuffer &inputMidi, int bufferStartSample, int numSamplesToAdd) {
+    
+    if (inputMidi.isEmpty()) {
+        //render all samples, then return
+    }
+    
+    MidiBufferIterator it = inputMidi.begin();
+    //render samples up to, but not including, the sample number of the first midi event
+    
+    //add all events at the first midi timestamp
+    //render all samples up to, but not inluding, the sample number of the second midi event
+    //add all events at th second midi timestamp
+    //render all samples up to, but not inluding, the sample number of the third midi event
+    //etc
+    //finally, render all remainig samples up to and including the end of the audio buffer
     
     
     // must set the sample rate before using this!

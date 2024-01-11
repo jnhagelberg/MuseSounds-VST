@@ -19,6 +19,7 @@
 #include "MuseSamplerResolver.h"
 #include "MuseSoundsExplorerWindow.h"
 #include "libhandler.h"
+#include "DefaultSamplerLib.h"
 
 class Application : public juce::JUCEApplication {
 public:
@@ -32,7 +33,8 @@ public:
         MuseSamplerResolver resolver;
         resolver.init();
         MuseSamplerLibHandlerPtr handler =  resolver.getMuseSoundsLibPointer();
-        mainWindow.reset (new MainWindow ("Muse Sounds Explorer", new MuseSoundsExplorerWindow(handler), *this));
+        std::shared_ptr<DefaultSamplerLib> ptr = std::make_shared<DefaultSamplerLib>(handler);
+        mainWindow.reset (new MainWindow ("Muse Sounds Explorer", new MuseSoundsExplorerWindow(ptr), *this));
     }
 
     void shutdown() override                         { mainWindow = nullptr; }
