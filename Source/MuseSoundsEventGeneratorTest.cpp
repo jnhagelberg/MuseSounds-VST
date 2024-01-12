@@ -6,7 +6,7 @@
 //
 
 #include <JuceHeader.h>
-
+#include "TestUtils.h"
 #include "MuseSoundsEventGenerator.h"
 class MuseSoundsEventGeneratorTest  : public juce::UnitTest
 {
@@ -28,12 +28,7 @@ public:
         
     }
     
-    enum Note : int {
-        A0 = 21,
-        B_FLAT = 22,
-        B0 = 23,
-        C1 = 24
-    };
+    
     
     struct MessageInfo {
         MidiMessageMetadata metadata;
