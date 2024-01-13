@@ -20,7 +20,7 @@ ms_Result MockSamplerLib::process(ms_MuseSampler sampler, ms_OutputBuffer buffer
             it++;
         }
     }
-//    nextProcessSampleNumber += nSamples;
+    processCalls++;
     return ms_Result_OK;
 }
 
@@ -38,11 +38,13 @@ void MockSamplerLib::clearScore(ms_MuseSampler sampler) {
 
 bool MockSamplerLib::startAuditionNote(ms_MuseSampler sampler, ms_Track track, ms_AuditionStartNoteEvent_2 &event) {
     notesOn.insert(event._pitch);
+    noteOnCalls++;
     return true;
 }
 
 ms_Result MockSamplerLib::stopAuditionNote(ms_MuseSampler sampler, ms_Track track, ms_AuditionStopNoteEvent &event) {
     notesOn.erase(event._pitch);
+    noteOffCalls++;
     return ms_Result_OK;
 }
 
@@ -90,4 +92,22 @@ InstrumentList MockSamplerLib::readInstrumentList() {
     result.push_back(inst2);
     
     return result;
+}
+
+void MockSamplerLib::clearStats() {
+    this->noteOnCalls = 0;
+    this->noteOffCalls = 0;
+    this->processCalls = 0;
+}
+
+int MockSamplerLib::getNumNoteOffCalls() const {
+    return this->noteOffCalls;
+}
+
+int MockSamplerLib::getNumNoteOnCalls() const {
+    return this->noteOnCalls;
+    
+}
+int MockSamplerLib::getNumProcessCalls() const {
+    return this->processCalls;
 }

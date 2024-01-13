@@ -29,73 +29,102 @@ void AbstractMuseSampler::log(const String& message) {
 
 void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juce::AudioBuffer<float> &outputAudio, const juce::MidiBuffer &inputMidi, int bufferStartSample, int numSamplesToAdd) {
     
-    if (inputMidi.isEmpty()) {
-        //render all samples, then return
-    }
-    
-    MidiBufferIterator it = inputMidi.begin();
-    //render samples up to, but not including, the sample number of the first midi event
-    
-    //add all events at the first midi timestamp
-    //render all samples up to, but not inluding, the sample number of the second midi event
-    //add all events at th second midi timestamp
-    //render all samples up to, but not inluding, the sample number of the third midi event
-    //etc
-    //finally, render all remainig samples up to and including the end of the audio buffer
-    
-    
-    // must set the sample rate before using this!
-//    jassert (! exactlyEqual (m_sampleRate, 0.0));
-//    jassert(m_samplerLib != nullptr);
 
     if (m_track == nullptr || m_sampler == nullptr) {
         //sampler or track has not been initialized
         return;
     }
 
-    log("AbstractMuseSampler::renderNextBlock called.  Num Samples to add: " + String(numSamplesToAdd) + ".  Buffer size=" + String(m_bufferSize));
-    
-    std::for_each (inputMidi.begin(),
-                   inputMidi.cend(),
-                   [&] (const MidiMessageMetadata& meta) {
-                    
-                        handleMidiEvent (playbackHead, meta.samplePosition, meta.getMessage());
-            });
-    ;
-    //if the track is not finalized there will be no sound
-    m_samplerLib->finalizeTrack(m_sampler, m_track);
+    int currentSampleNumber=0;
+    MidiBufferIterator midiIt = inputMidi.begin();
+    while(midiIt != inputMidi.end()) {
+        int messageTimestamp = getSampleNumber(midiIt);
+        handleNextEvent(midiIt);
+        //handle other midi events with same timestamp
+        while(midiIt != inputMidi.end() && getSampleNumber(midiIt) == messageTimestamp) {
+            handleNextEvent(midiIt);
+        }
+        if (midiIt == inputMidi.end()) {
+            //break, render final block
+            break;
+        }
+        int nextEventTime = getSampleNumber(midiIt);
+        renderSamples(outputAudio, currentSampleNumber, nextEventTime);
 
-    //resize buffer if needed
-    if (numSamplesToAdd > m_bufferSize) {
-        log("Increasing buffer size from " + String(m_bufferSize) + " to " + String(numSamplesToAdd));
-        setBufferSize(numSamplesToAdd);
+        //render samples [currentSampleNumber, nextEventTime)
+        currentSampleNumber = nextEventTime;
     }
+   //render final block
+    //render samples [currentSampleNumber, numSamplesToAdd)
     
+    renderSamples(outputAudio, currentSampleNumber, numSamplesToAdd);
+    //render
+    
+   
+    
+    //log("AbstractMuseSampler::renderNextBlock called.  Num Samples to add: " + String(numSamplesToAdd) + ".  Buffer size=" + String(m_bufferSize));
+    
+//    std::for_each (inputMidi.begin(),
+//                   inputMidi.cend(),
+//                   [&] (const MidiMessageMetadata& meta) {
+//                    
+//                        handleMidiEvent (playbackHead, meta.samplePosition, meta.getMessage());
+//            });
+//    
+    //if the track is not finalized there will be no sound
+  //  m_samplerLib->finalizeTrack(m_sampler, m_track);
+
     //render events
+//    ms_OutputBuffer bus;
+//    const int nChannels = outputAudio.getNumChannels();
+//    bus._num_channels = nChannels;
+//    float* buffer[nChannels];
+//    for(int i = 0; i < nChannels; i++) {
+//        buffer[i] = outputAudio.getWritePointer(i);
+//    }
+//    bus._channels = buffer;
+//    bus._num_data_pts = outputAudio.getNumSamples();
+//    if (m_samplerLib->process(m_sampler, bus, numSamplesToAdd) != ms_Result_OK) {
+//        log("Unable to process samples");
+//        return ;
+//    }
+    
+    m_currentPosition += numSamplesToAdd;
+
+}
+
+inline void AbstractMuseSampler::renderSamples(juce::AudioBuffer<float> &outputAudio, int startSampleIncl, int endSampleExcl) {
+    
+    m_samplerLib->finalizeTrack(m_sampler, m_track);
+    
     ms_OutputBuffer bus;
     const int nChannels = outputAudio.getNumChannels();
     bus._num_channels = nChannels;
     float* buffer[nChannels];
-    //std::array<float*, nChannels> internalBuffer;
     for(int i = 0; i < nChannels; i++) {
-          buffer[i] = outputAudio.getWritePointer(i);
+        buffer[i] = outputAudio.getWritePointer(i) + startSampleIncl;
     }
+    int numSamples = endSampleExcl - startSampleIncl;
     bus._channels = buffer;
-    bus._num_data_pts = outputAudio.getNumSamples();
-    if (m_samplerLib->process(m_sampler, bus, numSamplesToAdd) != ms_Result_OK) {
+    bus._num_data_pts = numSamples;
+    if (m_samplerLib->process(m_sampler, bus, numSamples) != ms_Result_OK) {
         log("Unable to process samples");
         return ;
     }
-    
-   // extractOutputSamples(bufferStartSample, numSamplesToAdd, outputAudio);
-    
-    m_currentPosition += numSamplesToAdd;
-    //m_samplerLib->r
-//    m_samplerLib->setPosition(m_sampler, 0);
 }
 
+inline int AbstractMuseSampler::getSampleNumber(MidiBufferIterator &midiIt) {
+    return (*midiIt).samplePosition;
+}
 
-void AbstractMuseSampler::handleMidiEvent (const AudioPlayHead* playbackHead, const int sampleNumber, const MidiMessage& m)
+inline void AbstractMuseSampler::handleNextEvent(MidiBufferIterator &midiIt) {
+    MidiMessageMetadata message = *midiIt;
+    midiIt++;
+    int messageTimestamp = message.samplePosition;
+    handleMidiEvent (nullptr, message.samplePosition, message.getMessage());
+}
+
+void inline AbstractMuseSampler::handleMidiEvent (const AudioPlayHead* playbackHead, const int sampleNumber, const MidiMessage& m)
 {
     //return;
     //const int channel = m.getChannel();

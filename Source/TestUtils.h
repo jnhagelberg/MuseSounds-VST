@@ -15,6 +15,21 @@ enum Note : int {
     C1 = 24
 };
 
+enum MidiChennel {
+    ONE = 1,
+    tWO = 2,
+    THREE = 3,
+    FOUR = 4,
+    FIVE = 5,
+    SIX = 6,
+    SEVER = 7,
+    EIGHT = 8,
+    NINE = 9,
+    TEN = 10,
+    ELEVEN = 11,
+    TWELVE = 12
+};
+
 //note:  all methods must be declared as inline
 
 #endif /* TestUtils_h */

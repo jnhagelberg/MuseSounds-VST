@@ -27,19 +27,15 @@ public:
     void clearTrack(ms_MuseSampler sampler, ms_Track track) override;
     ms_Track addTrack(ms_MuseSampler sampler, int instrumentId) override;
     InstrumentList readInstrumentList() override;
+    void clearStats();
+    int getNumNoteOffCalls() const;
+    int getNumNoteOnCalls() const;
+    int getNumProcessCalls() const;
 private:
-//    enum EventType {
-//        NOTE_ON,
-//        NOTE_OFF;
-//    }
-//    struct InternalEvent {
-//        EventType eventType;
-//        int noteNumber;
-//        int sampleNumber;
-//    }
+    int noteOffCalls = 0;
+    int noteOnCalls = 0;
+    int processCalls = 0;
     std::unordered_set<int> notesOn;
-//    std::vector<InternalEvent> activeEvents;
-//    int nextProcessSampleNumber = 0;
     ms_MuseSampler sampler = (ms_MuseSampler)30;
     ms_Track track = (ms_MuseSampler)30;
     

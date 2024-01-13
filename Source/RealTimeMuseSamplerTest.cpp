@@ -21,9 +21,25 @@ public:
     void runTest() override {
         this->beginTest("testRenderEmptyMidiBuffer");
         testRenderEmptyMidiBuffer();
+        
         this->beginTest("testRenderEmptyMidiBufferWhenNotesOn");
         testRenderEmptyMidiBufferWhenNotesOn();
+        
+        //two events with same timestamp
+        
+        //3 events with same timestamp
+        
+        //first event NOT at beginnning of midi buffer
+        
+        //t=0: e1, e2, e3.  t=5: e4, e5, e6.  t=10: e7, e8, e9.  Buffer: [0, 15)
+        
+        //t=1: e1, e2, e3.  t=5: e4, e5, e6.  t=10: e7, e8, e9.  Buffer: [0, 15)
+       
+        //t=0: e1. t=5:e2.  t=10: e3.  Render [0, 15)
+        
+        //t=1: e3.  t=5: 32.  t=10: e3.  Render [0, 15)
     }
+    
     struct SamplerTestData {
         std::shared_ptr<RealTimeMuseSampler> sampler;
         std::shared_ptr<MockSamplerLib> samplerLib;
@@ -55,26 +71,32 @@ public:
     
     void testRenderEmptyMidiBufferWhenNotesOn() {
         SamplerTestData data = setupTestData();
-        int midiChannel = 1;
         AudioPlayHead* head = nullptr;
         //1 channel, 256 samples
         int audioBufferSize = 256;
         AudioBuffer<float> outputAudio(1, audioBufferSize);
         outputAudio.clear();
         MidiBuffer midiEvents;
-        addNoteOn(midiEvents, 0, midiChannel, Note::A0);
+        addNoteOn(midiEvents, 0, MidiChennel::ONE, Note::A0);
         data.sampler->renderNextBlock(head, outputAudio, midiEvents, 0, audioBufferSize);
         
-        //ensure that nothing was written to buffer
+        //ensure that note is rendered to the audio buffer.  
         assertSamplesEquals(outputAudio, 0, audioBufferSize, (float)Note::A0);
-        
+        this->expectEquals(data.samplerLib->getNumProcessCalls(), 1);
+        this->expectEquals(data.samplerLib->getNumNoteOnCalls(), 1);
+        this->expectEquals(data.samplerLib->getNumNoteOffCalls(), 0);
+
         midiEvents.clear();
         outputAudio.clear();
+        data.samplerLib->clearStats();
         
         data.sampler->renderNextBlock(head, outputAudio, midiEvents, 0, audioBufferSize);
         
-        //ensure that nothing was written to buffer
+        //note should still be playing
         assertSamplesEquals(outputAudio, 0, audioBufferSize, (float)Note::A0);
+        this->expectEquals(data.samplerLib->getNumProcessCalls(), 1);
+        this->expectEquals(data.samplerLib->getNumNoteOnCalls(), 0);
+        this->expectEquals(data.samplerLib->getNumNoteOffCalls(), 0);
     }
     
     void assertSamplesEquals(AudioBuffer<float> &outputAudio, int startSampleIncl, int endSampleExcl, float expected) {
@@ -83,14 +105,14 @@ public:
         }
     }
     
-    void addNoteOn(MidiBuffer &buffer, int sampleNumber, int channel, Note note) {
+    void addNoteOn(MidiBuffer &buffer, int sampleNumber, MidiChennel channel, Note note) {
         uint8 velo = 55;
         MidiMessage noteOn = MidiMessage::noteOn(channel, note, velo);
         noteOn.setTimeStamp(sampleNumber);
         buffer.addEvent(noteOn, sampleNumber);
     }
     
-    void addNoteOff(MidiBuffer &buffer, int sampleNumber, int channel, Note note) {
+    void addNoteOff(MidiBuffer &buffer, int sampleNumber, MidiChennel channel, Note note) {
         uint8 velo = 55;
         MidiMessage noteOn = MidiMessage::noteOff(channel, note, velo);
         noteOn.setTimeStamp(sampleNumber);

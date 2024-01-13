@@ -56,6 +56,9 @@ protected:
     bool m_samplerInitialized=false;
     void setupTrack();
     void log(const String& message);
+    inline void renderSamples(juce::AudioBuffer<float> &outputAudio, int startSampleIncl, int endSampleExcl);
+    inline int getSampleNumber(MidiBufferIterator &midiIt);
+    inline void handleNextEvent(MidiBufferIterator &midiIt);
 
 };
 
