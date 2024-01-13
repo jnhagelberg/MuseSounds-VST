@@ -25,9 +25,17 @@ public:
         this->beginTest("testRenderEmptyMidiBufferWhenNotesOn");
         testRenderEmptyMidiBufferWhenNotesOn();
         
+        this->beginTest("testRenderTwoEventsWithSameTimeStampAtBeginningOfBuffer");
+        
         //two events with same timestamp
+        testRenderTwoEventsWithSameTimeStampAtBeginningOfBuffer();
         
         //3 events with same timestamp
+        this->beginTest("testRenderThreeEventsWithSameTimeStampAtBeginningOfBuffer");
+        testRenderThreeEventsWithSameTimeStampAtBeginningOfBuffer();
+
+        this->beginTest("testRenderTwoEventsWithSameTimeStampAtInMiddleOfBuffer");
+        testRenderTwoEventsWithSameTimeStampAtInMiddleOfBuffer();
         
         //first event NOT at beginnning of midi buffer
         
@@ -96,6 +104,68 @@ public:
         assertSamplesEquals(outputAudio, 0, audioBufferSize, (float)Note::A0);
         this->expectEquals(data.samplerLib->getNumProcessCalls(), 1);
         this->expectEquals(data.samplerLib->getNumNoteOnCalls(), 0);
+        this->expectEquals(data.samplerLib->getNumNoteOffCalls(), 0);
+    }
+    
+    void testRenderTwoEventsWithSameTimeStampAtBeginningOfBuffer() {
+        SamplerTestData data = setupTestData();
+        AudioPlayHead* head = nullptr;
+        //1 channel, 256 samples
+        int audioBufferSize = 256;
+        AudioBuffer<float> outputAudio(1, audioBufferSize);
+        outputAudio.clear();
+        MidiBuffer midiEvents;
+        addNoteOn(midiEvents, 0, MidiChennel::ONE, Note::A0);
+        addNoteOn(midiEvents, 0, MidiChennel::ONE, Note::B_FLAT);
+        data.sampler->renderNextBlock(head, outputAudio, midiEvents, 0, audioBufferSize);
+        
+        //ensure that note is rendered to the audio buffer.
+        assertSamplesEquals(outputAudio, 0, audioBufferSize, (float)(Note::A0 + Note::B_FLAT));
+        this->expectEquals(data.samplerLib->getNumProcessCalls(), 1);
+        this->expectEquals(data.samplerLib->getNumNoteOnCalls(), 2);
+        this->expectEquals(data.samplerLib->getNumNoteOffCalls(), 0);
+
+    }
+    
+    void testRenderThreeEventsWithSameTimeStampAtBeginningOfBuffer() {
+        SamplerTestData data = setupTestData();
+        AudioPlayHead* head = nullptr;
+        //1 channel, 256 samples
+        int audioBufferSize = 256;
+        AudioBuffer<float> outputAudio(1, audioBufferSize);
+        outputAudio.clear();
+        MidiBuffer midiEvents;
+        
+        addNoteOn(midiEvents, 0, MidiChennel::ONE, Note::A0);
+        addNoteOn(midiEvents, 0, MidiChennel::ONE, Note::B_FLAT);
+        addNoteOn(midiEvents, 0, MidiChennel::ONE, Note::C1);
+        
+        data.sampler->renderNextBlock(head, outputAudio, midiEvents, 0, audioBufferSize);
+        
+        //ensure that note is rendered to the audio buffer.
+        assertSamplesEquals(outputAudio, 0, audioBufferSize, (float)(Note::A0 + Note::B_FLAT + Note::C1));
+        this->expectEquals(data.samplerLib->getNumProcessCalls(), 1);
+        this->expectEquals(data.samplerLib->getNumNoteOnCalls(), 3);
+        this->expectEquals(data.samplerLib->getNumNoteOffCalls(), 0);
+    }
+    
+    void testRenderTwoEventsWithSameTimeStampAtInMiddleOfBuffer() {
+        SamplerTestData data = setupTestData();
+        AudioPlayHead* head = nullptr;
+        //1 channel, 256 samples
+        int audioBufferSize = 256;
+        AudioBuffer<float> outputAudio(1, audioBufferSize);
+        outputAudio.clear();
+        MidiBuffer midiEvents;
+        addNoteOn(midiEvents, 128, MidiChennel::ONE, Note::A0);
+        addNoteOn(midiEvents, 128, MidiChennel::ONE, Note::B_FLAT);
+        data.sampler->renderNextBlock(head, outputAudio, midiEvents, 0, audioBufferSize);
+        
+        //ensure that note is rendered to the audio buffer.
+        assertSamplesEquals(outputAudio, 0, 127, 0);
+        assertSamplesEquals(outputAudio, 128, audioBufferSize, (float)(Note::A0 + Note::B_FLAT));
+        this->expectEquals(data.samplerLib->getNumProcessCalls(), 2);
+        this->expectEquals(data.samplerLib->getNumNoteOnCalls(), 2);
         this->expectEquals(data.samplerLib->getNumNoteOffCalls(), 0);
     }
     
