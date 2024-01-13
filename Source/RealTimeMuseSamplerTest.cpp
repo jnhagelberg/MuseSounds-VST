@@ -37,6 +37,14 @@ public:
         this->beginTest("testRenderTwoEventsWithSameTimeStampAtInMiddleOfBuffer");
         testRenderTwoEventsWithSameTimeStampAtInMiddleOfBuffer();
         
+        this->beginTest("testFirstEventIsAtSampleOne");
+        //first event is at sample number 1
+        testFirstEventIsAtSampleOne();
+        
+        //there is some event at sample number (bufferSize - 1) (the last possible sample number)
+        this->beginTest("testEventIsAtLastPossibleSsmpleNumber");
+        testEventIsAtLastPossibleSsmpleNumber();
+        
         //first event NOT at beginnning of midi buffer
         
         //t=0: e1, e2, e3.  t=5: e4, e5, e6.  t=10: e7, e8, e9.  Buffer: [0, 15)
@@ -166,6 +174,44 @@ public:
         assertSamplesEquals(outputAudio, 128, audioBufferSize, (float)(Note::A0 + Note::B_FLAT));
         this->expectEquals(data.samplerLib->getNumProcessCalls(), 2);
         this->expectEquals(data.samplerLib->getNumNoteOnCalls(), 2);
+        this->expectEquals(data.samplerLib->getNumNoteOffCalls(), 0);
+    }
+    
+    void testFirstEventIsAtSampleOne() {
+        SamplerTestData data = setupTestData();
+        AudioPlayHead* head = nullptr;
+        //1 channel, 256 samples
+        int audioBufferSize = 256;
+        AudioBuffer<float> outputAudio(1, audioBufferSize);
+        outputAudio.clear();
+        MidiBuffer midiEvents;
+        addNoteOn(midiEvents, 1, MidiChennel::ONE, Note::A0);
+        data.sampler->renderNextBlock(head, outputAudio, midiEvents, 0, audioBufferSize);
+        
+        //ensure that note is rendered to the audio buffer.
+        assertSamplesEquals(outputAudio, 0, 1, 0);
+        assertSamplesEquals(outputAudio, 1, audioBufferSize, (float)(Note::A0));
+        this->expectEquals(data.samplerLib->getNumProcessCalls(), 2);
+        this->expectEquals(data.samplerLib->getNumNoteOnCalls(), 1);
+        this->expectEquals(data.samplerLib->getNumNoteOffCalls(), 0);
+    }
+    
+    void testEventIsAtLastPossibleSsmpleNumber() {
+        SamplerTestData data = setupTestData();
+        AudioPlayHead* head = nullptr;
+        //1 channel, 256 samples
+        int audioBufferSize = 256;
+        AudioBuffer<float> outputAudio(1, audioBufferSize);
+        outputAudio.clear();
+        MidiBuffer midiEvents;
+        addNoteOn(midiEvents, 255, MidiChennel::ONE, Note::A0);
+        data.sampler->renderNextBlock(head, outputAudio, midiEvents, 0, audioBufferSize);
+        
+        //ensure that note is rendered to the audio buffer.
+        assertSamplesEquals(outputAudio, 0, 255, 0);
+        assertSamplesEquals(outputAudio, 255, audioBufferSize, (float)(Note::A0));
+        this->expectEquals(data.samplerLib->getNumProcessCalls(), 2);
+        this->expectEquals(data.samplerLib->getNumNoteOnCalls(), 1);
         this->expectEquals(data.samplerLib->getNumNoteOffCalls(), 0);
     }
     
