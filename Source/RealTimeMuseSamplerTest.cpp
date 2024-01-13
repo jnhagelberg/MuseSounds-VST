@@ -54,6 +54,8 @@ public:
         //t=0: e1. t=5:e2.  t=10: e3.  Render [0, 15)
         
         //t=1: e3.  t=5: 32.  t=10: e3.  Render [0, 15)
+        
+        //overlapping notes example : A0, ON, B0 ON, B0 OFF, A0 OFF
     }
     
     struct SamplerTestData {
