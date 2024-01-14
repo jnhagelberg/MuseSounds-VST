@@ -44,10 +44,9 @@ public:
         //there is some event at sample number (bufferSize - 1) (the last possible sample number)
         this->beginTest("testEventIsAtLastPossibleSsmpleNumber");
         testEventIsAtLastPossibleSsmpleNumber();
-        
-        //first event NOT at beginnning of midi buffer
-        
-        //t=0: e1, e2, e3.  t=5: e4, e5, e6.  t=10: e7, e8, e9.  Buffer: [0, 15)
+       
+        this->beginTest("Scenario 1");
+        testScenarioOne();
         
         //t=1: e1, e2, e3.  t=5: e4, e5, e6.  t=10: e7, e8, e9.  Buffer: [0, 15)
        
@@ -126,11 +125,11 @@ public:
         outputAudio.clear();
         MidiBuffer midiEvents;
         addNoteOn(midiEvents, 0, MidiChennel::ONE, Note::A0);
-        addNoteOn(midiEvents, 0, MidiChennel::ONE, Note::B_FLAT);
+        addNoteOn(midiEvents, 0, MidiChennel::ONE, Note::B_FLAT_0);
         data.sampler->renderNextBlock(head, outputAudio, midiEvents, 0, audioBufferSize);
         
         //ensure that note is rendered to the audio buffer.
-        assertSamplesEquals(outputAudio, 0, audioBufferSize, (float)(Note::A0 + Note::B_FLAT));
+        assertSamplesEquals(outputAudio, 0, audioBufferSize, (float)(Note::A0 + Note::B_FLAT_0));
         this->expectEquals(data.samplerLib->getNumProcessCalls(), 1);
         this->expectEquals(data.samplerLib->getNumNoteOnCalls(), 2);
         this->expectEquals(data.samplerLib->getNumNoteOffCalls(), 0);
@@ -147,13 +146,13 @@ public:
         MidiBuffer midiEvents;
         
         addNoteOn(midiEvents, 0, MidiChennel::ONE, Note::A0);
-        addNoteOn(midiEvents, 0, MidiChennel::ONE, Note::B_FLAT);
+        addNoteOn(midiEvents, 0, MidiChennel::ONE, Note::B_FLAT_0);
         addNoteOn(midiEvents, 0, MidiChennel::ONE, Note::C1);
         
         data.sampler->renderNextBlock(head, outputAudio, midiEvents, 0, audioBufferSize);
         
         //ensure that note is rendered to the audio buffer.
-        assertSamplesEquals(outputAudio, 0, audioBufferSize, (float)(Note::A0 + Note::B_FLAT + Note::C1));
+        assertSamplesEquals(outputAudio, 0, audioBufferSize, (float)(Note::A0 + Note::B_FLAT_0 + Note::C1));
         this->expectEquals(data.samplerLib->getNumProcessCalls(), 1);
         this->expectEquals(data.samplerLib->getNumNoteOnCalls(), 3);
         this->expectEquals(data.samplerLib->getNumNoteOffCalls(), 0);
@@ -168,12 +167,12 @@ public:
         outputAudio.clear();
         MidiBuffer midiEvents;
         addNoteOn(midiEvents, 128, MidiChennel::ONE, Note::A0);
-        addNoteOn(midiEvents, 128, MidiChennel::ONE, Note::B_FLAT);
+        addNoteOn(midiEvents, 128, MidiChennel::ONE, Note::B_FLAT_0);
         data.sampler->renderNextBlock(head, outputAudio, midiEvents, 0, audioBufferSize);
         
         //ensure that note is rendered to the audio buffer.
         assertSamplesEquals(outputAudio, 0, 127, 0);
-        assertSamplesEquals(outputAudio, 128, audioBufferSize, (float)(Note::A0 + Note::B_FLAT));
+        assertSamplesEquals(outputAudio, 128, audioBufferSize, (float)(Note::A0 + Note::B_FLAT_0));
         this->expectEquals(data.samplerLib->getNumProcessCalls(), 2);
         this->expectEquals(data.samplerLib->getNumNoteOnCalls(), 2);
         this->expectEquals(data.samplerLib->getNumNoteOffCalls(), 0);
@@ -215,6 +214,11 @@ public:
         this->expectEquals(data.samplerLib->getNumProcessCalls(), 2);
         this->expectEquals(data.samplerLib->getNumNoteOnCalls(), 1);
         this->expectEquals(data.samplerLib->getNumNoteOffCalls(), 0);
+    }
+    
+    void testScenarioOne() {
+        //t=0: e1, e2, e3.  t=5: e4, e5, e6.  t=10: e7, e8, e9.  Buffer: [0, 15)
+
     }
     
     void assertSamplesEquals(AudioBuffer<float> &outputAudio, int startSampleIncl, int endSampleExcl, float expected) {

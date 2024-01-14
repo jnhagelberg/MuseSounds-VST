@@ -10,9 +10,17 @@
 
 enum Note : int {
     A0 = 21,
-    B_FLAT = 22,
+    B_FLAT_0 = 22,
     B0 = 23,
-    C1 = 24
+    C1 = 24,
+    D1= 26,
+    E1 = 28,
+    F1 = 29,
+    G1 = 31,
+    A1 = 33,
+    B1 = 35,
+    C2 = 36,
+    D2 = 38
 };
 
 enum MidiChennel {
