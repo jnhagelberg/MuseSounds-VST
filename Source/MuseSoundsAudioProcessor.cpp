@@ -17,7 +17,9 @@ AudioProcessor (BusesProperties()
                 .withInput("Input", AudioChannelSet::stereo(), true)
                 .withOutput ("Output", AudioChannelSet::stereo(), true)),
         libHandler(samplerLib),
-        sampler(RealTimeMuseSampler(samplerLib)) {
+        sampler(RealTimeMuseSampler(samplerLib)),
+        instrumentList(std::make_shared<InstrumentList>(samplerLib->readInstrumentList())),
+        parameters(*this, nullptr, juce::Identifier("Muse Sounds Plugin"), {}) {
     
     log("Entering MuseSoundsAudioProcesor constructor");
 
@@ -27,7 +29,24 @@ AudioProcessor (BusesProperties()
     sampler.onInstrumentChanged(randomInst);
             
     //TODO: make sample lib pointer a Singleton
-    //  this->addParameter(th)
+
+    //add selected instrument parameter
+    parameters.createAndAddParameter(std::make_unique<juce::AudioParameterInt>("selectInstrument" /* parameter id*/ ,
+                                                              
+                                                                               "Selected Instrument", /* display name */
+                                                                               0, /* min value */
+                                                                               instrumentList->size() - 1, /* max value*/
+                                                                               0)); /* default value*/
+    
+    for(auto i = 0; i < ARTICULATION_TYPES.size(); i++) {
+        const Articulation articulation = ARTICULATION_TYPES[i];
+        String paramId = "articuation" + String(i) + "enabled";
+        String paramName =  articulation.name + " Enabled";
+        parameters.createAndAddParameter(std::make_unique<juce::AudioParameterBool>(paramId /* parameter id*/ ,
+                                                                                   paramName, /* display name */
+                                                                                   false)); /* default value*/
+    }
+
         
     File logFile("/tmp/muses-sounds.log");
     logger = new FileLogger(logFile, "Hello!");
@@ -42,7 +61,6 @@ MuseSoundsAudioProcesor::~MuseSoundsAudioProcesor() {
 
 void MuseSoundsAudioProcesor::prepareToPlay (double sampleRate, int expectedSamplesPerBlock) {
     log("Entering prepareToPlay");
-    //int nOutputChannels = getBusesLayout().getNumChannels(false, 0);
     
     sampler.setCurrentPlaybackSampleRate(2, expectedSamplesPerBlock, sampleRate);
     log("Exiting prepareToPlay");
@@ -117,33 +135,38 @@ bool MuseSoundsAudioProcesor::isBusesLayoutSupported (const BusesLayout& layouts
     log("Returning true");
     return true;
 }
-        
-
 
 AudioProcessorEditor* MuseSoundsAudioProcesor::createEditor() {
   //  log("Calling createEditor");
     //TBD
     return nullptr;
 }
+                                                      
 bool MuseSoundsAudioProcesor::hasEditor() const {
     return false;
     //return true;
 }
+                                                      
 const juce::String MuseSoundsAudioProcesor::getName() const {
     return "Muse Sounds";
 }
+                                                      
 bool MuseSoundsAudioProcesor::acceptsMidi() const {
     return true;
 }
+                                                      
 bool MuseSoundsAudioProcesor::producesMidi() const {
     return false;
 }
+                                                      
 bool MuseSoundsAudioProcesor::isMidiEffect() const {
     return false;
 }
+                                                      
 double MuseSoundsAudioProcesor::getTailLengthSeconds() const {
     return 0.0;
 }
+                                                      
 //program  information
 int MuseSoundsAudioProcesor::getNumPrograms() {
     log("Calling getNumPrograms");
@@ -162,8 +185,8 @@ int MuseSoundsAudioProcesor::getCurrentProgram() {
     int result = 0;
     log("Exiting getCurrentProgram");
     return result;
-    
 }
+                                                      
 void MuseSoundsAudioProcesor::setCurrentProgram (int program) {
     MuseSamplerInstrument instrument = instrumentList->at(program);
     sampler.onInstrumentChanged(instrument);
@@ -172,12 +195,22 @@ void MuseSoundsAudioProcesor::setCurrentProgram (int program) {
 void MuseSoundsAudioProcesor::changeProgramName (int, const String&) {
     return;
 }
+                                                      
 //state information
-void MuseSoundsAudioProcesor::getStateInformation (MemoryBlock&) {
-    return;
+void MuseSoundsAudioProcesor::getStateInformation (MemoryBlock& destData) {
+    auto state = parameters.copyState();
+    std::unique_ptr<juce::XmlElement> xml (state.createXml());
+    copyXmlToBinary (*xml, destData);
 }
-void MuseSoundsAudioProcesor::setStateInformation (const void*, int) {
-    return;
+void MuseSoundsAudioProcesor::setStateInformation (const void* data, int sizeInBytes) {
+    
+    std::unique_ptr<juce::XmlElement> xmlState (getXmlFromBinary (data, sizeInBytes));
+     
+    if (xmlState.get() != nullptr) {
+        if (xmlState->hasTagName (parameters.state.getType())) {
+            parameters.replaceState (juce::ValueTree::fromXml (*xmlState));
+        }
+    }
 }
 
 void MuseSoundsAudioProcesor::processBlock (AudioBuffer<float>& buffer, MidiBuffer& midi) {

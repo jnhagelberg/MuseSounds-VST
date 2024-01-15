@@ -56,6 +56,13 @@ private:
     RealTimeMuseSampler sampler;
     std::shared_ptr<InstrumentList> instrumentList = nullptr;
     FileLogger* logger = nullptr;
+    juce::AudioProcessorValueTreeState parameters;
+    
+    // this represents the state of which keys on our on-screen keyboard are held
+    // down. When the mouse is clicked on the keyboard component, this object also
+    // generates midi messages for this, which we can pass on to our synth.
+    std::shared_ptr<MidiKeyboardState> keyboardState = nullptr;
+
    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MuseSoundsAudioProcesor)
 };
 #endif /* MuseSoundsAudioProcessor_h */

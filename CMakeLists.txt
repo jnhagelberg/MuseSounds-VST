@@ -23,6 +23,8 @@ project(MUSE_SOUNDS_EXPLORER VERSION 0.0.1)
 # include that subdirectory as part of the build.
 add_subdirectory(JUCE)                    # If you've put JUCE in a subdirectory called JUCE
 
+set_directory_properties(PROPERTIES
+    JUCE_COMPANY_NAME       "Jeff Hagelberg")
 
 # `juce_add_gui_app` adds an executable target with the name passed as the first argument
 # (MuseSoundsExplorer here). This target is a normal CMake target, but has a lot of extra properties set
