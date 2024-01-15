@@ -7,7 +7,7 @@
 
 #include "MuseSoundsAudioSource.h"
 
-MuseSoundsAudioSource::MuseSoundsAudioSource (std::shared_ptr<ISamplerLib> samplerLib, MidiKeyboardState& keyState)  : keyboardState (keyState),
+MuseSoundsAudioSource::MuseSoundsAudioSource (std::shared_ptr<ISamplerLib> samplerLib)  :
     sampler(RealTimeMuseSampler(samplerLib)) {
 }
 
@@ -44,6 +44,10 @@ void MuseSoundsAudioSource::getNextAudioBlock (const AudioSourceChannelInfo& buf
     // and now get the synth to process the midi events and generate its output.
     sampler.renderNextBlock (nullptr, *bufferToFill.buffer, incomingMidi, bufferToFill.startSample, bufferToFill.numSamples);
 
+}
+
+MidiKeyboardState & MuseSoundsAudioSource::getKeyboardState() {
+    return keyboardState;
 }
 
  MidiMessageCollector* MuseSoundsAudioSource::getMidiCollector() {

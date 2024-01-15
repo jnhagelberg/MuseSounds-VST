@@ -21,12 +21,13 @@
 
 class MuseSoundsAudioSource final : public AudioSource {
 public:
-    MuseSoundsAudioSource (std::shared_ptr<ISamplerLib> samplerLib, MidiKeyboardState& keyState);
+    MuseSoundsAudioSource (std::shared_ptr<ISamplerLib> samplerLib);
     void prepareToPlay (int /*samplesPerBlockExpected*/, double sampleRate) override;
     RealTimeMuseSampler* getSampler();
     void releaseResources() override;
     void getNextAudioBlock (const AudioSourceChannelInfo& bufferToFill) override;
     MidiMessageCollector* getMidiCollector();
+    MidiKeyboardState& getKeyboardState();
 private:
     //==============================================================================
     // this collects real-time midi messages from the midi input device, and
@@ -37,7 +38,7 @@ private:
     // this represents the state of which keys on our on-screen keyboard are held
     // down. When the mouse is clicked on the keyboard component, this object also
     // generates midi messages for this, which we can pass on to our synth.
-    MidiKeyboardState& keyboardState;
+    MidiKeyboardState keyboardState;
 
     // the synth itself!
     MuseSamplerLibHandlerPtr libHandler;

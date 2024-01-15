@@ -24,7 +24,9 @@
 class MuseSoundsExplorerWindow final : public juce::Component
 {
 public:
-    MuseSoundsExplorerWindow(std::shared_ptr<ISamplerLib> lib) : synthAudioSource(MuseSoundsAudioSource(lib, keyboardState)),
+    MuseSoundsExplorerWindow(std::shared_ptr<ISamplerLib> lib) :
+    synthAudioSource(lib),
+    keyboardState(synthAudioSource.getKeyboardState()),
     soundChooser(MuseSoundChooser(lib))
     {
         //update the sampler when the selected instrument or
@@ -79,9 +81,12 @@ public:
 private:
 
     AudioDeviceManager audioDeviceManager;
-    MidiKeyboardState keyboardState;
-    AudioSourcePlayer audioSourcePlayer;
     MuseSoundsAudioSource synthAudioSource;
+    
+    //keyboard state.  Owned by MuseSoundsAudioSource
+    MidiKeyboardState &keyboardState;
+    AudioSourcePlayer audioSourcePlayer;
+   
     MidiKeyboardComponent keyboardComponent  { keyboardState, MidiKeyboardComponent::horizontalKeyboard};
 
     MuseSoundChooser soundChooser;
