@@ -24,37 +24,25 @@
 class MuseSoundsExplorerWindow final : public juce::Component
 {
 public:
-    MuseSoundsExplorerWindow(std::shared_ptr<ISamplerLib> lib) :
-    synthAudioSource(lib),
-    keyboardState(synthAudioSource.getKeyboardState()),
-    soundChooser(MuseSoundChooser(lib))
-    {
-        //update the sampler when the selected instrument or
-        //articulations change
-        soundChooser.addListener(synthAudioSource.getSampler());
+    MuseSoundsExplorerWindow(std::shared_ptr<ISamplerLib> lib, MidiKeyboardState &state) :
+    keyboardState(state),
+    soundChooser(MuseSoundChooser(lib)) {
 
         addAndMakeVisible(soundChooser);
         addAndMakeVisible(keyboardComponent);
 
         addAndMakeVisible(liveAudioDisplayComp);
-        audioSourcePlayer.setSource (&synthAudioSource);
-        
-        audioDeviceManager.initialise (0, 2, nullptr, true, {}, nullptr);
 
-        audioDeviceManager.addAudioCallback (&callback);
-        MidiInputCallback *cb = synthAudioSource.getMidiCollector();
-        audioDeviceManager.addMidiInputDeviceCallback ({}, cb);
+        
 
         setOpaque (true);
         setSize (640, 480);
         
     }
 
-    ~MuseSoundsExplorerWindow() override
-    {
-        audioSourcePlayer.setSource (nullptr);
-        audioDeviceManager.removeMidiInputDeviceCallback ({}, synthAudioSource.getMidiCollector());
-        audioDeviceManager.removeAudioCallback (&callback);
+
+    ~MuseSoundsExplorerWindow() override {
+
     }
 
     //==============================================================================
@@ -78,20 +66,23 @@ public:
 
     }
 
+    MuseSoundChooser & getSoundChooser() {
+        return soundChooser;
+    }
+    
+    LiveScrollingAudioDisplay & getLiveScrollingAudioDisplay() {
+        return liveAudioDisplayComp;
+    }
 private:
-
-    AudioDeviceManager audioDeviceManager;
-    MuseSoundsAudioSource synthAudioSource;
     
     //keyboard state.  Owned by MuseSoundsAudioSource
     MidiKeyboardState &keyboardState;
-    AudioSourcePlayer audioSourcePlayer;
    
     MidiKeyboardComponent keyboardComponent  { keyboardState, MidiKeyboardComponent::horizontalKeyboard};
 
     MuseSoundChooser soundChooser;
     LiveScrollingAudioDisplay liveAudioDisplayComp;
-    UpdateAudioDisplayCallback callback { audioSourcePlayer, liveAudioDisplayComp };
+
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MuseSoundsExplorerWindow)
     
 };

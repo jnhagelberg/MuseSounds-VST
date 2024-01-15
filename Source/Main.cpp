@@ -21,20 +21,67 @@
 #include "libhandler.h"
 #include "DefaultSamplerLib.h"
 
+
+class SoundConfiguration {
+public:
+    MuseSamplerLibHandlerPtr libPtr;
+    std::shared_ptr<DefaultSamplerLib> samplerLibPtr;
+    AudioDeviceManager audioDeviceManager;
+    MuseSoundsAudioSource synthAudioSource;
+    AudioSourcePlayer audioSourcePlayer;
+
+    static MuseSamplerLibHandlerPtr createPtr() {
+        MuseSamplerResolver resolver;
+        resolver.init();
+        return resolver.getMuseSoundsLibPointer();
+    }
+    
+    SoundConfiguration() :
+    libPtr(createPtr()),
+    samplerLibPtr(std::make_shared<DefaultSamplerLib>(libPtr)),
+    synthAudioSource(samplerLibPtr) {
+        audioDeviceManager.initialise (0, 2, nullptr, true, {}, nullptr);
+        audioSourcePlayer.setSource (&synthAudioSource);
+   
+        MidiInputCallback *cb = synthAudioSource.getMidiCollector();
+        audioDeviceManager.addMidiInputDeviceCallback ({}, cb);
+    }
+    
+    ~SoundConfiguration() {
+        audioSourcePlayer.setSource (nullptr);
+        audioDeviceManager.removeMidiInputDeviceCallback ({}, synthAudioSource.getMidiCollector());
+    }
+};
+
 class Application : public juce::JUCEApplication {
 public:
     //==============================================================================
     Application() = default;
 
+    ~Application() override {
+        if(callback != nullptr) {
+            if (soundConfig != nullptr) {
+                soundConfig->audioDeviceManager.removeAudioCallback (callback);
+            }
+            delete callback;
+        }
+    }
     const juce::String getApplicationName() override       { return "AudioSynthesiserDemo"; }
     const juce::String getApplicationVersion() override    { return "1.0.0"; }
 
     void initialise (const juce::String&) override {
-        MuseSamplerResolver resolver;
-        resolver.init();
-        MuseSamplerLibHandlerPtr handler =  resolver.getMuseSoundsLibPointer();
-        std::shared_ptr<DefaultSamplerLib> ptr = std::make_shared<DefaultSamplerLib>(handler);
-        mainWindow.reset (new MainWindow ("Muse Sounds Explorer", new MuseSoundsExplorerWindow(ptr), *this));
+  
+        soundConfig = std::make_shared<SoundConfiguration>();
+        MuseSoundsExplorerWindow * window = new MuseSoundsExplorerWindow(soundConfig->samplerLibPtr, soundConfig->synthAudioSource.getKeyboardState());
+        
+        //update the sampler when the selected instrument or
+        //articulations change
+        window->getSoundChooser().addListener(soundConfig->synthAudioSource.getSampler());
+        
+        callback = new  UpdateAudioDisplayCallback(soundConfig->audioSourcePlayer, window->getLiveScrollingAudioDisplay());
+        soundConfig->audioDeviceManager.addAudioCallback (callback);
+        
+        mainWindow.reset (new MainWindow ("Muse Sounds Explorer", window, *this));
     }
 
     void shutdown() override                         { mainWindow = nullptr; }
@@ -74,6 +121,8 @@ private:
     };
 
     std::unique_ptr<MainWindow> mainWindow;
+    std::shared_ptr<SoundConfiguration> soundConfig = nullptr;
+    UpdateAudioDisplayCallback * callback = nullptr;
 };
 
 //==============================================================================
