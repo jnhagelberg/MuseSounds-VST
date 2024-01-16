@@ -32,8 +32,10 @@
 class ArrowListSelector final : public Component {
     
 public:
-    ArrowListSelector(const String& selectedLabel, const String &unselectedLabel, StringArray &items);
+    ArrowListSelector(const String& selectedLabel, const String &unselectedLabel, const StringArray &items);
     const std::vector<int> getSelectedIndexes() const;
+    bool isSelected(int index) const;
+    void setSelected(int index, bool selected);
     void paint (Graphics& g) override;
     void resized() override;
     

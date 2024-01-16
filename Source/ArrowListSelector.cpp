@@ -15,7 +15,7 @@
  */
 #include "ArrowListSelector.h"
 
-ArrowListSelector::ArrowListSelector(const String& selectedLabel, const String &unselectedLabel, StringArray &items) {
+ArrowListSelector::ArrowListSelector(const String& selectedLabel, const String &unselectedLabel, const StringArray &items) {
     selectButton.setButtonText(juce::CharPointer_UTF8 ("\xe2\x86\x92"));
     unselectButton.setButtonText(juce::CharPointer_UTF8 ("\xe2\x86\x90"));
     

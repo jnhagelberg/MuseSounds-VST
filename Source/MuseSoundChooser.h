@@ -24,14 +24,6 @@
 #include "InstrumentChangeListener.h"
 #include "ISamplerLib.h"
 
-static StringArray determineArticulationNames()  {
-    StringArray result;
-    for(Articulation art : ARTICULATION_TYPES) {
-        result.add(art.name);
-    }
-    return result;
-}
-static StringArray ARTICULATION_NAMES = determineArticulationNames();
 
 
 /**
@@ -40,17 +32,18 @@ static StringArray ARTICULATION_NAMES = determineArticulationNames();
  */
 class MuseSoundChooser : public juce::Component {
 public:
+    using ArticulationHashMap = HashMap<Articulation, int, ArticulationHashGeneration>;
     
     MuseSoundChooser(std::shared_ptr<ISamplerLib> lib);
     /**
      * Gets the currently selected instrument
      */
-    const MuseSamplerInstrument getSelectedInstrument();
+    const MuseSamplerInstrument getSelectedInstrument() const;
     
     /**
      * Gets the currently selected articulations
      */
-    const std::vector<Articulation> getSelectedArticulations();
+    const std::vector<Articulation> getSelectedArticulations() const;
 
     void setSelectedInstrument(MuseSamplerInstrument inst);
     
@@ -74,15 +67,24 @@ public:
     void removeListener(InstrumentChangeListener *listener);
   
 private:
-    juce::ComboBox museSoundsPackageChooser;
-    juce::ComboBox instrumentChooser;
-    juce::Label categoryLabel;
-    juce::Label instrumentChooserLabel;
-    ArrowListSelector articulationSelector;
-    std::shared_ptr<ISamplerLib> libPointer = nullptr;
-    InstrumentGroupings instrumentsByCategory;
-    ListenerList<InstrumentChangeListener> listeners;
+
+    void readInstrumentInformation();
     void updateInstrumentChooser();
+    juce::ComboBox m_museSoundsPackageChooser;
+    juce::ComboBox m_instrumentChooser;
+    juce::Label m_categoryLabel;
+    juce::Label m_instrumentChooserLabel;
+    ArrowListSelector m_articulationSelector;
+    std::shared_ptr<ISamplerLib> m_libPointer = nullptr;
+    ListenerList<InstrumentChangeListener> m_listenerList;
+    static StringArray determineArticulationNames();
+    static std::shared_ptr<ArticulationHashMap> buildArticulationsMap();
+    //instrument information
+    HashMap<String, int> m_instrumentPackageNameToIndex;
+    std::vector<const MuseSoundsPackage> m_packages;
+    std::unordered_map<int, InstrumentList> m_packageToInstruments;
+    static const std::shared_ptr<const ArticulationHashMap> ARTICULATION_TO_INDEX;
+    static const StringArray ARTICULATION_NAMES;
     
 };
 

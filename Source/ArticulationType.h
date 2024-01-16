@@ -25,10 +25,33 @@ struct Articulation {
         this->name = theName;
         this->articulation = art;
     }
+    bool operator==(const Articulation& other) const noexcept {
+        return articulation == other.articulation;
+    }
+    
+    bool operator==(Articulation& other) const noexcept {
+        return articulation == other.articulation;
+    }
     juce::String name;
     ms_NoteArticulation articulation;
+    
+    
 };
 
+struct ArticulationHashGeneration {
+    int generateHash (Articulation key, int upperLimit) const noexcept {
+        // The function must return a value 0 <= x < upperLimit
+        uint64_t value = static_cast<uint64_t>(key.articulation);
+        return value % upperLimit;
+    }
+    
+//    int generateHash (const Articulation key, int upperLimit) const noexcept {
+//        // The function must return a value 0 <= x < upperLimit
+//        uint64_t value = static_cast<uint64_t>(key.articulation);
+//        return value % upperLimit;
+//    }
+};
+    
 /**
  * List of atriculations.  Contains the name to show in the UI along
  * with the corresponding ms_NoteArticulation constant.

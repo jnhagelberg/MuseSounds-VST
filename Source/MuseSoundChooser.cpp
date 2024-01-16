@@ -18,109 +18,200 @@
 #include "MuseSoundChooser.h"
 #include "MuseSamplerResolver.h"
 #include "ISamplerLib.h"
+
+/* static */ StringArray MuseSoundChooser::determineArticulationNames()  {
+    StringArray result;
+    for(Articulation art : ARTICULATION_TYPES) {
+        result.add(art.name);
+    }
+    return result;
+}
+/* static */ const StringArray MuseSoundChooser::ARTICULATION_NAMES = determineArticulationNames();
+
+/* static */ std::shared_ptr<MuseSoundChooser::ArticulationHashMap> MuseSoundChooser::buildArticulationsMap()  {
+std::shared_ptr<MuseSoundChooser::ArticulationHashMap> result = std::make_shared<MuseSoundChooser::ArticulationHashMap>();
+    for(int i = 0; i < ARTICULATION_TYPES.size(); i++) {
+        result->set(ARTICULATION_TYPES[i], i);
+    }
+    return result;
+}
+
+/* static */ const std::shared_ptr<const MuseSoundChooser::ArticulationHashMap> MuseSoundChooser::ARTICULATION_TO_INDEX = buildArticulationsMap();
+
 /**
  * Constructor
  */
-MuseSoundChooser::MuseSoundChooser(std::shared_ptr<ISamplerLib> lib) : articulationSelector(ArrowListSelector("Selected Articulations" , "Available Articulations", ARTICULATION_NAMES))
+MuseSoundChooser::MuseSoundChooser(std::shared_ptr<ISamplerLib> lib) : m_articulationSelector(ArrowListSelector("Selected Articulations" , "Available Articulations", MuseSoundChooser::ARTICULATION_NAMES))
 {
-    this->libPointer = lib;
+    this->m_libPointer = lib;
     
-    instrumentsByCategory = lib->getGroupedInstruments();
+    readInstrumentInformation();
     
     //set up category chooser
-    for(MuseSoundsPackage category : instrumentsByCategory.packages) {
-        museSoundsPackageChooser.addItem(category.name, category.instId);
+    for(MuseSoundsPackage category : m_packages) {
+        m_museSoundsPackageChooser.addItem(category.name, category.instId);
     }
     
     //set up package chooser -- when a package is chosen, update the
     //instrument list to show the instruments in the package
-    museSoundsPackageChooser.onChange = [this] {
+    m_museSoundsPackageChooser.onChange = [this] {
         updateInstrumentChooser();
     };
     
     //set up instrument chooser -- call listeners when the selected instrument changes
-    instrumentChooser.onChange = [this] {
+    m_instrumentChooser.onChange = [this] {
         const MuseSamplerInstrument selectedInstrument = getSelectedInstrument();
-        for(InstrumentChangeListener *listener : listeners.getListeners()) {
+        for(InstrumentChangeListener *listener : m_listenerList.getListeners()) {
             listener->onInstrumentChanged(selectedInstrument);
         }
     };
     
     //set up articulation slector - call listeners when the selected articulations change
-    articulationSelector.onChange = [this] {
+    m_articulationSelector.onChange = [this] {
         const std::vector<Articulation> arts = getSelectedArticulations();
-        for(InstrumentChangeListener *listener : listeners.getListeners()) {
+        for(InstrumentChangeListener *listener : m_listenerList.getListeners()) {
             listener->onArticulationsChanged(arts);
         }
     };
     
     //set up muse sounds package chooser
-    museSoundsPackageChooser.setSelectedItemIndex(0);
+    m_museSoundsPackageChooser.setSelectedItemIndex(0);
 
     
     //set up category label
     
-    categoryLabel.setFont (juce::Font (16.0f, juce::Font::plain));
-    categoryLabel.setText ("Muse Sounds Package", juce::dontSendNotification);
-    categoryLabel.setJustificationType (juce::Justification::left);
+    m_categoryLabel.setFont (juce::Font (16.0f, juce::Font::plain));
+    m_categoryLabel.setText ("Muse Sounds Package", juce::dontSendNotification);
+    m_categoryLabel.setJustificationType (juce::Justification::left);
   
     
     
     //set up instrument chooser label
-    instrumentChooserLabel.setFont (juce::Font (16.0f, juce::Font::plain));
-    instrumentChooserLabel.setText("Instrument",  juce::dontSendNotification);
+    m_instrumentChooserLabel.setFont (juce::Font (16.0f, juce::Font::plain));
+    m_instrumentChooserLabel.setText("Instrument",  juce::dontSendNotification);
     
     //set up instrument chooser
     updateInstrumentChooser();
     
-    addAndMakeVisible(categoryLabel);
-    addAndMakeVisible(instrumentChooserLabel);
-    addAndMakeVisible(instrumentChooser);
-    addAndMakeVisible(museSoundsPackageChooser);
-    addAndMakeVisible(articulationSelector);
+    addAndMakeVisible(m_categoryLabel);
+    addAndMakeVisible(m_instrumentChooserLabel);
+    addAndMakeVisible(m_instrumentChooser);
+    addAndMakeVisible(m_museSoundsPackageChooser);
+    addAndMakeVisible(m_articulationSelector);
+}
+
+void MuseSoundChooser::readInstrumentInformation() {
+        
+    //read the entire list of instruments
+    InstrumentList list = m_libPointer->readInstrumentList();
+    
+    //the next package index to assign
+    int nextInstrumentPackageId = 1; //start with 1 since combo box requires id > 0
+    
+    //Add each instrument to the list for its MuseSounds package
+    for(MuseSamplerInstrument inst : list) {
+        //First, determine the index of the category in the list.
+        int instrumentPackageIndex;
+        
+        //Check if an id has been assigned to the index
+        if(! m_instrumentPackageNameToIndex.contains(inst.instrumentPackageName)) {
+            //An id has not been assigned to the index.  Assign one and
+            //update instrumentPackageNameToIndex
+            instrumentPackageIndex = nextInstrumentPackageId++;
+            std::cout << "Found package: " << inst.instrumentPackageName << "Assigned Id: " << instrumentPackageIndex << "\n";
+ 
+            m_instrumentPackageNameToIndex.set(inst.instrumentPackageName, instrumentPackageIndex);
+        }
+        else {
+            //An id has been assigned.  Use the assigned id
+            instrumentPackageIndex = m_instrumentPackageNameToIndex[inst.instrumentPackageName];
+        }
+        
+        //Check if there is an existing instrument list for the MuseSounds package.  If
+        //not, create one
+        if (this->m_packageToInstruments.find(instrumentPackageIndex) == this->m_packageToInstruments.cend()) {
+            this->m_packageToInstruments[instrumentPackageIndex] = InstrumentList();
+        }
+
+        //Add this instrument to the list
+        this->m_packageToInstruments[instrumentPackageIndex].push_back(std::move(inst));
+    }
+    
+    //Sort the MuseSound packages by name and set result.packages
+    //to the sorted list.  They are sorted because the order here
+    //determines the order in which they show up in the Muse Sound
+    //Chooser combo box
+    HashMap<String, int>::Iterator it (m_instrumentPackageNameToIndex);
+     
+    //extract and sort packages by name (using overloaded < operator)
+    std::vector<MuseSoundsPackage> tempPackages;
+    while (it.next())
+    {
+        MuseSoundsPackage cat = MuseSoundsPackage(it.getValue(), it.getKey());
+        tempPackages.push_back(cat);
+    }
+    std::sort(tempPackages.begin(), tempPackages.end());
+
+    //add sorted categories to result in correct order.  result.categories
+    //cannot be sorted because of the const categories
+    for(MuseSoundsPackage cat : tempPackages) {
+        this->m_packages.push_back(std::move(cat));
+
+    }
 }
 
 /**
  * Adds an InstrumentChangedListener
  */
 void MuseSoundChooser::addListener(InstrumentChangeListener *listener) {
-    listeners.add(listener);
+    m_listenerList.add(listener);
 }
 
 /**
  * Removes an InstrumentChangedListener
  */
 void MuseSoundChooser::removeListener(InstrumentChangeListener *listener) {
-    listeners.remove(listener);
+    m_listenerList.remove(listener);
 }
 
 void MuseSoundChooser::setSelectedInstrument(MuseSamplerInstrument inst) {
+    int instrumentId = inst.instrumentId;
+    int categoryId = m_instrumentPackageNameToIndex[inst.instrumentPackageName];
+    m_museSoundsPackageChooser.setSelectedId(instrumentId, false);
+    updateInstrumentChooser();
+    m_instrumentChooser.setSelectedId(instrumentId, false);
 }
 
 void MuseSoundChooser::setArticulationSelected(Articulation art, bool selected) {
-    
+    //m_articulationSelector.se
 }
 
 bool MuseSoundChooser::isArticulationSelected(Articulation art) const {
-    
+    const std::vector<Articulation> arts = getSelectedArticulations();
+    for(Articulation selectedArt : arts) {
+        if (selectedArt == art) {
+            return true;
+        }
+    }
+    return false;
 }
 
 /**
  * Gets the currenty selected instrument
  */
-const MuseSamplerInstrument MuseSoundChooser::getSelectedInstrument() {
-    int selectedId = museSoundsPackageChooser.getSelectedId();
-    InstrumentList list = instrumentsByCategory.packageToInstruments.at(selectedId);
-    int instIdx = instrumentChooser.getSelectedItemIndex();
+const MuseSamplerInstrument MuseSoundChooser::getSelectedInstrument() const {
+    int selectedId = m_museSoundsPackageChooser.getSelectedId();
+    InstrumentList list = m_packageToInstruments.at(selectedId);
+    int instIdx = m_instrumentChooser.getSelectedItemIndex();
     return list[instIdx];
 }
 
 /**
  * Gets the current set of selected articulations
  */
-const std::vector<Articulation> MuseSoundChooser::getSelectedArticulations() {
+const std::vector<Articulation> MuseSoundChooser::getSelectedArticulations() const {
     std::vector<Articulation> result;
-    for(int idx : articulationSelector.getSelectedIndexes()) {
+    for(int idx : m_articulationSelector.getSelectedIndexes()) {
         result.push_back(ARTICULATION_TYPES[idx]);
     }
     return result;
@@ -143,8 +234,8 @@ void MuseSoundChooser::resized()
     int rowHeight = 24;
     
     const int numItems = 2;
-    juce::Label* labels[numItems] = {&categoryLabel, &instrumentChooserLabel};
-    juce::ComboBox* comboBoxes[numItems] = {&museSoundsPackageChooser, &instrumentChooser};
+    juce::Label* labels[numItems] = {&m_categoryLabel, &m_instrumentChooserLabel};
+    juce::ComboBox* comboBoxes[numItems] = {&m_museSoundsPackageChooser, &m_instrumentChooser};
 
     int currentY = topButtonY;
     for(int i = 0; i < numItems; i++) {
@@ -158,7 +249,7 @@ void MuseSoundChooser::resized()
     }
     
     currentY += betweenVerticalSpace;
-    articulationSelector.setBounds(border, currentY, getWidth() - 20, getHeight() - currentY - border);
+    m_articulationSelector.setBounds(border, currentY, getWidth() - 20, getHeight() - currentY - border);
 }
 
 /**
@@ -166,11 +257,11 @@ void MuseSoundChooser::resized()
  * to show the list of instruments in the newly selected MuseSounds package
  */
 void MuseSoundChooser::updateInstrumentChooser() {
-    int selectedId = museSoundsPackageChooser.getSelectedId();
-    InstrumentList list = instrumentsByCategory.packageToInstruments.at(selectedId);
-    instrumentChooser.clear(juce::dontSendNotification);
+    int selectedId = m_museSoundsPackageChooser.getSelectedId();
+    InstrumentList list = m_packageToInstruments.at(selectedId);
+    m_instrumentChooser.clear(juce::dontSendNotification);
     for(MuseSamplerInstrument inst : list) {
-        instrumentChooser.addItem(inst.instrumentName, inst.instrumentId);
+        m_instrumentChooser.addItem(inst.instrumentName, inst.instrumentId);
     }
-    instrumentChooser.setSelectedItemIndex(0);
+    m_instrumentChooser.setSelectedItemIndex(0);
 }
