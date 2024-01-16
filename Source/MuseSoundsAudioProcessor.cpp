@@ -11,6 +11,8 @@
 #include "MuseSamplerResolver.h"
 #include "Utilities.h"
 #include "DefaultSamplerLib.h"
+#include <JuceHeader.h>
+#include "MuseSoundsExplorerWindow.h"
 
 MuseSoundsAudioProcesor::MuseSoundsAudioProcesor(std::shared_ptr<ISamplerLib> samplerLib) :
 AudioProcessor (BusesProperties()
@@ -28,23 +30,33 @@ AudioProcessor (BusesProperties()
     MuseSamplerInstrument randomInst = instrumentList->at(0);
     sampler.onInstrumentChanged(randomInst);
             
-    //TODO: make sample lib pointer a Singleton
-
+ 
+    const String selectedInstrumentParamId = "selectInstrument";
     //add selected instrument parameter
-    parameters.createAndAddParameter(std::make_unique<juce::AudioParameterInt>("selectInstrument" /* parameter id*/ ,
+    parameters.createAndAddParameter(std::make_unique<juce::AudioParameterInt>(selectedInstrumentParamId /* parameter id*/ ,
                                                               
                                                                                "Selected Instrument", /* display name */
                                                                                0, /* min value */
                                                                                instrumentList->size() - 1, /* max value*/
                                                                                0)); /* default value*/
     
+    //set up callback to update sampler when parameters change
+    SelectedInstrumentChangedListener * listener = new SelectedInstrumentChangedListener(this);
+    parameters.addParameterListener(selectedInstrumentParamId, listener);
+    this->listeners.push_back(listener);
+                                    
     for(auto i = 0; i < ARTICULATION_TYPES.size(); i++) {
         const Articulation articulation = ARTICULATION_TYPES[i];
-        String paramId = "articuation" + String(i) + "enabled";
+        const String paramId = "articuation" + String(i) + "enabled";
         String paramName =  articulation.name + " Enabled";
+        ArticulationChangedListener * artChangedListener = new ArticulationChangedListener(this, articulation);
+        
         parameters.createAndAddParameter(std::make_unique<juce::AudioParameterBool>(paramId /* parameter id*/ ,
                                                                                    paramName, /* display name */
                                                                                    false)); /* default value*/
+        
+        parameters.addParameterListener(paramId, artChangedListener);
+        this->listeners.push_back(artChangedListener);
     }
 
         
@@ -54,7 +66,35 @@ AudioProcessor (BusesProperties()
     log("Exiting MuseSoundsAudioProcesor constructor");
 }
 
+MuseSoundsAudioProcesor::SelectedInstrumentChangedListener::SelectedInstrumentChangedListener(MuseSoundsAudioProcesor * processor) :
+processor(processor) {
+    
+}
+MuseSoundsAudioProcesor::ArticulationChangedListener::ArticulationChangedListener(MuseSoundsAudioProcesor * processor, Articulation art) :
+    processor(processor),
+    articulation(art) {
+}
+
+void MuseSoundsAudioProcesor::ArticulationChangedListener::parameterChanged (const String &parameterId, float newValue) {
+    bool enabled =  newValue >= 0.5f;
+    String enabledString = enabled ? "true" : "false";
+    Logger::getCurrentLogger()->writeToLog(articulation.name + "-> " + enabledString);
+    processor->sampler.setArticulationEnabled(articulation, enabled);
+}
+
+void MuseSoundsAudioProcesor::SelectedInstrumentChangedListener::parameterChanged (const String &parameterId, float newValue) {
+    int selectedIndex = juce::roundToInt(newValue);
+   
+    MuseSamplerInstrument instr = processor->instrumentList->at(selectedIndex);
+    Logger::getCurrentLogger()->writeToLog("Selected Instrument -> " + instr.instrumentName);
+
+    processor->sampler.onInstrumentChanged(instr);
+}
+
 MuseSoundsAudioProcesor::~MuseSoundsAudioProcesor() {
+    for(AudioProcessorValueTreeState::Listener *listener : listeners) {
+        delete listener;
+    }
     Logger::setCurrentLogger(nullptr);
     delete logger;
 }
@@ -77,12 +117,7 @@ void MuseSoundsAudioProcesor::log(const String& message) const {
 
 //called after playback has stopped
 void MuseSoundsAudioProcesor::releaseResources() {
-log("Calling releaseResources");
-//    Logger* logger = Logger::getCurrentLogger();
-//    Logger::setCurrentLogger(nullptr);
-//    if (logger != nullptr) {
-//        delete logger;
-//    }
+    log("Calling releaseResources");
 }
 
 
@@ -137,6 +172,11 @@ bool MuseSoundsAudioProcesor::isBusesLayoutSupported (const BusesLayout& layouts
 }
 
 AudioProcessorEditor* MuseSoundsAudioProcesor::createEditor() {
+//    if ( pluginWindow == nullptr) {
+//        pluginWindow = new MuseSoundsExplorerWindow(libHandler, keyboardState);
+//        pluginWindow->getSoundChooser().setS
+//    }
+//    return pluginWindow
   //  log("Calling createEditor");
     //TBD
     return nullptr;
@@ -144,7 +184,6 @@ AudioProcessorEditor* MuseSoundsAudioProcesor::createEditor() {
                                                       
 bool MuseSoundsAudioProcesor::hasEditor() const {
     return false;
-    //return true;
 }
                                                       
 const juce::String MuseSoundsAudioProcesor::getName() const {
@@ -238,56 +277,39 @@ void MuseSoundsAudioProcesor::process (AudioBuffer<Element>& audioBufferToFill, 
     int lastEventTime = midiMessages.getLastEventTime();
     int firstEventTime = midiMessages.getFirstEventTime();
     AudioPlayHead* head = getPlayHead();
-    if (head != nullptr) {
-        Optional< juce::AudioPlayHead::PositionInfo> posInfo = head->getPosition();
-        
-        Logger::getCurrentLogger()->writeToLog("NumEvents=" + String(numMidiEvents) + ", firstEventTime=" + String(firstEventTime) + ", lastEventTime=" + String(lastEventTime));
-        if (posInfo.hasValue()) {
-            juce::AudioPlayHead::PositionInfo info = *posInfo;
-            Optional<double> bpm = info.getBpm();
-            
-            if (bpm.hasValue()) {
-                Logger::getCurrentLogger()->writeToLog("BMP=" + String(*bpm));
-                
-            }
-            
-            Optional<uint64_t> timeInSamples = info.getTimeInSamples();
-            if (timeInSamples.hasValue()) {
-                Logger::getCurrentLogger()->writeToLog("Current Time In Samples=" + String(*timeInSamples));
-            }
-        }
-    }
-    int startSample = 0;
-//    MidiBufferIterator  testIt = midiMessages.findNextSamplePosition (startSample);
-//    if (testIt != midiMessages.end()) {
-//        MidiMessageMetadata testMeta = *testIt;
-//        String testMessage = "TestMessage";
-//        Logger::getCurrentLogger()->writeToLog(getInfo(testMessage, testMeta));
-//    }
-    
-//    MidiBufferIterator firstIt = midiMessages.begin();
-//    if (firstIt != midiMessages.end()) {
-//        MidiMessageMetadata firstMeta = *firstIt;
-//        String firstMessage = "FirstMessage";
-//        Logger::getCurrentLogger()->writeToLog(getInfo(firstMessage, firstMeta));
-//    }
-    
-//    if (firstIt != midiMessages.end()) {
-//        //find last message
-//        MidiMessageMetadata lastMeta = *firstIt;
-//        while(firstIt != midiMessages.end()) {
-//            lastMeta = *firstIt;
-//            firstIt++;
+//    if (head != nullptr) {
+//        Optional< juce::AudioPlayHead::PositionInfo> posInfo = head->getPosition();
+//        
+//        Logger::getCurrentLogger()->writeToLog("NumEvents=" + String(numMidiEvents) + ", firstEventTime=" + String(firstEventTime) + ", lastEventTime=" + String(lastEventTime));
+//        if (posInfo.hasValue()) {
+//            juce::AudioPlayHead::PositionInfo info = *posInfo;
+//            Optional<double> bpm = info.getBpm();
+//            
+//            if (bpm.hasValue()) {
+//                Logger::getCurrentLogger()->writeToLog("BMP=" + String(*bpm));
+//                
+//            }
+//            
+//            Optional<uint64_t> timeInSamples = info.getTimeInSamples();
+//            if (timeInSamples.hasValue()) {
+//                Logger::getCurrentLogger()->writeToLog("Current Time In Samples=" + String(*timeInSamples));
+//            }
 //        }
-//        
-//        String lastMessage = "LastMessage";
-//        Logger::getCurrentLogger()->writeToLog(getInfo(lastMessage, lastMeta));
-//        
 //    }
+    int startSample = 0;
 
-    Logger::getCurrentLogger()->writeToLog("Num Samples: " + String(audioBufferToFill.getNumSamples()));
 
-    sampler.renderNextBlock (head, audioBufferToFill, midiMessages, 0, audioBufferToFill.getNumSamples());
+//    Logger::getCurrentLogger()->writeToLog("Num Samples: " + String(audioBufferToFill.getNumSamples()));
+
+    // pass these messages to the keyboard state so that it can update the component
+    // to show on-screen which keys are being pressed on the physical midi keyboard.
+    // This call will also add midi messages to the buffer which were generated by
+    // the mouse-clicking on the on-screen keyboard.
+    keyboardState.processNextMidiBuffer (midiMessages, 0, audioBufferToFill.getNumSamples(), true);
+         
+    if(pluginWindow != nullptr && pluginWindow->isVisible()) {
+        sampler.renderNextBlock (head, audioBufferToFill, midiMessages, 0, audioBufferToFill.getNumSamples());
+    }
     
     //clear messages.  Any messages left in the buffer are assumed to be plugin output
     midiMessages.clear();

@@ -33,11 +33,8 @@ public:
 
         addAndMakeVisible(liveAudioDisplayComp);
 
-        
-
         setOpaque (true);
-        setSize (640, 480);
-        
+        setSize (640, 480);        
     }
 
 

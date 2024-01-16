@@ -200,6 +200,29 @@ AbstractMuseSampler::~AbstractMuseSampler()
     m_samplerLib->destroy(m_sampler);
 }
 
+
+void AbstractMuseSampler::setArticulationEnabled(Articulation articulation, bool enabled) {
+    uint64_t artAsInt64 = static_cast<uint64_t>(articulation.articulation);
+    if (enabled) {
+        setCurrentArticulationFromInt64(getCurrentArticulationAsInt64() | artAsInt64);
+    }
+    else {
+        setCurrentArticulationFromInt64(getCurrentArticulationAsInt64() & ~artAsInt64);
+    }
+}
+
+inline void AbstractMuseSampler::setCurrentArticulationFromInt64(uint64_t  value) {
+    m_selectedArticulations = static_cast<ms_NoteArticulation>(value);
+}
+
+inline uint64_t AbstractMuseSampler::getCurrentArticulationAsInt64() const {
+    return static_cast<uint64_t>(m_selectedArticulations);
+}
+
+bool AbstractMuseSampler::isArticulationEnabled(Articulation articulation)  const {
+    return (static_cast<uint64_t>(m_selectedArticulations) & articulation.articulation) != 0;
+}
+
 void AbstractMuseSampler::onArticulationsChanged(const std::vector<Articulation> &articulations) {
     uint64_t result = 0;
     for(Articulation art : articulations) {

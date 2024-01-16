@@ -66,7 +66,7 @@ public:
             delete callback;
         }
     }
-    const juce::String getApplicationName() override       { return "AudioSynthesiserDemo"; }
+    const juce::String getApplicationName() override       { return "Muse Sounds Explorer"; }
     const juce::String getApplicationVersion() override    { return "1.0.0"; }
 
     void initialise (const juce::String&) override {

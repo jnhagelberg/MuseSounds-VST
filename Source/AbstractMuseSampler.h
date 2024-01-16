@@ -14,6 +14,7 @@
 #include "MuseSamplerInstrument.h"
 #include "InstrumentChangeListener.h"
 #include "ISamplerLib.h"
+#include "ArticulationType.h"
 class AbstractMuseSampler : public InstrumentChangeListener {
 public:
     AbstractMuseSampler(std::shared_ptr<ISamplerLib> lib);
@@ -27,6 +28,8 @@ public:
     bool isTrackInitialized() const;
     bool isSamplerInitialized() const;
     int getSelectedInstrumentId() const;
+    void setArticulationEnabled(Articulation articulation, bool enabled);
+    bool isArticulationEnabled(Articulation articulation) const;
 protected:
     template<class T>
     void renderNextBlockInternal(const AudioPlayHead* playbackHead, juce::AudioBuffer<T> &outputAudio, const juce::MidiBuffer &inputMidi, int bufferStartSample, int numSamplesToAdd);
@@ -59,6 +62,9 @@ protected:
     inline void renderSamples(juce::AudioBuffer<float> &outputAudio, int startSampleIncl, int endSampleExcl);
     inline int getSampleNumber(MidiBufferIterator &midiIt);
     inline void handleNextEvent(MidiBufferIterator &midiIt);
+    inline void setCurrentArticulationFromInt64(uint64_t value);
+    inline uint64_t getCurrentArticulationAsInt64() const;
+    
 
 };
 

@@ -12,6 +12,7 @@
 #include "MuseSamplerInstrument.h"
 #include "RealTimeMuseSampler.h"
 #include "ISamplerLib.h"
+#include "MuseSoundsExplorerWindow.h"
 
 class MuseSoundsAudioProcesor final : public juce::AudioProcessor {
 public:
@@ -48,6 +49,8 @@ public:
 
     
 private:
+    friend class ArticulationChangedListener;
+    friend class SelectedInstrumentChangedListener;
     template<class T>
     void process(juce::AudioBuffer<T>& buffer, MidiBuffer& midi);
     void log(const String &message) const;
@@ -61,7 +64,31 @@ private:
     // this represents the state of which keys on our on-screen keyboard are held
     // down. When the mouse is clicked on the keyboard component, this object also
     // generates midi messages for this, which we can pass on to our synth.
-    std::shared_ptr<MidiKeyboardState> keyboardState = nullptr;
+    MidiKeyboardState keyboardState;
+    
+    //listeners that were created.  We need to store them in order to
+    //properly destroy them when we're done
+    std::vector<AudioProcessorValueTreeState::Listener*> listeners;
+    
+    MuseSoundsExplorerWindow *pluginWindow = nullptr;
+    
+    class ArticulationChangedListener : public AudioProcessorValueTreeState::Listener {
+    public:
+        ArticulationChangedListener(MuseSoundsAudioProcesor* processor, Articulation art);
+        //new value should be used since it is not guaranteed to be available
+        //via getRawParameterValue() or getParameter()
+        void parameterChanged (const String &parameterId, float newValue) override;
+    private:
+        MuseSoundsAudioProcesor * processor;
+        const Articulation articulation;
+    };
+    class SelectedInstrumentChangedListener : public AudioProcessorValueTreeState::Listener {
+    public:
+        SelectedInstrumentChangedListener(MuseSoundsAudioProcesor* processor);
+        void parameterChanged (const String &parameterId, float newValue) override;
+    private:
+        MuseSoundsAudioProcesor * processor;
+    };
 
    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MuseSoundsAudioProcesor)
 };

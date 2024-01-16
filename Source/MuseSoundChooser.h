@@ -51,6 +51,12 @@ public:
      * Gets the currently selected articulations
      */
     const std::vector<Articulation> getSelectedArticulations();
+
+    void setSelectedInstrument(MuseSamplerInstrument inst);
+    
+    void setArticulationSelected(Articulation art, bool selected);
+    
+    bool isArticulationSelected(Articulation art) const;
     
     /**
      * Callback to perform the layout for the component

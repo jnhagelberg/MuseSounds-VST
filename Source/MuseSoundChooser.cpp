@@ -94,6 +94,17 @@ void MuseSoundChooser::removeListener(InstrumentChangeListener *listener) {
     listeners.remove(listener);
 }
 
+void MuseSoundChooser::setSelectedInstrument(MuseSamplerInstrument inst) {
+}
+
+void MuseSoundChooser::setArticulationSelected(Articulation art, bool selected) {
+    
+}
+
+bool MuseSoundChooser::isArticulationSelected(Articulation art) const {
+    
+}
+
 /**
  * Gets the currenty selected instrument
  */
