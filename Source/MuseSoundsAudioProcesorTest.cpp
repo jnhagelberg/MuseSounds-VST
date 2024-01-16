@@ -16,8 +16,14 @@ class MuseSoundsAudioProcessorTest  : public juce::UnitTest
 public:
     MuseSoundsAudioProcessorTest()  : juce::UnitTest ("Tests for MuseSoundsAudioProcessor") {}
     
+    ~MuseSoundsAudioProcessorTest() override {
+    }
+    
     void runTest() override
     {
+        
+        //the tests require a message manager to be present
+        juce::MessageManager::getInstance();
         
         this->beginTest ("testCreateProcessor");
         testCreateProcessor();
@@ -36,6 +42,8 @@ public:
         this->beginTest ("testCanProcessEventWithThreeEvents");
         testCanProcessEventWithThreeEvents();
         
+        juce::MessageManager::deleteInstance();
+        DeletedAtShutdown::deleteAll();
     }
     
     std::shared_ptr<MockSamplerLib> createMockLib() {
@@ -45,7 +53,7 @@ public:
     //TODO: allow mocking of MuseSampler
     
     void testCreateProcessor() {
-        AudioProcessor * processor = createPluginFilter();
+        MuseSoundsAudioProcesor * processor = dynamic_cast<MuseSoundsAudioProcesor *>(createPluginFilter());
         expectGreaterThan(processor->getNumPrograms(), 0);
         delete processor;
         Logger* current = Logger::getCurrentLogger();
@@ -119,4 +127,4 @@ public:
 // returned by UnitTest::getAllTests(), so the test will be included when you call
 // UnitTestRunner::runAllTests()
 
-//static MuseSoundsAudioProcessorTest test;
+static MuseSoundsAudioProcessorTest test;

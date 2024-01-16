@@ -14,6 +14,8 @@
 #include <JuceHeader.h>
 #include "MuseSoundsExplorerWindow.h"
 
+/* static */ const String MuseSoundsAudioProcesor::SELECTED_INST_PARAM_ID = "selectInstrument";
+
 MuseSoundsAudioProcesor::MuseSoundsAudioProcesor(std::shared_ptr<ISamplerLib> samplerLib) :
 AudioProcessor (BusesProperties()
                 .withInput("Input", AudioChannelSet::stereo(), true)
@@ -21,7 +23,7 @@ AudioProcessor (BusesProperties()
         libHandler(samplerLib),
         sampler(RealTimeMuseSampler(samplerLib)),
         instrumentList(std::make_shared<InstrumentList>(samplerLib->readInstrumentList())),
-        parameters(*this, nullptr, juce::Identifier("Muse Sounds Plugin"), {}) {
+        parameters(*this, nullptr, juce::Identifier("Muse Sounds Plugin"), createParameterLayout()) {
     
     log("Entering MuseSoundsAudioProcesor constructor");
 
@@ -29,31 +31,17 @@ AudioProcessor (BusesProperties()
     
     MuseSamplerInstrument randomInst = instrumentList->at(0);
     sampler.onInstrumentChanged(randomInst);
-            
- 
-    const String selectedInstrumentParamId = "selectInstrument";
-    //add selected instrument parameter
-    parameters.createAndAddParameter(std::make_unique<juce::AudioParameterInt>(selectedInstrumentParamId /* parameter id*/ ,
-                                                              
-                                                                               "Selected Instrument", /* display name */
-                                                                               0, /* min value */
-                                                                               instrumentList->size() - 1, /* max value*/
-                                                                               0)); /* default value*/
     
     //set up callback to update sampler when parameters change
     SelectedInstrumentChangedListener * listener = new SelectedInstrumentChangedListener(this);
-    parameters.addParameterListener(selectedInstrumentParamId, listener);
+    parameters.addParameterListener(SELECTED_INST_PARAM_ID, listener);
     this->listeners.push_back(listener);
                                     
     for(auto i = 0; i < ARTICULATION_TYPES.size(); i++) {
         const Articulation articulation = ARTICULATION_TYPES[i];
-        const String paramId = "articuation" + String(i) + "enabled";
+        const String paramId = getArticulationParameterId(i);
         String paramName =  articulation.name + " Enabled";
         ArticulationChangedListener * artChangedListener = new ArticulationChangedListener(this, articulation);
-        
-        parameters.createAndAddParameter(std::make_unique<juce::AudioParameterBool>(paramId /* parameter id*/ ,
-                                                                                   paramName, /* display name */
-                                                                                   false)); /* default value*/
         
         parameters.addParameterListener(paramId, artChangedListener);
         this->listeners.push_back(artChangedListener);
@@ -64,6 +52,32 @@ AudioProcessor (BusesProperties()
     logger = new FileLogger(logFile, "Hello!");
     Logger::setCurrentLogger(logger);
     log("Exiting MuseSoundsAudioProcesor constructor");
+}
+
+inline /* static */ String MuseSoundsAudioProcesor::getArticulationParameterId(int idx) {
+    return  "articuation" + String(idx) + "enabled";
+}
+
+AudioProcessorValueTreeState::ParameterLayout MuseSoundsAudioProcesor::createParameterLayout() const {
+    
+    AudioProcessorValueTreeState::ParameterLayout layout;
+   
+    layout.add(std::make_unique<juce::AudioParameterInt>(SELECTED_INST_PARAM_ID /* parameter id*/ ,
+                                                         "Selected Instrument", /* display name */
+                                                         0, /* min value */
+                                                         instrumentList->size() - 1, /* max value*/
+                                                         0)); /* default value*/
+    for(auto i = 0; i < ARTICULATION_TYPES.size(); i++) {
+        const Articulation articulation = ARTICULATION_TYPES[i];
+        const String paramId = getArticulationParameterId(i);
+        String paramName =  articulation.name + " Enabled";
+        
+        layout.add(std::make_unique<juce::AudioParameterBool>(paramId /* parameter id*/ ,
+                                                              paramName, /* display name */
+                                                            false)); /* default value*/
+    }
+
+    return layout;
 }
 
 MuseSoundsAudioProcesor::SelectedInstrumentChangedListener::SelectedInstrumentChangedListener(MuseSoundsAudioProcesor * processor) :
@@ -273,10 +287,10 @@ void MuseSoundsAudioProcesor::process (AudioBuffer<Element>& audioBufferToFill, 
 //        return;
 //    }
     
-    int numMidiEvents = midiMessages.getNumEvents();
-    int lastEventTime = midiMessages.getLastEventTime();
-    int firstEventTime = midiMessages.getFirstEventTime();
-    AudioPlayHead* head = getPlayHead();
+//    int numMidiEvents = midiMessages.getNumEvents();
+//    int lastEventTime = midiMessages.getLastEventTime();
+//    int firstEventTime = midiMessages.getFirstEventTime();
+//    AudioPlayHead* head = getPlayHead();
 //    if (head != nullptr) {
 //        Optional< juce::AudioPlayHead::PositionInfo> posInfo = head->getPosition();
 //        
@@ -308,7 +322,7 @@ void MuseSoundsAudioProcesor::process (AudioBuffer<Element>& audioBufferToFill, 
     keyboardState.processNextMidiBuffer (midiMessages, 0, audioBufferToFill.getNumSamples(), true);
          
     if(pluginWindow != nullptr && pluginWindow->isVisible()) {
-        sampler.renderNextBlock (head, audioBufferToFill, midiMessages, 0, audioBufferToFill.getNumSamples());
+        sampler.renderNextBlock (nullptr, audioBufferToFill, midiMessages, 0, audioBufferToFill.getNumSamples());
     }
     
     //clear messages.  Any messages left in the buffer are assumed to be plugin output

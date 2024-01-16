@@ -71,6 +71,9 @@ private:
     std::vector<AudioProcessorValueTreeState::Listener*> listeners;
     
     MuseSoundsExplorerWindow *pluginWindow = nullptr;
+    static const String SELECTED_INST_PARAM_ID;
+    inline static String getArticulationParameterId(int idx);
+    AudioProcessorValueTreeState::ParameterLayout createParameterLayout() const;
     
     class ArticulationChangedListener : public AudioProcessorValueTreeState::Listener {
     public:
