@@ -177,13 +177,14 @@ void MuseSoundChooser::removeListener(InstrumentChangeListener *listener) {
 void MuseSoundChooser::setSelectedInstrument(MuseSamplerInstrument inst) {
     int instrumentId = inst.instrumentId;
     int categoryId = m_instrumentPackageNameToIndex[inst.instrumentPackageName];
-    m_museSoundsPackageChooser.setSelectedId(instrumentId, false);
+    m_museSoundsPackageChooser.setSelectedId(categoryId, NotificationType::dontSendNotification);
     updateInstrumentChooser();
-    m_instrumentChooser.setSelectedId(instrumentId, false);
+    m_instrumentChooser.setSelectedId(instrumentId, NotificationType::dontSendNotification);
 }
 
 void MuseSoundChooser::setArticulationSelected(Articulation art, bool selected) {
-    //m_articulationSelector.se
+    int idx = (*ARTICULATION_TO_INDEX)[art];
+    m_articulationSelector.setSelected(idx, selected);
 }
 
 bool MuseSoundChooser::isArticulationSelected(Articulation art) const {

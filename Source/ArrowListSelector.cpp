@@ -63,11 +63,35 @@ const std::vector<int> ArrowListSelector::getSelectedIndexes() const {
     return selectedItemsListModel.getSelectedIndices();
 }
 
+bool ArrowListSelector::isSelected(int index) const {
+    return selectedItemsListModel.isSelected(index);
+}
+
+void ArrowListSelector::setSelected(int index, bool selected) {
+    bool currentlySelected = isSelected(index);
+    if (currentlySelected == selected) {
+        return;
+    }
+    
+    if (selected) {
+        selectedItemsListModel.addSelectedIndex(index);
+        availableItemsListModel.removeSelectedIndex(index);
+    }
+    else {
+        selectedItemsListModel.removeSelectedIndex(index);
+        availableItemsListModel.addSelectedIndex(index);
+    }
+    
+    //Update the content to force the row count to be recomputed
+    selectedItemsListBox.updateContent();
+    availableItemsListBox.updateContent();
+}
+
 /**
  * Paints the background of the component
  */
 void ArrowListSelector::paint (Graphics& g) {
-    g.fillAll (getUIColourIfAvailable (LookAndFeel_V4::ColourScheme::UIColour::windowBackground));
+    g.fillAll (mse::getUIColourIfAvailable (LookAndFeel_V4::ColourScheme::UIColour::windowBackground));
 }
 
 void ArrowListSelector::resized() {

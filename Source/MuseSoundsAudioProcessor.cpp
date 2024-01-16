@@ -150,11 +150,11 @@ bool MuseSoundsAudioProcesor::isBusesLayoutSupported (const BusesLayout& layouts
     
     bool isFivePointOne = layouts.getMainOutputChannelSet() == AudioChannelSet::create5point1();
 
-    log(String("MonoInput: ") + toString(isMonoInput));
-    log(String("StereoInput: ") + toString(isStereoInput));
-    log(String("MonoOutput: ") + toString(isMonoOutput));
-    log(String("StereoOutput: ") + toString(isStereoOutput));
-    log(String("5.1: ") + toString(isFivePointOne));
+    log(String("MonoInput: ") + mse::toString(isMonoInput));
+    log(String("StereoInput: ") + mse::toString(isStereoInput));
+    log(String("MonoOutput: ") + mse::toString(isMonoOutput));
+    log(String("StereoOutput: ") + mse::toString(isStereoOutput));
+    log(String("5.1: ") + mse::toString(isFivePointOne));
 
     if ((isMonoInput && isMonoOutput) || (isStereoInput && isStereoOutput)) {
         log("Returning true");
