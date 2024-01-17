@@ -22,7 +22,7 @@
 /* static */ StringArray MuseSoundChooser::determineArticulationNames()  {
     StringArray result;
     for(Articulation art : ARTICULATION_TYPES) {
-        result.add(art.name);
+        result.add(art.displayName);
     }
     return result;
 }

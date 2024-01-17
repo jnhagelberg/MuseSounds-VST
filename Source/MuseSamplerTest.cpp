@@ -1,5 +1,5 @@
 //
-//  MuseSoundsAudioProcesorTest.cpp
+//  MuseSoundsAudioProcessorTest.cpp
 //  MuseSoundsExplorer
 //
 //  Created by Jeff Hagelberg on 1/7/24.

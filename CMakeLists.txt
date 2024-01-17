@@ -177,3 +177,4 @@ target_link_libraries(MuseSoundsPlugin
         juce::juce_recommended_warning_flags)
 
 
+add_link_options("-Wl,-weak_reference_mismatches,weak")

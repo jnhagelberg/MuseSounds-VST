@@ -1,5 +1,5 @@
 //
-//  MuseSoundsAudioProcesorTest.cpp
+//  MuseSoundsAudioProcessorTest.cpp
 //  MuseSoundsExplorer
 //
 //  Created by Jeff Hagelberg on 1/7/24.
@@ -53,7 +53,7 @@ public:
     //TODO: allow mocking of MuseSampler
     
     void testCreateProcessor() {
-        MuseSoundsAudioProcesor * processor = dynamic_cast<MuseSoundsAudioProcesor *>(createPluginFilter());
+        MuseSoundsAudioProcessor * processor = dynamic_cast<MuseSoundsAudioProcessor *>(createPluginFilter());
         expectGreaterThan(processor->getNumPrograms(), 0);
         delete processor;
         Logger* current = Logger::getCurrentLogger();
@@ -66,7 +66,7 @@ public:
     void testCanProcessEventWithNoEvents() {
         MidiBuffer midiBuffer;
         AudioBuffer<float> audioBuffer;
-        MuseSoundsAudioProcesor processor(createMockLib());
+        MuseSoundsAudioProcessor processor(createMockLib());
         processor.processBlock(audioBuffer, midiBuffer);
     }
     
@@ -79,7 +79,7 @@ public:
         midiBuffer.addEvent(noteOnMessage, 1);
         
         AudioBuffer<float> audioBuffer;
-        MuseSoundsAudioProcesor processor(createMockLib());
+        MuseSoundsAudioProcessor processor(createMockLib());
         processor.processBlock(audioBuffer, midiBuffer);
     }
     
@@ -96,7 +96,7 @@ public:
 
         
         AudioBuffer<float> audioBuffer;
-        MuseSoundsAudioProcesor processor(createMockLib());
+        MuseSoundsAudioProcessor processor(createMockLib());
         processor.processBlock(audioBuffer, midiBuffer);
     }
     
@@ -118,7 +118,7 @@ public:
         midiBuffer.addEvent(noteOffMessage, 3);
 
         AudioBuffer<float> audioBuffer;
-        MuseSoundsAudioProcesor processor(createMockLib());
+        MuseSoundsAudioProcessor processor(createMockLib());
         processor.processBlock(audioBuffer, midiBuffer);
     }
 };

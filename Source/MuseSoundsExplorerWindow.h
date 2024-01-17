@@ -24,52 +24,18 @@
 class MuseSoundsExplorerWindow final : public juce::Component
 {
 public:
-    MuseSoundsExplorerWindow(std::shared_ptr<ISamplerLib> lib, MidiKeyboardState &state) :
-    keyboardState(state),
-    soundChooser(MuseSoundChooser(lib)) {
+    MuseSoundsExplorerWindow(std::shared_ptr<ISamplerLib> lib, MidiKeyboardState &state);
 
-        addAndMakeVisible(soundChooser);
-        addAndMakeVisible(keyboardComponent);
+    ~MuseSoundsExplorerWindow() override;
 
-        addAndMakeVisible(liveAudioDisplayComp);
-
-        setOpaque (true);
-        setSize (640, 480);        
-    }
-
-
-    ~MuseSoundsExplorerWindow() override {
-
-    }
-
-    //==============================================================================
-    void paint (Graphics& g) override
-    {
-        g.fillAll (mse::getUIColourIfAvailable (LookAndFeel_V4::ColourScheme::UIColour::windowBackground));
-    }
+    void paint (Graphics& g) override;
     
-    void resized() override
-    {
-        int border = 16;
-        
-        int currentY = border;
-        int audioComponentHeight = 64;
-        liveAudioDisplayComp.setBounds (8, currentY, getWidth() - 16, 64);
-        currentY += audioComponentHeight + 10;
-        keyboardComponent .setBounds (8, currentY, getWidth() - 16, 64);
-        currentY += audioComponentHeight;
-        currentY += 20;
-        soundChooser.setBounds(border, currentY, getWidth() - 16, getHeight() - currentY - border);
+    void resized() override;
 
-    }
+    MuseSoundChooser & getSoundChooser();
 
-    MuseSoundChooser & getSoundChooser() {
-        return soundChooser;
-    }
-    
-    LiveScrollingAudioDisplay & getLiveScrollingAudioDisplay() {
-        return liveAudioDisplayComp;
-    }
+    LiveScrollingAudioDisplay & getLiveScrollingAudioDisplay();
+
 private:
     
     //keyboard state.  Owned by MuseSoundsAudioSource

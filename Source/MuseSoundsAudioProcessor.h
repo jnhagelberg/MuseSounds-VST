@@ -12,12 +12,12 @@
 #include "MuseSamplerInstrument.h"
 #include "RealTimeMuseSampler.h"
 #include "ISamplerLib.h"
-#include "MuseSoundsExplorerWindow.h"
+#include "AudioPluginWindow.h"
 
-class MuseSoundsAudioProcesor final : public juce::AudioProcessor {
+class MuseSoundsAudioProcessor final : public juce::AudioProcessor, public InstrumentChangeListener {
 public:
-    MuseSoundsAudioProcesor(std::shared_ptr<ISamplerLib> samplerLib);
-    ~MuseSoundsAudioProcesor() override;
+    MuseSoundsAudioProcessor(std::shared_ptr<ISamplerLib> samplerLib);
+    ~MuseSoundsAudioProcessor() override;
     void releaseResources() override;
     
     //plugin settings
@@ -47,7 +47,10 @@ public:
     //void processBlock (juce::AudioBuffer<double>& buffer, MidiBuffer& midi) override;
     bool supportsDoublePrecisionProcessing() const override;
 
+    //callbacks from UI
+    void onInstrumentChanged (const MuseSamplerInstrument &newInst) override;
     
+    void onArticulationsChanged(const std::vector<Articulation> &articulations) override;
 private:
     friend class ArticulationChangedListener;
     friend class SelectedInstrumentChangedListener;
@@ -70,29 +73,30 @@ private:
     //properly destroy them when we're done
     std::vector<AudioProcessorValueTreeState::Listener*> listeners;
     
-    MuseSoundsExplorerWindow *pluginWindow = nullptr;
+    //AudioPluginWindow *pluginWindow = nullptr;
     static const String SELECTED_INST_PARAM_ID;
-    inline static String getArticulationParameterId(int idx);
+    inline static String getArticulationParameterId(const Articulation& art);
     AudioProcessorValueTreeState::ParameterLayout createParameterLayout() const;
+    const MuseSamplerInstrument & lookupInstrument(int instrumentId) const;
     
     class ArticulationChangedListener : public AudioProcessorValueTreeState::Listener {
     public:
-        ArticulationChangedListener(MuseSoundsAudioProcesor* processor, Articulation art);
+        ArticulationChangedListener(MuseSoundsAudioProcessor* processor, Articulation art);
         //new value should be used since it is not guaranteed to be available
         //via getRawParameterValue() or getParameter()
         void parameterChanged (const String &parameterId, float newValue) override;
     private:
-        MuseSoundsAudioProcesor * processor;
+        MuseSoundsAudioProcessor * processor;
         const Articulation articulation;
     };
     class SelectedInstrumentChangedListener : public AudioProcessorValueTreeState::Listener {
     public:
-        SelectedInstrumentChangedListener(MuseSoundsAudioProcesor* processor);
+        SelectedInstrumentChangedListener(MuseSoundsAudioProcessor* processor);
         void parameterChanged (const String &parameterId, float newValue) override;
     private:
-        MuseSoundsAudioProcesor * processor;
+        MuseSoundsAudioProcessor * processor;
     };
 
-   JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MuseSoundsAudioProcesor)
+   JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MuseSoundsAudioProcessor)
 };
 #endif /* MuseSoundsAudioProcessor_h */
