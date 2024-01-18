@@ -24,6 +24,7 @@ public:
     void renderNextBlock (const AudioPlayHead* playbackHead, juce::AudioBuffer<double> &outputAudio, const juce::MidiBuffer &inputMidi, int bufferStartSample, int numSamplesToAdd);
     void setCurrentPlaybackSampleRate(int numChannels, int expectedSamplesPerBlock, double sampleRate);
     void onInstrumentChanged (const MuseSamplerInstrument &newInst) override;
+    void setSelectedInstrumentId(int instrumentId);
     void onArticulationsChanged(const std::unordered_set<Articulation> &articulations) override;
     bool isTrackInitialized() const;
     bool isSamplerInitialized() const;

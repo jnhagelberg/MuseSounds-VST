@@ -287,19 +287,24 @@ void AbstractMuseSampler::setupTrack() {
     m_track = m_samplerLib->addTrack(m_sampler, m_currentInstrumentId);
 }
 
-void AbstractMuseSampler::onInstrumentChanged(const MuseSamplerInstrument& instrument) {
-    log("Setting instrument to " + String(instrument.instrumentId ) + ": " + String(instrument.instrumentName));
-    if(instrument.instrumentId == m_currentInstrumentId) {
+
+void AbstractMuseSampler::setSelectedInstrumentId(int instrumentId) {
+    if(instrumentId == m_currentInstrumentId) {
         //nothing to do
         return;
     }
-    m_currentInstrumentId = instrument.instrumentId;
+    m_currentInstrumentId = instrumentId;
     if (m_sampler == nullptr) {
         //cannot set up track -- sampler has not bee initialized.
         //defer initialization to when the sample rate is set
         return;
     }
     setupTrack();
+}
+
+void AbstractMuseSampler::onInstrumentChanged(const MuseSamplerInstrument& instrument) {
+    log("Setting instrument to " + String(instrument.instrumentId ) + ": " + String(instrument.instrumentName));
+    setSelectedInstrumentId(instrument.instrumentId);
 }
 
 void AbstractMuseSampler::setBufferSize(int size) {

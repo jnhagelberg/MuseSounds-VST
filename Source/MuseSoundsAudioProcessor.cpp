@@ -401,17 +401,15 @@ void MuseSoundsAudioProcessor::ArticulationChangedListener::parameterChanged (co
 }
 
 void MuseSoundsAudioProcessor::SelectedInstrumentChangedListener::parameterChanged (const String &parameterId, float newValue) {
-    int selectedIndex = juce::roundToInt(newValue);
+    int instrumentId = juce::roundToInt(newValue);
     LOGGER.info("parameterChanged: " + parameterId + "->" + String(newValue));
-    LOGGER.info("Selected Index = " + selectedIndex);
-           
-    MuseSamplerInstrument instr = processor->instrumentList->at(selectedIndex);
-    LOGGER.info("Selected Instrument = " + instr.instrumentName);
+    LOGGER.info("Selected instrumentId = " + instrumentId);
 
     LOGGER.info("Notifying sampler of instrument change");
 
-    processor->sampler.onInstrumentChanged(instr);
+    processor->sampler.setSelectedInstrumentId(instrumentId);
 }
+
 
 
 //Entry point for the Plugin
