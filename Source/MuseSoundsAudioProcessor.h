@@ -50,18 +50,16 @@ public:
     //callbacks from UI
     void onInstrumentChanged (const MuseSamplerInstrument &newInst) override;
     
-    void onArticulationsChanged(const std::vector<Articulation> &articulations) override;
+    void onArticulationsChanged(const std::unordered_set<Articulation> &articulations) override;
 private:
     friend class ArticulationChangedListener;
     friend class SelectedInstrumentChangedListener;
     template<class T>
     void process(juce::AudioBuffer<T>& buffer, MidiBuffer& midi);
-    void log(const String &message) const;
     String getInfo(String &header, MidiMessageMetadata &md);
     std::shared_ptr<ISamplerLib> libHandler;
     RealTimeMuseSampler sampler;
     std::shared_ptr<InstrumentList> instrumentList = nullptr;
-    FileLogger* logger = nullptr;
     juce::AudioProcessorValueTreeState parameters;
     
     // this represents the state of which keys on our on-screen keyboard are held
@@ -79,6 +77,8 @@ private:
     AudioProcessorValueTreeState::ParameterLayout createParameterLayout() const;
     const MuseSamplerInstrument & lookupInstrument(int instrumentId) const;
     
+    static MSELogger LOGGER;
+
     class ArticulationChangedListener : public AudioProcessorValueTreeState::Listener {
     public:
         ArticulationChangedListener(MuseSoundsAudioProcessor* processor, Articulation art);
@@ -88,6 +88,7 @@ private:
     private:
         MuseSoundsAudioProcessor * processor;
         const Articulation articulation;
+        static MSELogger LOGGER;
     };
     class SelectedInstrumentChangedListener : public AudioProcessorValueTreeState::Listener {
     public:
@@ -95,6 +96,7 @@ private:
         void parameterChanged (const String &parameterId, float newValue) override;
     private:
         MuseSoundsAudioProcessor * processor;
+        static MSELogger LOGGER;
     };
 
    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MuseSoundsAudioProcessor)

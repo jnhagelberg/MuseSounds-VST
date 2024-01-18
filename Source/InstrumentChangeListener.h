@@ -31,7 +31,7 @@ public:
 
     virtual void onInstrumentChanged (const MuseSamplerInstrument &newInst) = 0;
     
-    virtual void onArticulationsChanged(const std::vector<Articulation> &articulations) = 0;
+    virtual void onArticulationsChanged(const std::unordered_set<Articulation> &articulations) = 0;
 };
 
 #endif /* InstrumentChangeListener_h */

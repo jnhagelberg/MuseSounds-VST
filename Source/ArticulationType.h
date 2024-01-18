@@ -36,9 +36,20 @@ struct Articulation {
     juce::String displayName;
     juce::String identifier;
     ms_NoteArticulation articulation;
-    
-    
 };
+
+//specialize hash for Articulation type
+namespace std {
+  template <> struct hash<Articulation>
+  {
+    size_t operator()(const Articulation & art) const {
+        uint64_t value = static_cast<uint64_t>(art.articulation);
+        return static_cast<size_t>(value);
+    }
+  };
+}
+
+
 
 struct ArticulationHashGeneration {
     int generateHash (Articulation key, int upperLimit) const noexcept {

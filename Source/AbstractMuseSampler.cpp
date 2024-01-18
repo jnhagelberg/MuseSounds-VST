@@ -223,7 +223,7 @@ bool AbstractMuseSampler::isArticulationEnabled(Articulation articulation)  cons
     return (static_cast<uint64_t>(m_selectedArticulations) & articulation.articulation) != 0;
 }
 
-void AbstractMuseSampler::onArticulationsChanged(const std::vector<Articulation> &articulations) {
+void AbstractMuseSampler::onArticulationsChanged(const std::unordered_set<Articulation> &articulations) {
     uint64_t result = 0;
     for(Articulation art : articulations) {
         result |= art.articulation;

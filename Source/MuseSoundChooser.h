@@ -43,7 +43,7 @@ public:
     /**
      * Gets the currently selected articulations
      */
-    const std::vector<Articulation> getSelectedArticulations() const;
+    const std::unordered_set<Articulation> getSelectedArticulations() const;
 
     void setSelectedInstrument(MuseSamplerInstrument inst);
     

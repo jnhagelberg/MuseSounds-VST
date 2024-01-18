@@ -7,6 +7,9 @@
 
 #include "MuseSoundsAudioSource.h"
 
+/*static*/ const MSELogger MuseSoundsAudioSource::LOGGER = MSELogger("MuseSoundsAudioSource", LogLevel::FINE);
+
+
 MuseSoundsAudioSource::MuseSoundsAudioSource (std::shared_ptr<ISamplerLib> samplerLib)  :
     sampler(RealTimeMuseSampler(samplerLib)) {
 }

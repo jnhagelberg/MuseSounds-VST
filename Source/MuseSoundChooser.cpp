@@ -68,7 +68,7 @@ MuseSoundChooser::MuseSoundChooser(std::shared_ptr<ISamplerLib> lib) : m_articul
     
     //set up articulation slector - call listeners when the selected articulations change
     m_articulationSelector.onChange = [this] {
-        const std::vector<Articulation> arts = getSelectedArticulations();
+        const std::unordered_set<Articulation> arts = getSelectedArticulations();
         for(InstrumentChangeListener *listener : m_listenerList.getListeners()) {
             listener->onArticulationsChanged(arts);
         }
@@ -188,7 +188,7 @@ void MuseSoundChooser::setArticulationSelected(Articulation art, bool selected) 
 }
 
 bool MuseSoundChooser::isArticulationSelected(Articulation art) const {
-    const std::vector<Articulation> arts = getSelectedArticulations();
+    const std::unordered_set<Articulation> arts = getSelectedArticulations();
     for(Articulation selectedArt : arts) {
         if (selectedArt == art) {
             return true;
@@ -210,10 +210,10 @@ const MuseSamplerInstrument MuseSoundChooser::getSelectedInstrument() const {
 /**
  * Gets the current set of selected articulations
  */
-const std::vector<Articulation> MuseSoundChooser::getSelectedArticulations() const {
-    std::vector<Articulation> result;
+const std::unordered_set<Articulation> MuseSoundChooser::getSelectedArticulations() const {
+    std::unordered_set<Articulation> result;
     for(int idx : m_articulationSelector.getSelectedIndexes()) {
-        result.push_back(ARTICULATION_TYPES[idx]);
+        result.insert(ARTICULATION_TYPES[idx]);
     }
     return result;
 }
