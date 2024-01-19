@@ -17,15 +17,30 @@
  */
 
 #include "AbstractMuseSampler.h"
+#include "Utilities.h"
+//#include <stacktrace>
+
+/*static*/ MSELogger AbstractMuseSampler::LOGGER = MSELogger("AbstractMuseSampler", LogLevel::FINE);
 
 AbstractMuseSampler::AbstractMuseSampler(std::shared_ptr<ISamplerLib> lib) {
-    log("AbstractMuseSampler()");
+    LOGGER.finest("AbstractMuseSampler()");
+    LOGGER.fine("Creating sampler: " + mse::int_to_hex(this));
+    
     m_samplerLib = lib;
 }
 
-void AbstractMuseSampler::log(const String& message) {
-    Logger::getCurrentLogger()->writeToLog("AbstractMuseSampler:" + message);
+
+AbstractMuseSampler::~AbstractMuseSampler() {
+   // LOGGER.fine("Destroyed At: " + std::stacktrace::current());
+    LOGGER.fine("Destroying sampler: " + mse::int_to_hex(this));
+    if (!m_samplerLib || !m_sampler) {
+        return;
+    }
+
+    m_samplerLib->destroy(m_sampler);
 }
+
+
 
 // <elapsed time> event 1 <elapsed time> event 2 <elapsed time> event 3 <elapsed time>
 
@@ -101,21 +116,12 @@ void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juc
             handleNextEvent(midiIt);
         }
         
-//        if (midiIt == inputMidi.end()) {
-//            //break, render final block
-//            break;
-//        }
-        
-//        int nextEventTime = getSampleNumber(midiIt);
-        //renderSamples(outputAudio, currentSampleNumber, nextEventTime);
 
         //render samples [currentSampleNumber, nextEventTime)
         currentSampleNumber = messageTimestamp;
         isFirstIteration = false;
     }
     while(true);
-    //render final block
-//    renderSamples(outputAudio, currentSampleNumber, numSamplesToAdd);
     
     m_currentPosition += numSamplesToAdd;
 
@@ -136,7 +142,7 @@ inline void AbstractMuseSampler::renderSamples(juce::AudioBuffer<float> &outputA
     bus._channels = buffer;
     bus._num_data_pts = numSamples;
     if (m_samplerLib->process(m_sampler, bus, numSamples) != ms_Result_OK) {
-        log("Unable to process samples");
+        LOGGER.error("Unable to process samples");
         return ;
     }
 }
@@ -191,15 +197,6 @@ void inline AbstractMuseSampler::handleMidiEvent (const AudioPlayHead* playbackH
     }
 }
 
-AbstractMuseSampler::~AbstractMuseSampler()
-{
-    if (!m_samplerLib || !m_sampler) {
-        return;
-    }
-
-    m_samplerLib->destroy(m_sampler);
-}
-
 
 void AbstractMuseSampler::setArticulationEnabled(Articulation articulation, bool enabled) {
     uint64_t artAsInt64 = static_cast<uint64_t>(articulation.articulation);
@@ -235,16 +232,16 @@ void AbstractMuseSampler::setCurrentPlaybackSampleRate(int numChannels, int expe
     if (approximatelyEqual(sampleRate, m_sampleRate)) {
         return;
     }
-    log("Setting sample rate to " + String(sampleRate));
+    LOGGER.fine("Setting sample rate to " + String(sampleRate));
     m_sampler = m_samplerLib->create();
-    double oldSampleRate = m_sampleRate;
+
     m_sampleRate = sampleRate;
     
     if (m_samplerLib->initSampler(m_sampler, m_sampleRate, expectedSamplesPerBlock, numChannels) != ms_Result_OK) {
-        log("Unable to init MuseSampler");
+        LOGGER.error("Unable to init MuseSampler");
         return;
     } else {
-        log("Successfully initialized sampler using sample rate " + String(sampleRate));
+        LOGGER.fine("Successfully initialized sampler using sample rate " + String(sampleRate));
     }
     
     m_samplerLib->setPlaying(m_sampler, true);
@@ -257,7 +254,7 @@ void AbstractMuseSampler::setCurrentPlaybackSampleRate(int numChannels, int expe
     }
     
     if (! m_samplerInitialized) {
-        log("Initializing buffer");
+        LOGGER.fine("Initializing buffer");
         setBufferSize(m_bufferSize);
         m_bus._num_channels = AUDIO_CHANNELS_COUNT;
         
@@ -303,12 +300,12 @@ void AbstractMuseSampler::setSelectedInstrumentId(int instrumentId) {
 }
 
 void AbstractMuseSampler::onInstrumentChanged(const MuseSamplerInstrument& instrument) {
-    log("Setting instrument to " + String(instrument.instrumentId ) + ": " + String(instrument.instrumentName));
+    LOGGER.fine("Setting instrument to " + String(instrument.instrumentId ) + ": " + String(instrument.instrumentName));
     setSelectedInstrumentId(instrument.instrumentId);
 }
 
 void AbstractMuseSampler::setBufferSize(int size) {
-    log("Setting buffer size to " + String(size));
+    LOGGER.fine("Setting buffer size to " + String(size));
     m_bufferSize = size;
     m_leftChannel.resize(size);
     m_rightChannel.resize(size);

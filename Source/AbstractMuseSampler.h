@@ -15,6 +15,8 @@
 #include "InstrumentChangeListener.h"
 #include "ISamplerLib.h"
 #include "ArticulationType.h"
+#include "MSELogger.h"
+
 class AbstractMuseSampler : public InstrumentChangeListener {
 public:
     AbstractMuseSampler(std::shared_ptr<ISamplerLib> lib);
@@ -59,13 +61,12 @@ protected:
     int m_timesig_denominator = 4;
     bool m_samplerInitialized=false;
     void setupTrack();
-    void log(const String& message);
     inline void renderSamples(juce::AudioBuffer<float> &outputAudio, int startSampleIncl, int endSampleExcl);
     inline int getSampleNumber(MidiBufferIterator &midiIt);
     inline void handleNextEvent(MidiBufferIterator &midiIt);
     inline void setCurrentArticulationFromInt64(uint64_t value);
     inline uint64_t getCurrentArticulationAsInt64() const;
-    
+    static MSELogger LOGGER;
 
 };
 

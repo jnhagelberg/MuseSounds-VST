@@ -19,6 +19,7 @@
 #include "libhandler.h"
 #include <JuceHeader.h>
 #include "AbstractMuseSampler.h"
+#include "MSELogger.h"
 
 class RealTimeMuseSampler: public AbstractMuseSampler {
 public:
@@ -26,6 +27,8 @@ public:
     ~RealTimeMuseSampler() override ;
 protected:
     void handleMidiNoteOnNoteOff(const AudioPlayHead* playHead, const int sampleNumber, const juce::MidiMessage& message) override;
+private:
+    static MSELogger LOGGER;
 };
 
 #endif /* MuseSampler_h */

@@ -53,6 +53,16 @@ inline bool isPresentInSortedVector(const std::vector<int> &vector, int toFind) 
     return std::binary_search(vector.begin(), vector.end(), toFind);
 }
 
+template< typename T >
+inline juce::String int_to_hex( T i )
+{
+  std::stringstream stream;
+  stream //<< "0x"
+         //<< std::setfill ('0') << std::setw(sizeof(T)*2)
+         << std::hex << i;
+  return String(stream.str());
+}
+
 
 //==============================================================================
 #if JUCE_MODULE_AVAILABLE_juce_gui_extra

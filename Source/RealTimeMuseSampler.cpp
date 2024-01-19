@@ -17,9 +17,11 @@
  */
 
 #include "RealTimeMuseSampler.h"
+#include "Utilities.h"
+/* static */ MSELogger RealTimeMuseSampler::LOGGER = MSELogger("RealTimeMuseSampler", LogLevel::FINE);
 
-RealTimeMuseSampler::RealTimeMuseSampler(std::shared_ptr<ISamplerLib> lib) : AbstractMuseSampler{lib} {
-    
+RealTimeMuseSampler::RealTimeMuseSampler(std::shared_ptr<ISamplerLib> lib) :
+    AbstractMuseSampler{lib} {
 }
 
 RealTimeMuseSampler::~RealTimeMuseSampler() {
@@ -30,21 +32,6 @@ void RealTimeMuseSampler::handleMidiNoteOnNoteOff(const AudioPlayHead* playbackH
     int midiNoteNumber = message.getNoteNumber();
     float velocity = message.getFloatVelocity();
   
-    if(message.isNoteOnOrOff()) {
-//        int64_t overallPosition = sampleNumber;
-//        if (playbackHead != nullptr) {
-//            Optional<AudioPlayHead::PositionInfo> posInfoOpt = playbackHead->getPosition();
-//            if (posInfoOpt.hasValue()) {
-//                Optional<uint64_t> timeInSamples = posInfoOpt->getTimeInSamples();
-//                if (timeInSamples.hasValue()) {
-//                    overallPosition += *timeInSamples;
-//                }
-//            }
-//        }
-//        m_samplerLib->setPosition(m_sampler, overallPosition);
-    }
-//    int absolutePosition = playbackHead->g
-    //m_samplerLib->setPosition(
     
     if (message.isNoteOn() && message.getVelocity() > 0) {
 
@@ -55,11 +42,10 @@ void RealTimeMuseSampler::handleMidiNoteOnNoteOff(const AudioPlayHead* playbackH
         auditionEvent._offset_cents = 0;
         bool result = m_samplerLib->startAuditionNote(m_sampler, m_track, auditionEvent);
         if (result) {
-            std::cerr << "Started audition event" << "\n";
+            LOGGER.fine("Started audition event in sampler " + mse::int_to_hex(m_sampler) + " on track " + mse::int_to_hex(m_track));
         }
         else {
-            std::cerr << "Unable to start audition event" << "\n";
-            
+            LOGGER.error("Unable to start audition event on track " + mse::int_to_hex(m_track));
         }
     }
     if (message.isNoteOff()) {
@@ -68,10 +54,11 @@ void RealTimeMuseSampler::handleMidiNoteOnNoteOff(const AudioPlayHead* playbackH
         ms_Result result = m_samplerLib->stopAuditionNote(m_sampler, m_track, event);
         
         if(result == ms_Result::ms_Result_OK) {
-            std::cerr << "Stopped audition event" << "\n";
+            LOGGER.fine("Stopped audition event in sampler " + mse::int_to_hex(m_sampler) + " on track " + mse::int_to_hex(m_track));
+
         }
         else {
-            std::cerr << "Unable to stop audition event" << result << "\n";
+            LOGGER.error("Unable to stop audition event on track " + mse::int_to_hex(m_track));
         }
     }
 }
