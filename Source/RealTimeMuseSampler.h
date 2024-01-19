@@ -27,8 +27,21 @@ public:
     ~RealTimeMuseSampler() override ;
 protected:
     void handleMidiNoteOnNoteOff(const AudioPlayHead* playHead, const int sampleNumber, const juce::MidiMessage& message) override;
+    void handleSustainOnEvent(const int sampleNumber) override;
+    void handleSustainOffEvent(const int sampleNumber) override;
+    void processManualPlaybackPositionChange() override;
 private:
     static MSELogger LOGGER;
+    std::unordered_set<int> m_sustainedNotes;
+    bool m_sustainOn = false;
+    void turnOffNote(int sampleNumber, int midiNoteNumber);
+    void clearActiveNoteCounter();
+    //active counter note counter -- needed for handling cases where
+    //midi events overlap
+    //eg c1 : T0 ---> T10 AND c1: T0 ---> T5
+    //in this case, at T=5 we should not turn off the note
+    //since there is a concurrent note that lasts until T=10.
+    int m_activeNoteCounter[127];
 };
 
 #endif /* MuseSampler_h */

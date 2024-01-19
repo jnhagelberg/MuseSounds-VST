@@ -60,6 +60,18 @@ ms_Track DefaultSamplerLib::addTrack(ms_MuseSampler sampler, int instrumentId) {
     return libPtr->addTrack(sampler, instrumentId);
 }
 
+bool DefaultSamplerLib::sustainOn(ms_MuseSampler sampler, ms_Track track, long long timestamp) {
+    return libPtr->addPedalEvent(sampler, track, timestamp, 1.0);
+}
+
+bool DefaultSamplerLib::sustainOff(ms_MuseSampler sampler, ms_Track track, long long timestamp) {
+    return libPtr->addPedalEvent(sampler, track, timestamp, 0.0);
+}
+
+void DefaultSamplerLib::setCurrentPosition(ms_MuseSampler sampler, long long samples) {
+    libPtr->setPosition(sampler, samples);
+}
+
 InstrumentList DefaultSamplerLib::readInstrumentList() {
     InstrumentList result;
 

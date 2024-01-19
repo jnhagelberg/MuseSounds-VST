@@ -27,7 +27,9 @@ public:
     void clearTrack(ms_MuseSampler sampler, ms_Track track) override;
     ms_Track addTrack(ms_MuseSampler sampler, int instrumentId) override;
     InstrumentList readInstrumentList() override;
-
+    bool sustainOn(ms_MuseSampler, ms_Track track, long long timestamp) override;
+    bool sustainOff(ms_MuseSampler, ms_Track track, long long timestamp) override;
+    void setCurrentPosition(ms_MuseSampler sampler, long long sampless) override;
 private:
     MuseSamplerLibHandlerPtr libPtr;
 };

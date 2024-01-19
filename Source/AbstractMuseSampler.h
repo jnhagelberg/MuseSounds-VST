@@ -38,6 +38,9 @@ protected:
     void renderNextBlockInternal(const AudioPlayHead* playbackHead, juce::AudioBuffer<T> &outputAudio, const juce::MidiBuffer &inputMidi, int bufferStartSample, int numSamplesToAdd);
                                  
     virtual void handleMidiNoteOnNoteOff(const AudioPlayHead* playHead, const int sampleNumber, const juce::MidiMessage & message) = 0;
+    virtual void handleSustainOnEvent(const int sampleNumber) = 0;
+    virtual void handleSustainOffEvent(const int sampleNumber) = 0;
+    virtual void processManualPlaybackPositionChange() = 0;
     std::shared_ptr<ISamplerLib> m_samplerLib = nullptr;
     ms_MuseSampler m_sampler = nullptr;
     ms_Track m_track = nullptr;
@@ -67,6 +70,7 @@ protected:
     inline void setCurrentArticulationFromInt64(uint64_t value);
     inline uint64_t getCurrentArticulationAsInt64() const;
     static MSELogger LOGGER;
+    inline int samplesToMicroSeconds(int samples) const;
 
 };
 

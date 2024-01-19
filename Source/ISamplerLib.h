@@ -31,6 +31,12 @@ public:
     
     virtual void setPlaying(ms_MuseSampler sampler, bool value) = 0;
     
+    virtual void setCurrentPosition(ms_MuseSampler sampler, long long samples) = 0;
+    
+    virtual bool sustainOn(ms_MuseSampler, ms_Track track, long long timestamp) = 0;
+    
+    virtual bool sustainOff(ms_MuseSampler, ms_Track track, long long timestamp) = 0;
+    
     virtual void finalizeTrack(ms_MuseSampler sampler, ms_Track track) = 0;
     
     virtual void clearTrack(ms_MuseSampler sampler, ms_Track track) = 0;

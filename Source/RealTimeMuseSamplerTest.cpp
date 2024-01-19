@@ -60,6 +60,15 @@ public:
         
         this->beginTest("textOverlappingNotes");
         testOverlappingNotes();
+        
+        this->beginTest("testSameNoteWithDifferentLengths");
+        testSameNoteWithDifferentLengths();
+        
+        this->beginTest("testSameNoteWithDifferentLengthsWithSustain");
+        testSameNoteWithDifferentLengthsWithSustain();
+        
+        this->beginTest("testSustainEndsWhileNoteOn");
+        testSustainEndsWhileNoteOn();
     }
     
     struct SamplerTestData {
@@ -356,6 +365,89 @@ public:
         this->expectEquals(data.samplerLib->getNumNoteOffCalls(), 2);
     }
     
+    void testSameNoteWithDifferentLengths() {
+        SamplerTestData data = setupTestData();
+        AudioPlayHead* head = nullptr;
+        //1 channel, 256 samples
+        int audioBufferSize = 16;
+        AudioBuffer<float> outputAudio(1, audioBufferSize);
+        outputAudio.clear();
+        MidiBuffer midiEvents;
+        addNoteOn(midiEvents, 1, MidiChennel::ONE, Note::A0);
+        addNoteOn(midiEvents, 1, MidiChennel::ONE, Note::A0);
+        addNoteOn(midiEvents, 1, MidiChennel::ONE, Note::A0);
+        addNoteOff(midiEvents, 5, MidiChennel::ONE, Note::A0);
+        addNoteOff(midiEvents, 7, MidiChennel::ONE, Note::A0);
+        addNoteOff(midiEvents, 10, MidiChennel::ONE, Note::A0);
+
+        data.sampler->renderNextBlock(head, outputAudio, midiEvents, 0, audioBufferSize);
+        
+        //ensure that note is rendered to the audio buffer.
+        assertSamplesEquals(outputAudio, 0, 1, 0);
+        assertSamplesEquals(outputAudio, 1, 10, (float)(Note::A0));
+        assertSamplesEquals(outputAudio, 10, audioBufferSize, 0);
+
+        this->expectEquals(data.samplerLib->getNumProcessCalls(), 5);
+        this->expectEquals(data.samplerLib->getNumNoteOnCalls(), 3);
+        this->expectEquals(data.samplerLib->getNumNoteOffCalls(), 1);
+    }
+    
+    void testSameNoteWithDifferentLengthsWithSustain() {
+        SamplerTestData data = setupTestData();
+        AudioPlayHead* head = nullptr;
+        //1 channel, 256 samples
+        int audioBufferSize = 16;
+        AudioBuffer<float> outputAudio(1, audioBufferSize);
+        outputAudio.clear();
+        MidiBuffer midiEvents;
+        addSustainOn(midiEvents, 1, MidiChennel::ONE);
+        addNoteOn(midiEvents, 1, MidiChennel::ONE, Note::A0);
+        addNoteOn(midiEvents, 1, MidiChennel::ONE, Note::A0);
+        addNoteOn(midiEvents, 1, MidiChennel::ONE, Note::A0);
+        addNoteOff(midiEvents, 5, MidiChennel::ONE, Note::A0);
+        addNoteOff(midiEvents, 7, MidiChennel::ONE, Note::A0);
+        addNoteOff(midiEvents, 10, MidiChennel::ONE, Note::A0);
+        addSustainOff(midiEvents, 12, MidiChennel::ONE);
+
+        
+        data.sampler->renderNextBlock(head, outputAudio, midiEvents, 0, audioBufferSize);
+        
+        //ensure that note is rendered to the audio buffer.
+        assertSamplesEquals(outputAudio, 0, 1, 0);
+        assertSamplesEquals(outputAudio, 1, 12, (float)(Note::A0));
+        assertSamplesEquals(outputAudio, 12, audioBufferSize, 0);
+
+        this->expectEquals(data.samplerLib->getNumProcessCalls(), 6);
+        this->expectEquals(data.samplerLib->getNumNoteOnCalls(), 3);
+        this->expectEquals(data.samplerLib->getNumNoteOffCalls(), 1);
+    }
+    
+    void testSustainEndsWhileNoteOn() {
+        SamplerTestData data = setupTestData();
+        AudioPlayHead* head = nullptr;
+        //1 channel, 256 samples
+        int audioBufferSize = 16;
+        AudioBuffer<float> outputAudio(1, audioBufferSize);
+        outputAudio.clear();
+        MidiBuffer midiEvents;
+        addSustainOn(midiEvents, 1, MidiChennel::ONE);
+        addNoteOn(midiEvents, 1, MidiChennel::ONE, Note::A0);
+        addSustainOff(midiEvents, 5, MidiChennel::ONE);
+        addNoteOff(midiEvents, 7, MidiChennel::ONE, Note::A0);
+
+        data.sampler->renderNextBlock(head, outputAudio, midiEvents, 0, audioBufferSize);
+        
+        //ensure that note is rendered to the audio buffer.
+        assertSamplesEquals(outputAudio, 0, 1, 0);
+        assertSamplesEquals(outputAudio, 1, 7, (float)(Note::A0));
+        assertSamplesEquals(outputAudio, 7, audioBufferSize, 0);
+
+        this->expectEquals(data.samplerLib->getNumProcessCalls(), 4);
+        this->expectEquals(data.samplerLib->getNumNoteOnCalls(), 1);
+        this->expectEquals(data.samplerLib->getNumNoteOffCalls(), 1);
+        
+    }
+    
     void assertSamplesEquals(AudioBuffer<float> &outputAudio, int startSampleIncl, int endSampleExcl, float expected) {
         for(int i = startSampleIncl; i < endSampleExcl; i++) {
             assertApproximatelyEqual(outputAudio.getSample(0,i), expected);
@@ -371,9 +463,22 @@ public:
     
     void addNoteOff(MidiBuffer &buffer, int sampleNumber, MidiChennel channel, Note note) {
         uint8 velo = 55;
-        MidiMessage noteOn = MidiMessage::noteOff(channel, note, velo);
-        noteOn.setTimeStamp(sampleNumber);
-        buffer.addEvent(noteOn, sampleNumber);
+        MidiMessage noteOff = MidiMessage::noteOff(channel, note, velo);
+        noteOff.setTimeStamp(sampleNumber);
+        buffer.addEvent(noteOff, sampleNumber);
+    }
+    int SUSTAIN_PEDAL_CONTROLLER = 0x40;
+    
+    void addSustainOn(MidiBuffer &buffer, int sampleNumber, MidiChennel channel) {
+        MidiMessage pedalOn = MidiMessage::controllerEvent(channel, SUSTAIN_PEDAL_CONTROLLER, 127);
+        pedalOn.setTimeStamp(sampleNumber);
+        buffer.addEvent(pedalOn, sampleNumber);
+    }
+
+    void addSustainOff(MidiBuffer &buffer, int sampleNumber, MidiChennel channel) {
+        MidiMessage pedalOff = MidiMessage::controllerEvent(channel, SUSTAIN_PEDAL_CONTROLLER, 0);
+        pedalOff.setTimeStamp(sampleNumber);
+        buffer.addEvent(pedalOff, sampleNumber);
     }
     
     void assertApproximatelyEqual(float actual, float found) {

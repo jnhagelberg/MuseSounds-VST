@@ -80,7 +80,27 @@ void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juc
         //sampler or track has not been initialized
         return;
     }
-
+    
+    int64_t currentTimeInSamples = -1;
+    if (playbackHead != nullptr) {
+        Optional<juce::AudioPlayHead::PositionInfo> optPosition = playbackHead->getPosition();
+        if (optPosition.hasValue()) {
+            juce::AudioPlayHead::PositionInfo position = *optPosition;
+            Optional<int64_t> optTimeInSamples = position.getTimeInSamples();
+            if (optTimeInSamples.hasValue()) {
+                //  setting this results in no sound:
+                //  m_samplerLib->setCurrentPosition(m_sampler, *optTimeInSamples);
+                //m_samplerLib->setCurrentPosition(m_sampler, m_currentPosition);
+                currentTimeInSamples = *optTimeInSamples;
+                //setting to 0 results in choppy audio -- only the first few ms of each sample are played
+                //the rest is chopped off
+                //  m_samplerLib->setCurrentPosition(m_sampler, 0);
+            }
+        }
+        if (! inputMidi.isEmpty() && currentTimeInSamples >= 0 && std::abs(currentTimeInSamples - m_currentPosition) > 30) {
+            processManualPlaybackPositionChange();
+        }
+    }
     int currentSampleNumber=0;
     MidiBufferIterator midiIt = inputMidi.begin();
     bool isFirstIteration = true;
@@ -123,8 +143,12 @@ void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juc
     }
     while(true);
     
-    m_currentPosition += numSamplesToAdd;
-
+    if(currentTimeInSamples >= 0) {
+        m_currentPosition = currentTimeInSamples + numSamplesToAdd;
+    }
+    else {
+        m_currentPosition += numSamplesToAdd;
+    }
 }
 
 inline void AbstractMuseSampler::renderSamples(juce::AudioBuffer<float> &outputAudio, int startSampleIncl, int endSampleExcl) {
@@ -154,7 +178,6 @@ inline int AbstractMuseSampler::getSampleNumber(MidiBufferIterator &midiIt) {
 inline void AbstractMuseSampler::handleNextEvent(MidiBufferIterator &midiIt) {
     MidiMessageMetadata message = *midiIt;
     midiIt++;
-    int messageTimestamp = message.samplePosition;
     handleMidiEvent (nullptr, message.samplePosition, message.getMessage());
 }
 
@@ -178,6 +201,12 @@ void inline AbstractMuseSampler::handleMidiEvent (const AudioPlayHead* playbackH
             m_samplerLib->allNotesOff(m_sampler);
         }
     }
+    if (m.isSustainPedalOn()) {
+        this->handleSustainOnEvent(sampleNumber);
+    }
+    else if (m.isSustainPedalOff()) {
+        this->handleSustainOffEvent(sampleNumber);
+    }
     else if (m.isPitchWheel()) {
         //TODO
     }
@@ -195,6 +224,10 @@ void inline AbstractMuseSampler::handleMidiEvent (const AudioPlayHead* playbackH
     {
         //TODO
     }
+}
+
+inline int AbstractMuseSampler::samplesToMicroSeconds(int samples) const{
+    return 1000000 * samples / m_sampleRate;
 }
 
 
@@ -234,6 +267,7 @@ void AbstractMuseSampler::setCurrentPlaybackSampleRate(int numChannels, int expe
     }
     LOGGER.fine("Setting sample rate to " + String(sampleRate));
     m_sampler = m_samplerLib->create();
+    m_currentPosition = 0;
 
     m_sampleRate = sampleRate;
     
@@ -245,7 +279,7 @@ void AbstractMuseSampler::setCurrentPlaybackSampleRate(int numChannels, int expe
     }
     
     m_samplerLib->setPlaying(m_sampler, true);
-
+    m_samplerLib->setCurrentPosition(m_sampler, 0);
     //we have created a new sampler.  If there was a track before it
     //is now invalid.
     if(m_currentInstrumentId >= 0) {

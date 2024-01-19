@@ -37,7 +37,7 @@ public:
     */
     void operator=(const MSERootLogger &) = delete;
 
-    void logUnconditionally(const String& message);
+    void logUnconditionally(const String &level, const String& message);
 private:
     
     //Singleton constructor
@@ -62,12 +62,17 @@ public:
     inline bool isErrorEnabled() const;
     inline bool isFinestEnabled() const;
     inline bool isFineEnabled() const;
-    inline LogLevel getLogLevel() const;
+    inline LogLevel getCurrentLogLevel() const;
     void setLogLevel(LogLevel level);
 private:
     std::optional<LogLevel> m_logLevelOverride;
     const String m_prefix;
-    void log(const String& message);
+    void log(const String& level, const String& message);
+    static const String ERROR;
+    static const String FINEST;
+    static const String FINE;
+    static const String INFO;
+
 };
 
 

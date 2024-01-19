@@ -55,6 +55,7 @@ AudioProcessor (BusesProperties()
         this->listeners.push_back(artChangedListener);
     }
             
+    this->
     LOGGER.finest("Exiting MuseSoundsAudioProcessor constructor");
 }
 
@@ -78,6 +79,8 @@ AudioProcessorValueTreeState::ParameterLayout MuseSoundsAudioProcessor::createPa
             minInstId = id;
         }
     }
+    
+
     layout.add(std::make_unique<juce::AudioParameterInt>(SELECTED_INST_PARAM_ID /* parameter id*/ ,
                                                          "Selected Instrument", /* display name */
                                                          minInstId, /* min value */
@@ -264,27 +267,22 @@ double MuseSoundsAudioProcessor::getTailLengthSeconds() const {
                                                       
 //program  information
 int MuseSoundsAudioProcessor::getNumPrograms() {
-    LOGGER.finest("Calling getNumPrograms");
-    int result =  instrumentList->size();
-    LOGGER.finest("Exiting getNumPrograms.  Returning " + result);
-    return result;
+    return 1;
 }
 
 const String MuseSoundsAudioProcessor::getProgramName (int index) {
-    MuseSamplerInstrument inst = instrumentList->at(index);
-    return inst.instrumentPackageName + ": " + inst.instrumentName;
+//    MuseSamplerInstrument inst = instrumentList->at(index);
+//    return inst.instrumentPackageName + ": " + inst.instrumentName;
+    return "Default";
 }
 
 int MuseSoundsAudioProcessor::getCurrentProgram() {
-    LOGGER.finest("Calling getCurrentProgram");
-    int result = 0;
-    LOGGER.finest("Exiting getCurrentProgram");
-    return result;
+    return 0;
 }
                                                       
 void MuseSoundsAudioProcessor::setCurrentProgram (int program) {
-    MuseSamplerInstrument instrument = instrumentList->at(program);
-    sampler.onInstrumentChanged(instrument);
+    //MuseSamplerInstrument instrument = instrumentList->at(program);
+    //sampler.onInstrumentChanged(instrument);
 }
 
 void MuseSoundsAudioProcessor::changeProgramName (int, const String&) {
@@ -365,7 +363,8 @@ void MuseSoundsAudioProcessor::process (AudioBuffer<Element>& audioBufferToFill,
     keyboardState.processNextMidiBuffer (midiMessages, 0, audioBufferToFill.getNumSamples(), true);
          
 //    if(pluginWindow != nullptr && pluginWindow->isVisible()) {
-        sampler.renderNextBlock (nullptr, audioBufferToFill, midiMessages, 0, audioBufferToFill.getNumSamples());
+    juce::AudioPlayHead* head = getPlayHead();
+        sampler.renderNextBlock (head, audioBufferToFill, midiMessages, 0, audioBufferToFill.getNumSamples());
 //    }
     
     //clear messages.  Any messages left in the buffer are assumed to be plugin output

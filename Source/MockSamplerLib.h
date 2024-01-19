@@ -31,6 +31,10 @@ public:
     int getNumNoteOffCalls() const;
     int getNumNoteOnCalls() const;
     int getNumProcessCalls() const;
+    bool sustainOn(ms_MuseSampler, ms_Track track, long long timestamp) override;
+    bool sustainOff(ms_MuseSampler, ms_Track track, long long timestamp) override;
+    void setCurrentPosition(ms_MuseSampler sampler, long long samples) override;
+
 private:
     int noteOffCalls = 0;
     int noteOnCalls = 0;

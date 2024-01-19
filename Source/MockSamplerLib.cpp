@@ -111,3 +111,16 @@ int MockSamplerLib::getNumNoteOnCalls() const {
 int MockSamplerLib::getNumProcessCalls() const {
     return this->processCalls;
 }
+
+bool MockSamplerLib::sustainOn(ms_MuseSampler, ms_Track track, long long timestamp) {
+    return true;
+}
+
+bool MockSamplerLib::sustainOff(ms_MuseSampler, ms_Track track, long long timestamp) {
+    return true;
+}
+
+void MockSamplerLib::setCurrentPosition(ms_MuseSampler sampler, long long samples) {
+
+}
+
