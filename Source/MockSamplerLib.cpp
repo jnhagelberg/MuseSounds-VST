@@ -11,7 +11,7 @@ MockSamplerLib::MockSamplerLib() {
     
 }
 
-ms_Result MockSamplerLib::process(ms_MuseSampler sampler, ms_OutputBuffer buffer, int nSamples) {
+ms_Result MockSamplerLib::process(ms_MuseSampler, ms_OutputBuffer buffer, int nSamples) {
  
     for(int i = 0; i < nSamples; i++) {
         auto it = notesOn.cbegin();
@@ -24,7 +24,7 @@ ms_Result MockSamplerLib::process(ms_MuseSampler sampler, ms_OutputBuffer buffer
     return ms_Result_OK;
 }
 
-void MockSamplerLib::destroy(ms_MuseSampler sampler) {
+void MockSamplerLib::destroy(ms_MuseSampler) {
     
 }
 
@@ -32,45 +32,45 @@ ms_MuseSampler MockSamplerLib::create() {
     return sampler;
 }
 
-void MockSamplerLib::clearScore(ms_MuseSampler sampler) {
+void MockSamplerLib::clearScore(ms_MuseSampler) {
     
 }
 
-bool MockSamplerLib::startAuditionNote(ms_MuseSampler sampler, ms_Track track, ms_AuditionStartNoteEvent_2 &event) {
+bool MockSamplerLib::startAuditionNote(ms_MuseSampler, ms_Track, ms_AuditionStartNoteEvent_2 &event) {
     notesOn.insert(event._pitch);
     noteOnCalls++;
     return true;
 }
 
-ms_Result MockSamplerLib::stopAuditionNote(ms_MuseSampler sampler, ms_Track track, ms_AuditionStopNoteEvent &event) {
+ms_Result MockSamplerLib::stopAuditionNote(ms_MuseSampler, ms_Track, ms_AuditionStopNoteEvent &event) {
     notesOn.erase(event._pitch);
     noteOffCalls++;
     return ms_Result_OK;
 }
 
 
-void MockSamplerLib::allNotesOff(ms_MuseSampler sampler) {
+void MockSamplerLib::allNotesOff(ms_MuseSampler) {
     
 }
 
-ms_Result MockSamplerLib::initSampler(ms_MuseSampler sampler, double sampleRate, int expectedSamplesPerBlock, int numChannels) {
+ms_Result MockSamplerLib::initSampler(ms_MuseSampler, double, int, int) {
     return ms_Result_OK;
 
 }
 
-void MockSamplerLib::setPlaying(ms_MuseSampler sampler, bool value) {
+void MockSamplerLib::setPlaying(ms_MuseSampler, bool) {
     //nothing to do
 }
 
-void MockSamplerLib::finalizeTrack(ms_MuseSampler sampler, ms_Track track) {
+void MockSamplerLib::finalizeTrack(ms_MuseSampler, ms_Track) {
     //nothing to do
 }
 
-void MockSamplerLib::clearTrack(ms_MuseSampler sampler, ms_Track track) {
+void MockSamplerLib::clearTrack(ms_MuseSampler, ms_Track) {
     //nothing to do
 }
 
-ms_Track MockSamplerLib::addTrack(ms_MuseSampler sampler, int instrumentId) {
+ms_Track MockSamplerLib::addTrack(ms_MuseSampler, int) {
     return track;
 }
 
@@ -112,15 +112,15 @@ int MockSamplerLib::getNumProcessCalls() const {
     return this->processCalls;
 }
 
-bool MockSamplerLib::sustainOn(ms_MuseSampler, ms_Track track, long long timestamp) {
+bool MockSamplerLib::sustainOn(ms_MuseSampler, ms_Track, long long) {
     return true;
 }
 
-bool MockSamplerLib::sustainOff(ms_MuseSampler, ms_Track track, long long timestamp) {
+bool MockSamplerLib::sustainOff(ms_MuseSampler, ms_Track, long long) {
     return true;
 }
 
-void MockSamplerLib::setCurrentPosition(ms_MuseSampler sampler, long long samples) {
+void MockSamplerLib::setCurrentPosition(ms_MuseSampler, long long) {
 
 }
 

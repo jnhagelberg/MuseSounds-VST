@@ -111,7 +111,7 @@ public:
     }
 
     void validateEventOrder(MuseSoundsEventBuffer::Iterator &it, std::vector<std::shared_ptr<const MuseSoundsEvent>> &expectedOrder, bool removeEvents) {
-        for(auto i = 0; i < expectedOrder.size(); i++) {
+        for(std::shared_ptr<const MuseSoundsEvent> expected : expectedOrder) {
             this->expect(it.hasNext());
             std::shared_ptr<const MuseSoundsEvent> found = nullptr;
 
@@ -121,7 +121,6 @@ public:
             else {
                 found = it.getNext();
             }
-            std::shared_ptr<const MuseSoundsEvent> expected = expectedOrder.at(i);
             this->expectEquals(*found, *expected);
         }
         this->expect(! it.hasNext());

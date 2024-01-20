@@ -7,8 +7,8 @@
 
 #include "AudioPluginWindow.h"
 
-AudioPluginWindow::AudioPluginWindow(std::optional<const MuseSamplerInstrument> selectedInst, const std::vector<const Articulation> &selectedArticulations, AudioProcessor& processor, std::shared_ptr<ISamplerLib> lib, MidiKeyboardState &state) :
-    juce::AudioProcessorEditor(processor),
+AudioPluginWindow::AudioPluginWindow(std::optional<const MuseSamplerInstrument> selectedInst, const std::vector<const Articulation> &selectedArticulations, AudioProcessor& proc, std::shared_ptr<ISamplerLib> lib, MidiKeyboardState &state) :
+    juce::AudioProcessorEditor(proc),
     window(selectedInst, selectedArticulations, lib, state) {
         
     addAndMakeVisible(window);

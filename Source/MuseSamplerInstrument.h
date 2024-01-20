@@ -37,6 +37,10 @@ struct MuseSoundsPackage {
         this->name = theName;
     }
     
+    MuseSoundsPackage(const MuseSoundsPackage& toCopy) :
+        MuseSoundsPackage(toCopy.instId, toCopy.name) {
+    }
+    
     MuseSoundsPackage& operator=(MuseSoundsPackage const& item) {
         this->name = item.name;
         this->instId = item.instId;

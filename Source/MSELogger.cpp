@@ -13,13 +13,33 @@
 /* static */ const String MSELogger::FINE = "FINE";
 /* static */ const String MSELogger::INFO = "INFO";
 
-/* static */ MSERootLogger* MSERootLogger::m_instance = nullptr;
+/* static */ std::weak_ptr<MSERootLogger> MSERootLogger::m_instance;
 
-/* static */ MSERootLogger* MSERootLogger::getInstance() {
-    if(m_instance == nullptr){
-        m_instance = new MSERootLogger();
-    }
-    return m_instance;
+
+/* statuc */ std::shared_ptr<MSERootLogger> MSERootLogger::getInstance() {
+    static std::mutex mutex;
+    static bool hasInstance;
+       while (true) {
+           std::scoped_lock lk(mutex);
+
+           std::shared_ptr<MSERootLogger> shared = m_instance.lock();
+           if (shared) {
+               return shared;
+           }
+           if (hasInstance) {
+               // allow deleters to make progress and try again
+               continue;
+           }
+
+           hasInstance = true;
+           shared.reset(new MSERootLogger(), [](MSERootLogger* ptr){
+               std::scoped_lock lk2(mutex);
+               delete ptr;
+               hasInstance = false;
+           });
+           m_instance = shared;
+           return shared;
+       }
 }
 
 void MSERootLogger::logUnconditionally(const String& level, const String& message) {
@@ -34,7 +54,6 @@ MSERootLogger::MSERootLogger() :
 }
 
 MSERootLogger::~MSERootLogger()  {
-    
 }
 
 void MSERootLogger::setDefaultLogLevel(LogLevel defaultLevel) {
@@ -46,7 +65,8 @@ LogLevel MSERootLogger::getDefaultLogLevel() const {
 }
 
 MSELogger::MSELogger(const String & prefix, LogLevel level) :
-    m_prefix(prefix) {
+    m_prefix(prefix),
+    m_rootLogger(MSERootLogger::getInstance()) {
         m_logLevelOverride = level;
 }
 
@@ -77,7 +97,7 @@ void MSELogger::error(const String & message) {
     }
 }
 
-inline bool MSELogger::isErrorEnabled() const {
+bool MSELogger::isErrorEnabled() const {
     LogLevel currentLevel = getCurrentLogLevel();
     return currentLevel == LogLevel::ERROR ||
            currentLevel == LogLevel::FINE ||
@@ -85,7 +105,7 @@ inline bool MSELogger::isErrorEnabled() const {
            currentLevel == LogLevel::INFO;
 }
 
-inline bool MSELogger::isInfoEnabled() const {
+bool MSELogger::isInfoEnabled() const {
     LogLevel currentLevel = getCurrentLogLevel();
     return currentLevel == LogLevel::INFO ||
            currentLevel == LogLevel::FINE ||
@@ -93,13 +113,13 @@ inline bool MSELogger::isInfoEnabled() const {
 
 }
 
-inline bool MSELogger::isFineEnabled() const {
+bool MSELogger::isFineEnabled() const {
     LogLevel currentLevel = getCurrentLogLevel();
     return currentLevel == LogLevel::FINE ||
            currentLevel == LogLevel::FINEST;
 }
 
-inline bool MSELogger::isFinestEnabled() const {
+bool MSELogger::isFinestEnabled() const {
     LogLevel currentLevel = getCurrentLogLevel();
     return  currentLevel == LogLevel::FINEST;
 }
@@ -117,5 +137,5 @@ void MSELogger::setLogLevel(LogLevel level) {
 
 void MSELogger::log(const String& level, const String& message) {
     String updatedMessage = m_prefix + ":" + message;
-    MSERootLogger::getInstance()->logUnconditionally(level, updatedMessage);
+    m_rootLogger->logUnconditionally(level, updatedMessage);
 }

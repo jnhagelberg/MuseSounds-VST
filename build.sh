@@ -15,3 +15,6 @@ cmake --build cmake-build
 
 #generate x-code project
 #cmake -B xcode-build -GXcode
+
+#generate release x-code project
+#cmake -DCMAKE_BUILD_TYPE=Release -B xcode-build -GXcode

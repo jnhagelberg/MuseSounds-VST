@@ -69,7 +69,7 @@ public:
     const juce::String getApplicationName() override       { return "Muse Sounds Explorer"; }
     const juce::String getApplicationVersion() override    { return "1.0.0"; }
 
-    void initialize (const juce::String&) override {
+    void initialise (const juce::String&) override {
         std::optional<MuseSamplerInstrument> selectedInst;
         std::vector<const Articulation> arts;
         soundConfig = std::make_shared<SoundConfiguration>();

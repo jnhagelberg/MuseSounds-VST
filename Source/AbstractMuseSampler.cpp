@@ -41,7 +41,7 @@ AbstractMuseSampler::~AbstractMuseSampler() {
 }
 
 
-void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juce::AudioBuffer<float> &outputAudio, const juce::MidiBuffer &inputMidi, int bufferStartSample, int numSamplesToAdd) {
+void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juce::AudioBuffer<float> &outputAudio, const juce::MidiBuffer &inputMidi, int numSamplesToAdd) {
     
     if (m_track == nullptr || m_sampler == nullptr) {
         //sampler or track has not been initialized
@@ -55,19 +55,14 @@ void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juc
             juce::AudioPlayHead::PositionInfo position = *optPosition;
             Optional<int64_t> optTimeInSamples = position.getTimeInSamples();
             if (optTimeInSamples.hasValue()) {
-                //  setting this results in no sound:
-                //  m_samplerLib->setCurrentPosition(m_sampler, *optTimeInSamples);
-                //m_samplerLib->setCurrentPosition(m_sampler, m_currentPosition);
                 currentTimeInSamples = *optTimeInSamples;
-                //setting to 0 results in choppy audio -- only the first few ms of each sample are played
-                //the rest is chopped off
-                //  m_samplerLib->setCurrentPosition(m_sampler, 0);
             }
         }
         if (! inputMidi.isEmpty() && currentTimeInSamples >= 0 && std::abs(currentTimeInSamples - m_currentPosition) > 30) {
             processManualPlaybackPositionChange();
         }
     }
+    
     int currentSampleNumber=0;
     MidiBufferIterator midiIt = inputMidi.begin();
     bool isFirstIteration = true;
@@ -75,12 +70,10 @@ void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juc
         
         //render samples
         int lastRenderSample;
-        bool isLast = false;
         int messageTimestamp = 0;
         if (midiIt == inputMidi.end()) {
             messageTimestamp = numSamplesToAdd;
             lastRenderSample = numSamplesToAdd;
-            isLast = true;
         }
         else {
             messageTimestamp = getSampleNumber(midiIt);
@@ -193,12 +186,6 @@ void inline AbstractMuseSampler::handleMidiEvent (const AudioPlayHead* playbackH
     }
 }
 
-//probably unused
-inline int AbstractMuseSampler::samplesToMicroSeconds(int samples) const{
-    return 1000000 * samples / m_sampleRate;
-}
-
-
 void AbstractMuseSampler::setArticulationEnabled(Articulation articulation, bool enabled) {
     uint64_t artAsInt64 = static_cast<uint64_t>(articulation.articulation);
     if (enabled) {
@@ -254,17 +241,6 @@ void AbstractMuseSampler::setCurrentPlaybackSampleRate(int numChannels, int expe
         //initialize track now that we know the sample rate
         setupTrack();
     }
-    
-    if (! m_samplerInitialized) {
-        LOGGER.fine("Initializing buffer");
-        setBufferSize(m_bufferSize);
-        m_bus._num_channels = AUDIO_CHANNELS_COUNT;
-        
-        m_internalBuffer[0] = m_leftChannel.data();
-        m_internalBuffer[1] = m_rightChannel.data();
-        m_bus._channels = m_internalBuffer.data();
-        m_samplerInitialized = true;
-    }
 }
 
 int AbstractMuseSampler::getSelectedInstrumentId() const {
@@ -307,40 +283,4 @@ void AbstractMuseSampler::onInstrumentChanged(const MuseSamplerInstrument& instr
     setSelectedInstrumentId(instrument.instrumentId);
 }
 
-void AbstractMuseSampler::setBufferSize(int size) {
-    LOGGER.fine("Setting buffer size to " + String(size));
-    m_bufferSize = size;
-    m_leftChannel.resize(size);
-    m_rightChannel.resize(size);
-    m_bus._num_data_pts = size;
-}
-
-void AbstractMuseSampler::extractOutputSamples(int startSample, int samples, AudioBuffer<float> &outputAudio)
-{
-    
-    bool isMono = outputAudio.getNumChannels() == 1;
-    
-    //TBD - might be able to support double precision processing
-    float* leftBuffer  = outputAudio.getWritePointer (0, startSample);
-    float* rightBuffer = nullptr;
-    
-    if (! isMono) {
-        rightBuffer = outputAudio.getWritePointer (1, startSample);
-    }
-    
-    for (auto sampleIndex = 0; sampleIndex < samples; sampleIndex++) {
-        float leftChannelValue = m_leftChannel[sampleIndex];
-        float rightChannelValue = m_rightChannel[sampleIndex];
-
-        if (isMono) {
-            //for mono use the average of the sample values
-            float value = (leftChannelValue + rightChannelValue) / 2.0f;
-            leftBuffer[sampleIndex] += leftChannelValue;
-        }
-        else {
-            leftBuffer[sampleIndex] += leftChannelValue;
-            rightBuffer[sampleIndex] += rightChannelValue;
-        }
-    }
-}
 

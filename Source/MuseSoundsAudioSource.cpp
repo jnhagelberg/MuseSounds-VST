@@ -45,7 +45,7 @@ void MuseSoundsAudioSource::getNextAudioBlock (const AudioSourceChannelInfo& buf
     
     
     // and now get the synth to process the midi events and generate its output.
-    sampler.renderNextBlock (nullptr, *bufferToFill.buffer, incomingMidi, bufferToFill.startSample, bufferToFill.numSamples);
+    sampler.renderNextBlock (nullptr, *bufferToFill.buffer, incomingMidi, bufferToFill.numSamples);
 
 }
 

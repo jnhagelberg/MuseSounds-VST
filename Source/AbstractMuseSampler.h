@@ -22,8 +22,8 @@ public:
     AbstractMuseSampler(std::shared_ptr<ISamplerLib> lib);
     virtual ~AbstractMuseSampler() override;
     using samples_t = uint64_t;
-    void renderNextBlock (const AudioPlayHead* playbackHead, juce::AudioBuffer< float > &outputAudio, const juce::MidiBuffer &inputMidi, int bufferStartSample, int numSamplesToAdd);
-    void renderNextBlock (const AudioPlayHead* playbackHead, juce::AudioBuffer<double> &outputAudio, const juce::MidiBuffer &inputMidi, int bufferStartSample, int numSamplesToAdd);
+    void renderNextBlock (const AudioPlayHead* playbackHead, juce::AudioBuffer< float > &outputAudio, const juce::MidiBuffer &inputMidi, int numSamplesToAdd);
+    void renderNextBlock (const AudioPlayHead* playbackHead, juce::AudioBuffer<double> &outputAudio, const juce::MidiBuffer &inputMidi, int numSamplesToAdd);
     void setCurrentPlaybackSampleRate(int numChannels, int expectedSamplesPerBlock, double sampleRate);
     void onInstrumentChanged (const MuseSamplerInstrument &newInst) override;
     void setSelectedInstrumentId(int instrumentId);
@@ -51,14 +51,9 @@ protected:
     static constexpr int AUDIO_CHANNELS_COUNT = 2;
     int m_currentInstrumentId = -1;
     ms_NoteArticulation m_selectedArticulations = ms_NoteArticulation_None;
-    std::array<float*, 2> m_internalBuffer;
-    std::vector<float> m_leftChannel;
-    std::vector<float> m_rightChannel;
+
     double m_beatsPerMinute = 80.0; //default until MIDI tempo received
     long long m_currentPosition = 0;
-    void setBufferSize(int size);
-    
-    void extractOutputSamples(int startSample, int samples, AudioBuffer<float> &outputAudio);
     void handleMidiEvent (const AudioPlayHead* playbackHead, const int sampleNumber, const MidiMessage& m);
     int m_timesig_numerator = 4;
     int m_timesig_denominator = 4;
@@ -70,7 +65,6 @@ protected:
     inline void setCurrentArticulationFromInt64(uint64_t value);
     inline uint64_t getCurrentArticulationAsInt64() const;
     static MSELogger LOGGER;
-    inline int samplesToMicroSeconds(int samples) const;
 
 };
 

@@ -94,7 +94,7 @@ public:
         AudioBuffer<float> outputAudio(1, audioBufferSize);
         outputAudio.clear();
         MidiBuffer midiEvents;
-        data.sampler->renderNextBlock(head, outputAudio, midiEvents, 0, audioBufferSize);
+        data.sampler->renderNextBlock(head, outputAudio, midiEvents, audioBufferSize);
         
         //ensure that nothing was written to buffer
         assertSamplesEquals(outputAudio, 0, audioBufferSize, 0.0);
@@ -109,7 +109,7 @@ public:
         outputAudio.clear();
         MidiBuffer midiEvents;
         addNoteOn(midiEvents, 0, MidiChennel::ONE, Note::A0);
-        data.sampler->renderNextBlock(head, outputAudio, midiEvents, 0, audioBufferSize);
+        data.sampler->renderNextBlock(head, outputAudio, midiEvents, audioBufferSize);
         
         //ensure that note is rendered to the audio buffer.  
         assertSamplesEquals(outputAudio, 0, audioBufferSize, (float)Note::A0);
@@ -121,7 +121,7 @@ public:
         outputAudio.clear();
         data.samplerLib->clearStats();
         
-        data.sampler->renderNextBlock(head, outputAudio, midiEvents, 0, audioBufferSize);
+        data.sampler->renderNextBlock(head, outputAudio, midiEvents, audioBufferSize);
         
         //note should still be playing
         assertSamplesEquals(outputAudio, 0, audioBufferSize, (float)Note::A0);
@@ -140,7 +140,7 @@ public:
         MidiBuffer midiEvents;
         addNoteOn(midiEvents, 0, MidiChennel::ONE, Note::A0);
         addNoteOn(midiEvents, 0, MidiChennel::ONE, Note::B_FLAT_0);
-        data.sampler->renderNextBlock(head, outputAudio, midiEvents, 0, audioBufferSize);
+        data.sampler->renderNextBlock(head, outputAudio, midiEvents, audioBufferSize);
         
         //ensure that note is rendered to the audio buffer.
         assertSamplesEquals(outputAudio, 0, audioBufferSize, (float)(Note::A0 + Note::B_FLAT_0));
@@ -163,7 +163,7 @@ public:
         addNoteOn(midiEvents, 0, MidiChennel::ONE, Note::B_FLAT_0);
         addNoteOn(midiEvents, 0, MidiChennel::ONE, Note::C1);
         
-        data.sampler->renderNextBlock(head, outputAudio, midiEvents, 0, audioBufferSize);
+        data.sampler->renderNextBlock(head, outputAudio, midiEvents, audioBufferSize);
         
         //ensure that note is rendered to the audio buffer.
         assertSamplesEquals(outputAudio, 0, audioBufferSize, (float)(Note::A0 + Note::B_FLAT_0 + Note::C1));
@@ -182,7 +182,7 @@ public:
         MidiBuffer midiEvents;
         addNoteOn(midiEvents, 128, MidiChennel::ONE, Note::A0);
         addNoteOn(midiEvents, 128, MidiChennel::ONE, Note::B_FLAT_0);
-        data.sampler->renderNextBlock(head, outputAudio, midiEvents, 0, audioBufferSize);
+        data.sampler->renderNextBlock(head, outputAudio, midiEvents, audioBufferSize);
         
         //ensure that note is rendered to the audio buffer.
         assertSamplesEquals(outputAudio, 0, 128, 0);
@@ -201,7 +201,7 @@ public:
         outputAudio.clear();
         MidiBuffer midiEvents;
         addNoteOn(midiEvents, 1, MidiChennel::ONE, Note::A0);
-        data.sampler->renderNextBlock(head, outputAudio, midiEvents, 0, audioBufferSize);
+        data.sampler->renderNextBlock(head, outputAudio, midiEvents, audioBufferSize);
         
         //ensure that note is rendered to the audio buffer.
         assertSamplesEquals(outputAudio, 0, 1, 0);
@@ -220,7 +220,7 @@ public:
         outputAudio.clear();
         MidiBuffer midiEvents;
         addNoteOn(midiEvents, 255, MidiChennel::ONE, Note::A0);
-        data.sampler->renderNextBlock(head, outputAudio, midiEvents, 0, audioBufferSize);
+        data.sampler->renderNextBlock(head, outputAudio, midiEvents, audioBufferSize);
         
         //ensure that note is rendered to the audio buffer.
         assertSamplesEquals(outputAudio, 0, 255, 0);
@@ -248,7 +248,7 @@ public:
         addNoteOn(midiEvents, 10, MidiChennel::ONE, Note::G1);
         addNoteOn(midiEvents, 10, MidiChennel::ONE, Note::A1);
         addNoteOn(midiEvents, 10, MidiChennel::ONE, Note::B1);
-        data.sampler->renderNextBlock(head, outputAudio, midiEvents, 0, audioBufferSize);
+        data.sampler->renderNextBlock(head, outputAudio, midiEvents, audioBufferSize);
         
         //ensure that note is rendered to the audio buffer.
         assertSamplesEquals(outputAudio, 0, 5, (float)(Note::A0 + Note::B0 + Note::C1));
@@ -278,7 +278,7 @@ public:
         addNoteOn(midiEvents, 10, MidiChennel::ONE, Note::G1);
         addNoteOn(midiEvents, 10, MidiChennel::ONE, Note::A1);
         addNoteOn(midiEvents, 10, MidiChennel::ONE, Note::B1);
-        data.sampler->renderNextBlock(head, outputAudio, midiEvents, 0, audioBufferSize);
+        data.sampler->renderNextBlock(head, outputAudio, midiEvents, audioBufferSize);
         
         //ensure that note is rendered to the audio buffer.
         assertSamplesEquals(outputAudio, 0, 1, 0);
@@ -302,7 +302,7 @@ public:
         addNoteOn(midiEvents, 0, MidiChennel::ONE, Note::A0);
         addNoteOn(midiEvents, 5, MidiChennel::ONE, Note::D1);
         addNoteOn(midiEvents, 10, MidiChennel::ONE, Note::G1);
-        data.sampler->renderNextBlock(head, outputAudio, midiEvents, 0, audioBufferSize);
+        data.sampler->renderNextBlock(head, outputAudio, midiEvents, audioBufferSize);
         
         //ensure that note is rendered to the audio buffer.
         assertSamplesEquals(outputAudio, 0, 5, (float)(Note::A0));
@@ -325,7 +325,7 @@ public:
         addNoteOn(midiEvents, 1, MidiChennel::ONE, Note::A0);
         addNoteOn(midiEvents, 5, MidiChennel::ONE, Note::D1);
         addNoteOn(midiEvents, 10, MidiChennel::ONE, Note::G1);
-        data.sampler->renderNextBlock(head, outputAudio, midiEvents, 0, audioBufferSize);
+        data.sampler->renderNextBlock(head, outputAudio, midiEvents, audioBufferSize);
         
         //ensure that note is rendered to the audio buffer.
         assertSamplesEquals(outputAudio, 0, 1, 0);
@@ -351,7 +351,7 @@ public:
         addNoteOff(midiEvents, 10, MidiChennel::ONE, Note::D1);
         addNoteOff(midiEvents, 13, MidiChennel::ONE, Note::A0);
 
-        data.sampler->renderNextBlock(head, outputAudio, midiEvents, 0, audioBufferSize);
+        data.sampler->renderNextBlock(head, outputAudio, midiEvents, audioBufferSize);
         
         //ensure that note is rendered to the audio buffer.
         assertSamplesEquals(outputAudio, 0, 1, 0);
@@ -380,7 +380,7 @@ public:
         addNoteOff(midiEvents, 7, MidiChennel::ONE, Note::A0);
         addNoteOff(midiEvents, 10, MidiChennel::ONE, Note::A0);
 
-        data.sampler->renderNextBlock(head, outputAudio, midiEvents, 0, audioBufferSize);
+        data.sampler->renderNextBlock(head, outputAudio, midiEvents, audioBufferSize);
         
         //ensure that note is rendered to the audio buffer.
         assertSamplesEquals(outputAudio, 0, 1, 0);
@@ -410,7 +410,7 @@ public:
         addSustainOff(midiEvents, 12, MidiChennel::ONE);
 
         
-        data.sampler->renderNextBlock(head, outputAudio, midiEvents, 0, audioBufferSize);
+        data.sampler->renderNextBlock(head, outputAudio, midiEvents, audioBufferSize);
         
         //ensure that note is rendered to the audio buffer.
         assertSamplesEquals(outputAudio, 0, 1, 0);
@@ -435,7 +435,7 @@ public:
         addSustainOff(midiEvents, 5, MidiChennel::ONE);
         addNoteOff(midiEvents, 7, MidiChennel::ONE, Note::A0);
 
-        data.sampler->renderNextBlock(head, outputAudio, midiEvents, 0, audioBufferSize);
+        data.sampler->renderNextBlock(head, outputAudio, midiEvents, audioBufferSize);
         
         //ensure that note is rendered to the audio buffer.
         assertSamplesEquals(outputAudio, 0, 1, 0);

@@ -18,11 +18,15 @@ enum LogLevel {
     OFF /* no messages */
 };
 
+/**
+ * Root logger.  This class ia a thread-safe weak singleton.  The singleton instance
+ * is automatically deleted when there are no loggers that reference it. 
+ */
 class MSERootLogger {
 public:
-    
-    static MSERootLogger* getInstance();
-    
+
+    static std::shared_ptr<MSERootLogger> getInstance();
+
     void setDefaultLogLevel(LogLevel defaultLevel);
 
     LogLevel getDefaultLogLevel() const;
@@ -39,14 +43,14 @@ public:
 
     void logUnconditionally(const String &level, const String& message);
 private:
-    
-    //Singleton constructor
     MSERootLogger();
     ~MSERootLogger();
     LogLevel m_defaultLogLevel = LogLevel::FINE;
     File logFile;
     juce::FileLogger m_logger;
-    static MSERootLogger* m_instance;
+
+    //weak singleton
+    static std::weak_ptr<MSERootLogger> m_instance;
     
 };
 
@@ -58,10 +62,10 @@ public:
     void fine(const String & message);
     void finest(const String & message);
     void error(const String & message);
-    inline bool isInfoEnabled() const;
-    inline bool isErrorEnabled() const;
-    inline bool isFinestEnabled() const;
-    inline bool isFineEnabled() const;
+    bool isInfoEnabled() const;
+    bool isErrorEnabled() const;
+    bool isFinestEnabled() const;
+    bool isFineEnabled() const;
     inline LogLevel getCurrentLogLevel() const;
     void setLogLevel(LogLevel level);
 private:
@@ -72,6 +76,7 @@ private:
     static const String FINEST;
     static const String FINE;
     static const String INFO;
+    std::shared_ptr<MSERootLogger> m_rootLogger;
 
 };
 

@@ -50,7 +50,9 @@ namespace std {
 }
 
 
-
+/**
+ * Allows Articulation to be used as a key in a HashMap
+ */
 struct ArticulationHashGeneration {
     int generateHash (Articulation key, int upperLimit) const noexcept {
         // The function must return a value 0 <= x < upperLimit
@@ -58,7 +60,7 @@ struct ArticulationHashGeneration {
         return value % upperLimit;
     }
 };
-    
+
 /**
  * List of atriculations.  Contains the name to show in the UI along
  * with the corresponding ms_NoteArticulation constant.

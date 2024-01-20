@@ -12,6 +12,10 @@ DefaultSamplerLib::DefaultSamplerLib(MuseSamplerLibHandlerPtr ptr) : libPtr(ptr)
     
 }
 
+DefaultSamplerLib::~DefaultSamplerLib() {
+    
+}
+
 ms_Result DefaultSamplerLib::process(ms_MuseSampler sampler, ms_OutputBuffer buffer, int nSamples) {
     return libPtr->process(sampler, buffer, nSamples);
 }
