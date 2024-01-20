@@ -59,15 +59,15 @@ ArrowListSelector::ArrowListSelector(const String& selectedLabel, const String &
 /**
  * Gets the list of indices in the items array that have been selected.
  */
-const std::vector<int> ArrowListSelector::getSelectedIndexes() const {
+const std::vector<unsigned int> ArrowListSelector::getSelectedIndexes() const {
     return selectedItemsListModel.getSelectedIndices();
 }
 
-bool ArrowListSelector::isSelected(int index) const {
+bool ArrowListSelector::isSelected(unsigned int index) const {
     return selectedItemsListModel.isSelected(index);
 }
 
-void ArrowListSelector::setSelected(int index, bool selected) {
+void ArrowListSelector::setSelected(unsigned int index, bool selected) {
     bool currentlySelected = isSelected(index);
     if (currentlySelected == selected) {
         return;
@@ -135,9 +135,9 @@ void ArrowListSelector::resized() {
  * Converts a list of seleted row indixes to the list of corresponding indixes
  * in the list of items available to be seleted
  */
-std::vector<int> ArrowListSelector::convertRowIndicesToItemListIndices(std::vector<int> list, ArrayListSelectorListBoxModel &model) {
-    std::vector<int> result;
-    for(int x : list) {
+std::vector<unsigned int> ArrowListSelector::convertRowIndicesToItemListIndices(std::vector<unsigned int> list, ArrayListSelectorListBoxModel &model) {
+    std::vector<unsigned int> result;
+    for(unsigned int x : list) {
         result.push_back(model.getIndex(x));
     }
     return result;
@@ -146,14 +146,14 @@ std::vector<int> ArrowListSelector::convertRowIndicesToItemListIndices(std::vect
 /**
  * Gets the entire set of items in a sparse set
  */
-std::vector<int> ArrowListSelector::getAllItems(SparseSet<int> &set) {
-    std::vector<int> result;
+std::vector<unsigned int> ArrowListSelector::getAllItems(SparseSet<int> &set) {
+    std::vector<unsigned int> result;
     const int nRanges = set.getNumRanges();
     for(int i = 0; i < nRanges; i++) {
         const Range<int> range = set.getRange(i);
-        const int start = range.getStart();
-        const int end = range.getEnd();
-        for(int j = start; j < end; j++) {
+        const unsigned int start = (unsigned int)range.getStart();
+        const unsigned int end = (unsigned int)range.getEnd();
+        for(unsigned int j = start; j < end; j++) {
             result.push_back(j);
         }
     }
@@ -168,11 +168,11 @@ std::vector<int> ArrowListSelector::getAllItems(SparseSet<int> &set) {
  */
 void ArrowListSelector::performItemSelect() {
     SparseSet<int> selectedRanges = availableItemsListBox.getSelectedRows();
-    std::vector<int> indices = getAllItems(selectedRanges);
+    std::vector<unsigned int> indices = getAllItems(selectedRanges);
     //convert al; indxes up front since this process impacts the
     //indices of the items in the list boxes
-    std::vector<int> convertedIndices = convertRowIndicesToItemListIndices(indices, availableItemsListModel);
-    for(int index : convertedIndices) {
+    std::vector<unsigned int> convertedIndices = convertRowIndicesToItemListIndices(indices, availableItemsListModel);
+    for(unsigned int index : convertedIndices) {
         selectedItemsListModel.addSelectedIndex(index);
         availableItemsListModel.removeSelectedIndex(index);
     }
@@ -207,11 +207,11 @@ void ArrowListSelector::resetListBoxes() {
  */
 void ArrowListSelector::performItemDeselect() {
     SparseSet<int> selectedRanges = selectedItemsListBox.getSelectedRows();
-    std::vector<int> indices = getAllItems(selectedRanges);
+    std::vector<unsigned int> indices = getAllItems(selectedRanges);
     //convert all indexes up front since this process impacts the
     //indices of the items in the list boxes
-    std::vector<int> convertedIndices = convertRowIndicesToItemListIndices(indices, selectedItemsListModel);
-    for(int index : convertedIndices) {
+    std::vector<unsigned int> convertedIndices = convertRowIndicesToItemListIndices(indices, selectedItemsListModel);
+    for(unsigned int index : convertedIndices) {
         availableItemsListModel.addSelectedIndex(index);
         selectedItemsListModel.removeSelectedIndex(index);
     }

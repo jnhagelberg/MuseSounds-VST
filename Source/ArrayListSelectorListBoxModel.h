@@ -47,21 +47,21 @@ public:
      */
     void hideAll();
     
-    bool isSelected(int index) const;
+    bool isSelected(unsigned int index) const;
     /**
      * Replaces the entire set of items being displayed using their
      * indies in the availableItems array.
      *
      * @param indices : Set of replacement indices
      */
-    void setSelectedIndexes(std::set<int> indices);
+    void setSelectedIndexes(std::set<unsigned int> indices);
     
     /**
      * Adds an item to be displayed using its index in the availableItems array
      *
      * @param i : the index of the item in the items array
      */
-    void addSelectedIndex(int i);
+    void addSelectedIndex(unsigned int i);
 
     /**
      * Removes an item from the list of displayed items using the index
@@ -69,11 +69,11 @@ public:
      *
      * @param i : the index of the item in the items array
      */
-    void removeSelectedIndex(int i);
+    void removeSelectedIndex(unsigned int i);
     /**
      * Gets the list of availableItems array indices that are being displayed
      */
-    const std::vector<int> getSelectedIndices() const;
+    const std::vector<unsigned int> getSelectedIndices() const;
    
     /**
      * Gets the number of rows being displayed
@@ -84,7 +84,7 @@ public:
      * Determines the availableItems array index that corresponds
      * to a given 0-based row number
      */
-    int getIndex(int rowIndex) const;
+    unsigned int getIndex(unsigned int rowIndex) const;
     
     /**
      * Paints the list box item for the specified row
@@ -95,7 +95,7 @@ private:
     
     //The indices of the items that should be displayed in the list box.  These
     //are sorted by ascending index
-    std::vector<int> selectedIndices;
+    std::vector<unsigned int> selectedIndices;
     
     //Array of all available items that can be selected
     const StringArray *availableItems;

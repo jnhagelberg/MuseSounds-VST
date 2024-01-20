@@ -32,7 +32,7 @@
  */
 class MuseSoundChooser : public juce::Component {
 public:
-    using ArticulationHashMap = HashMap<Articulation, int, ArticulationHashGeneration>;
+    using ArticulationHashMap = HashMap<Articulation, unsigned int, ArticulationHashGeneration>;
     
     MuseSoundChooser(std::optional<const MuseSamplerInstrument> selectedInst, const std::vector<const Articulation> selectedArticulations, std::shared_ptr<ISamplerLib> lib);
     /**

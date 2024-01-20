@@ -24,7 +24,7 @@ void ArrayListSelectorListBoxModel::setAvailableItems(const StringArray &items) 
  * in the availableItems array
  */
 void ArrayListSelectorListBoxModel::showAll() {
-    for(int i = 0 ; i < availableItems->size(); i++) {
+    for(unsigned int i = 0 ; i < (unsigned int)availableItems->size(); i++) {
         addSelectedIndex(i);
     }
 }
@@ -39,7 +39,7 @@ void ArrayListSelectorListBoxModel::hideAll() {
     selectedIndices.clear();
 }
 
-bool ArrayListSelectorListBoxModel::isSelected(int index) const {
+bool ArrayListSelectorListBoxModel::isSelected(unsigned int index) const {
     return mse::isPresentInSortedVector(selectedIndices, index);
 }
 
@@ -49,9 +49,9 @@ bool ArrayListSelectorListBoxModel::isSelected(int index) const {
  *
  * @param indices : Set of replacement indices
  */
-void ArrayListSelectorListBoxModel::setSelectedIndexes(std::set<int> indices) {
+void ArrayListSelectorListBoxModel::setSelectedIndexes(std::set<unsigned int> indices) {
     selectedIndices.clear();
-    for(int value : indices) {
+    for(unsigned int value : indices) {
         selectedIndices.push_back(value);
     }
     resortIndices();
@@ -62,7 +62,7 @@ void ArrayListSelectorListBoxModel::setSelectedIndexes(std::set<int> indices) {
  *
  * @param i : the index of the item in the items array
  */
-void ArrayListSelectorListBoxModel::addSelectedIndex(int i) {
+void ArrayListSelectorListBoxModel::addSelectedIndex(unsigned int i) {
     selectedIndices.push_back(i);
     resortIndices();
 }
@@ -73,14 +73,14 @@ void ArrayListSelectorListBoxModel::addSelectedIndex(int i) {
  *
  * @param i : the index of the item in the items array
  */
-void ArrayListSelectorListBoxModel::removeSelectedIndex(int i) {
+void ArrayListSelectorListBoxModel::removeSelectedIndex(unsigned int i) {
     selectedIndices.erase(std::remove(selectedIndices.begin(), selectedIndices.end(), i), selectedIndices.end());
 }
 
 /**
  * Gets the list of availableItems array indices that are being displayed
  */
-const std::vector<int> ArrayListSelectorListBoxModel::getSelectedIndices() const {
+const std::vector<unsigned int> ArrayListSelectorListBoxModel::getSelectedIndices() const {
     return selectedIndices;
 }
 
@@ -95,8 +95,8 @@ int ArrayListSelectorListBoxModel::getNumRows() {
  * Determines the availableItems array index that corresponds
  * to a given 0-based row number
  */
-int ArrayListSelectorListBoxModel::getIndex(int rowIndex) const {
-    return selectedIndices[(unsigned long)rowIndex];
+unsigned int ArrayListSelectorListBoxModel::getIndex(unsigned int rowIndex) const {
+    return selectedIndices[rowIndex];
 }
 
 /**
@@ -120,8 +120,8 @@ void ArrayListSelectorListBoxModel::paintListBoxItem (int rowIndex, Graphics& g,
     g.setFont ((float) height * 0.7f);
     
     //Determine the label text for the row
-    int idx = getIndex(rowIndex);
-    String labelText = availableItems->getReference(idx);
+    unsigned int idx = getIndex((unsigned int)rowIndex);
+    String labelText = availableItems->getReference((int)idx);
     
     //Paint the row text
     g.drawText (labelText,

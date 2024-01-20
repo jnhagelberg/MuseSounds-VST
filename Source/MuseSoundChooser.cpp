@@ -30,7 +30,7 @@
 
 /* static */ std::shared_ptr<MuseSoundChooser::ArticulationHashMap> MuseSoundChooser::buildArticulationsMap()  {
 std::shared_ptr<MuseSoundChooser::ArticulationHashMap> result = std::make_shared<MuseSoundChooser::ArticulationHashMap>();
-    int i = 0;
+    unsigned int i = 0;
     for(const Articulation& articulation : ARTICULATION_TYPES) {
         result->set(articulation, i++);
     }
@@ -198,7 +198,7 @@ void MuseSoundChooser::setSelectedInstrument(MuseSamplerInstrument inst) {
 }
 
 void MuseSoundChooser::setArticulationSelected(Articulation art, bool selected) {
-    int idx = (*ARTICULATION_TO_INDEX)[art];
+    unsigned int idx = (*ARTICULATION_TO_INDEX)[art];
     m_articulationSelector.setSelected(idx, selected);
 }
 
@@ -218,7 +218,7 @@ bool MuseSoundChooser::isArticulationSelected(Articulation art) const {
 const MuseSamplerInstrument MuseSoundChooser::getSelectedInstrument() const {
     int selectedId = m_museSoundsPackageChooser.getSelectedId();
     InstrumentList list = m_packageToInstruments.at(selectedId);
-    int instIdx = m_instrumentChooser.getSelectedItemIndex();
+    unsigned int instIdx = (unsigned int)m_instrumentChooser.getSelectedItemIndex();
     return list[instIdx];
 }
 
@@ -227,7 +227,7 @@ const MuseSamplerInstrument MuseSoundChooser::getSelectedInstrument() const {
  */
 const std::unordered_set<Articulation> MuseSoundChooser::getSelectedArticulations() const {
     std::unordered_set<Articulation> result;
-    for(int idx : m_articulationSelector.getSelectedIndexes()) {
+    for(unsigned int idx : m_articulationSelector.getSelectedIndexes()) {
         result.insert(ARTICULATION_TYPES[idx]);
     }
     return result;

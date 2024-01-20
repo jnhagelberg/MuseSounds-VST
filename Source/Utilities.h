@@ -49,7 +49,8 @@ inline String toString(bool b) {
     return b ? String("true") : String("false");
 }
 
-inline bool isPresentInSortedVector(const std::vector<int> &vector, int toFind)  {
+template<class T>
+inline bool isPresentInSortedVector(const std::vector<T> &vector, T toFind)  {
     return std::binary_search(vector.begin(), vector.end(), toFind);
 }
 
