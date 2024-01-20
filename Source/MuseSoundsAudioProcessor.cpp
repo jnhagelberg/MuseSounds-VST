@@ -45,9 +45,9 @@ AudioProcessor (BusesProperties()
     SelectedInstrumentChangedListener * listener = new SelectedInstrumentChangedListener(this);
     parameters.addParameterListener(SELECTED_INST_PARAM_ID, listener);
     this->listeners.push_back(listener);
-                                    
-    for(auto i = 0; i < ARTICULATION_TYPES.size(); i++) {
-        const Articulation articulation = ARTICULATION_TYPES[i];
+                  
+    for(const Articulation& articulation : ARTICULATION_TYPES) {
+                
         const String paramId = getArticulationParameterId(articulation);
         String paramName =  articulation.displayName + " Enabled";
         ArticulationChangedListener * artChangedListener = new ArticulationChangedListener(this, articulation);
@@ -325,8 +325,8 @@ MuseSoundsAudioProcessor::SelectedInstrumentChangedListener::SelectedInstrumentC
 processor(proc) {
     
 }
-MuseSoundsAudioProcessor::ArticulationChangedListener::ArticulationChangedListener(MuseSoundsAudioProcessor * processor, Articulation art) :
-    processor(processor),
+MuseSoundsAudioProcessor::ArticulationChangedListener::ArticulationChangedListener(MuseSoundsAudioProcessor * proc, Articulation art) :
+    processor(proc),
     articulation(art) {
 }
 
