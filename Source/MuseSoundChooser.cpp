@@ -30,8 +30,9 @@
 
 /* static */ std::shared_ptr<MuseSoundChooser::ArticulationHashMap> MuseSoundChooser::buildArticulationsMap()  {
 std::shared_ptr<MuseSoundChooser::ArticulationHashMap> result = std::make_shared<MuseSoundChooser::ArticulationHashMap>();
-    for(int i = 0; i < ARTICULATION_TYPES.size(); i++) {
-        result->set(ARTICULATION_TYPES[i], i);
+    int i = 0;
+    for(const Articulation& articulation : ARTICULATION_TYPES) {
+        result->set(articulation, i++);
     }
     return result;
 }
