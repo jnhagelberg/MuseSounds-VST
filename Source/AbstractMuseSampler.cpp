@@ -118,7 +118,7 @@ inline void AbstractMuseSampler::renderSamples(juce::AudioBuffer<float> &outputA
     ms_OutputBuffer bus;
     const int nChannels = outputAudio.getNumChannels();
     bus._num_channels = nChannels;
-    float* buffer[nChannels];
+    float* buffer[2]; //we support at most 2 channels
     for(int i = 0; i < nChannels; i++) {
         buffer[i] = outputAudio.getWritePointer(i) + startSampleIncl;
     }
@@ -141,7 +141,7 @@ inline void AbstractMuseSampler::handleNextEvent(MidiBufferIterator &midiIt) {
     handleMidiEvent (message.samplePosition, message.getMessage());
 }
 
-void inline AbstractMuseSampler::handleMidiEvent (const int sampleNumber, const MidiMessage& m)
+void inline AbstractMuseSampler::handleMidiEvent(const int sampleNumber, const MidiMessage& m)
 {
     //return;
     //const int channel = m.getChannel();

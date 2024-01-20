@@ -5,10 +5,13 @@ if [ ! -d JUCE ]; then
    git clone https://github.com/juce-framework/JUCE
 fi
 
-#Generate build files
+#Generate build files - debug mode
 cmake -B cmake-build
 
-#Perform build
+#generate build files  - release mode
+#cmake -DCMAKE_BUILD_TYPE=Release -B cmake-build
+
+#Perform build 
 cmake --build cmake-build   
 
 #  cmake --build build (--target targetNameFromCMakeLists) (--config Release/Debug/...)
@@ -16,5 +19,3 @@ cmake --build cmake-build
 #generate x-code project
 #cmake -B xcode-build -GXcode
 
-#generate release x-code project
-#cmake -DCMAKE_BUILD_TYPE=Release -B xcode-build -GXcode
