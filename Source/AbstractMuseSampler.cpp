@@ -18,7 +18,7 @@
 
 #include "AbstractMuseSampler.h"
 #include "Utilities.h"
-//#include <stacktrace>
+
 
 /*static*/ MSELogger AbstractMuseSampler::LOGGER = MSELogger("AbstractMuseSampler", LogLevel::FINE);
 
@@ -31,7 +31,7 @@ AbstractMuseSampler::AbstractMuseSampler(std::shared_ptr<ISamplerLib> lib) {
 
 
 AbstractMuseSampler::~AbstractMuseSampler() {
-   // LOGGER.fine("Destroyed At: " + std::stacktrace::current());
+
     LOGGER.fine("Destroying sampler: " + mse::int_to_hex(this));
     if (!m_samplerLib || !m_sampler) {
         return;
@@ -39,39 +39,6 @@ AbstractMuseSampler::~AbstractMuseSampler() {
 
     m_samplerLib->destroy(m_sampler);
 }
-
-
-
-// <elapsed time> event 1 <elapsed time> event 2 <elapsed time> event 3 <elapsed time>
-
-//Use Case: midi events start at non-zero time:
-
-// render for [0, sampleTimes[0])
-// add midi events for sampleTimes[0]
-
-// render for [sampleTimes[0], sampleTimes[1])
-// add midi events for sampleTimes[1]
-
-// render for [sampleTimes[1], sampleTimes[2])
-// add midi events for sampleTimes[2]
-//...
-//render for [sampleTimes[n], endOfBuffer)
-
-//Use Case: midi events start at t=0
-// add midi events for sampleTimes[0]
-
-// render for [sampleTimes[0], sampleTimes[1])
-// add midi events for sampleTimes[1]
-
-// render for [sampleTimes[1], sampleTimes[2])
-// add midi events for sampleTimes[2]
-//...
-//render for [sampleTimes[n], endOfBuffer)
-
-//Use Case: no midi events
-//render for [0, endOfBuffer)
-
-
 
 
 void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juce::AudioBuffer<float> &outputAudio, const juce::MidiBuffer &inputMidi, int bufferStartSample, int numSamplesToAdd) {
@@ -226,6 +193,7 @@ void inline AbstractMuseSampler::handleMidiEvent (const AudioPlayHead* playbackH
     }
 }
 
+//probably unused
 inline int AbstractMuseSampler::samplesToMicroSeconds(int samples) const{
     return 1000000 * samples / m_sampleRate;
 }
@@ -330,6 +298,7 @@ void AbstractMuseSampler::setSelectedInstrumentId(int instrumentId) {
         //defer initialization to when the sample rate is set
         return;
     }
+    LOGGER.fine("Setting instrument id to " + String(instrumentId ));
     setupTrack();
 }
 

@@ -76,7 +76,9 @@ private:
     inline static String getArticulationParameterId(const Articulation& art);
     AudioProcessorValueTreeState::ParameterLayout createParameterLayout() const;
     const MuseSamplerInstrument & lookupInstrument(int instrumentId) const;
-    
+    static void convertXmlToBinary (const XmlElement& xml, juce::MemoryBlock& destData);
+    static std::unique_ptr<XmlElement> convertBinaryToXml (const void* data, const int sizeInBytes);
+
     static MSELogger LOGGER;
 
     class ArticulationChangedListener : public AudioProcessorValueTreeState::Listener {

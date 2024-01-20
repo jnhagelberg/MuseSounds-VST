@@ -31,7 +31,8 @@ AudioProcessor (BusesProperties()
         libHandler(samplerLib),
         sampler(RealTimeMuseSampler(samplerLib)),
         instrumentList(std::make_shared<InstrumentList>(samplerLib->readInstrumentList())),
-        parameters(*this, nullptr, juce::Identifier("Muse Sounds Plugin"), createParameterLayout()) {
+        //identifier is used as an xml element an cannot contain spaces
+        parameters(*this, nullptr, juce::Identifier("MuseSoundsPlugin"), createParameterLayout()) {
     
     LOGGER.finest("Entering MuseSoundsAudioProcessor constructor");
 
@@ -293,25 +294,42 @@ void MuseSoundsAudioProcessor::changeProgramName (int, const String&) {
 void MuseSoundsAudioProcessor::getStateInformation (MemoryBlock& destData) {
     auto state = parameters.copyState();
     std::unique_ptr<juce::XmlElement> xml (state.createXml());
-    std::cout << xml->toString().toStdString();
+    LOGGER.fine("Setting state information: " +xml->toString());
     copyXmlToBinary (*xml, destData);
 }
+
 void MuseSoundsAudioProcessor::setStateInformation (const void* data, int sizeInBytes) {
-    
+    LOGGER.fine("setStateInformation called.  Size=" + String(sizeInBytes));
     std::unique_ptr<juce::XmlElement> xmlState (getXmlFromBinary (data, sizeInBytes));
-     
     if (xmlState.get() != nullptr) {
+        LOGGER.fine("Parsed state info: " + xmlState->toString());
         if (xmlState->hasTagName (parameters.state.getType())) {
+            LOGGER.fine("Setting state information " + xmlState->toString());
             parameters.replaceState (juce::ValueTree::fromXml (*xmlState));
         }
     }
+    else {
+        LOGGER.fine("xmlState.get() returned nullptr");
+    }
+}
+
+/* static */ void MuseSoundsAudioProcessor::convertXmlToBinary (const XmlElement& xml, juce::MemoryBlock& destData)  {
+    MemoryOutputStream out (destData, false);
+    xml.writeTo (out, XmlElement::TextFormat().singleLine());
+}
+
+/* static */ std::unique_ptr<XmlElement> MuseSoundsAudioProcessor::convertBinaryToXml (const void* data, const int sizeInBytes)  {
+    if (sizeInBytes > 0) {
+        String xml = String::fromUTF8 (static_cast<const char*> (data), sizeInBytes);
+        LOGGER.info("Converting xml " + xml);
+        std::unique_ptr<XmlElement> result =  parseXML(xml);
+        return result;
+    }
+    return {};
 }
 
 void MuseSoundsAudioProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer& midi) {
-    //log("Calling processBlock");
-    process(buffer, midi);
-    //log("Existing processBlock");
-    return;
+    process(buffer, midi);;
 }
 
 String MuseSoundsAudioProcessor::getInfo(String &header, MidiMessageMetadata &md) {

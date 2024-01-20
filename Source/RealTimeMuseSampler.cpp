@@ -18,7 +18,7 @@
 
 #include "RealTimeMuseSampler.h"
 #include "Utilities.h"
-/* static */ MSELogger RealTimeMuseSampler::LOGGER = MSELogger("RealTimeMuseSampler", LogLevel::FINE);
+/* static */ MSELogger RealTimeMuseSampler::LOGGER = MSELogger("RealTimeMuseSampler", LogLevel::ERROR);
 
 RealTimeMuseSampler::RealTimeMuseSampler(std::shared_ptr<ISamplerLib> lib) :
     AbstractMuseSampler{lib} {
