@@ -84,7 +84,7 @@ public:
      * Determines the availableItems array index that corresponds
      * to a given 0-based row number
      */
-    int getIndex(unsigned long rowIndex) const;
+    int getIndex(int rowIndex) const;
     
     /**
      * Paints the list box item for the specified row

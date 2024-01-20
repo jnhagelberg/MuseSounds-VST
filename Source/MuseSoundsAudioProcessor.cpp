@@ -84,8 +84,8 @@ AudioProcessorValueTreeState::ParameterLayout MuseSoundsAudioProcessor::createPa
                                                          minInstId, /* min value */
                                                          maxInstId, /* max value*/
                                                          minInstId)); /* default value*/
-    for(auto i = 0; i < ARTICULATION_TYPES.size(); i++) {
-        const Articulation articulation = ARTICULATION_TYPES[i];
+    
+    for(const Articulation & articulation : ARTICULATION_TYPES) {
         const String paramId = getArticulationParameterId(articulation);
         String paramName =  articulation.displayName + " Enabled";
         

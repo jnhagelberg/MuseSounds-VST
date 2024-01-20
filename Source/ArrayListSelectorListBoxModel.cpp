@@ -95,8 +95,8 @@ int ArrayListSelectorListBoxModel::getNumRows() {
  * Determines the availableItems array index that corresponds
  * to a given 0-based row number
  */
-int ArrayListSelectorListBoxModel::getIndex(unsigned long rowIndex) const {
-    return selectedIndices[rowIndex];
+int ArrayListSelectorListBoxModel::getIndex(int rowIndex) const {
+    return selectedIndices[(unsigned long)rowIndex];
 }
 
 /**

@@ -54,7 +54,7 @@ protected:
 
     double m_beatsPerMinute = 80.0; //default until MIDI tempo received
     long long m_currentPosition = 0;
-    void handleMidiEvent (const AudioPlayHead* playbackHead, const int sampleNumber, const MidiMessage& m);
+    void handleMidiEvent (const int sampleNumber, const MidiMessage& m);
     int m_timesig_numerator = 4;
     int m_timesig_denominator = 4;
     bool m_samplerInitialized=false;

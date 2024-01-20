@@ -138,10 +138,10 @@ inline int AbstractMuseSampler::getSampleNumber(MidiBufferIterator &midiIt) {
 inline void AbstractMuseSampler::handleNextEvent(MidiBufferIterator &midiIt) {
     MidiMessageMetadata message = *midiIt;
     midiIt++;
-    handleMidiEvent (nullptr, message.samplePosition, message.getMessage());
+    handleMidiEvent (message.samplePosition, message.getMessage());
 }
 
-void inline AbstractMuseSampler::handleMidiEvent (const AudioPlayHead* playbackHead, const int sampleNumber, const MidiMessage& m)
+void inline AbstractMuseSampler::handleMidiEvent (const int sampleNumber, const MidiMessage& m)
 {
     //return;
     //const int channel = m.getChannel();
