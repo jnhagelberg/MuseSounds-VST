@@ -7,9 +7,9 @@
 
 #include "MuseSoundsExplorerWindow.h"
 
-MuseSoundsExplorerWindow::MuseSoundsExplorerWindow(std::shared_ptr<ISamplerLib> lib, MidiKeyboardState &state) :
+MuseSoundsExplorerWindow::MuseSoundsExplorerWindow(std::optional<const MuseSamplerInstrument> selectedInst, const std::vector<const Articulation> selectedArticulations, std::shared_ptr<ISamplerLib> lib, MidiKeyboardState &state) :
 keyboardState(state),
-soundChooser(MuseSoundChooser(lib)) {
+soundChooser(selectedInst, selectedArticulations, lib) {
 
     addAndMakeVisible(soundChooser);
     addAndMakeVisible(keyboardComponent);

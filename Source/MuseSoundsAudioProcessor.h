@@ -56,7 +56,6 @@ private:
     friend class SelectedInstrumentChangedListener;
     template<class T>
     void process(juce::AudioBuffer<T>& buffer, MidiBuffer& midi);
-    String getInfo(String &header, MidiMessageMetadata &md);
     std::shared_ptr<ISamplerLib> libHandler;
     RealTimeMuseSampler sampler;
     std::shared_ptr<InstrumentList> instrumentList = nullptr;
@@ -71,13 +70,10 @@ private:
     //properly destroy them when we're done
     std::vector<AudioProcessorValueTreeState::Listener*> listeners;
     
-    //AudioPluginWindow *pluginWindow = nullptr;
     static const String SELECTED_INST_PARAM_ID;
     inline static String getArticulationParameterId(const Articulation& art);
     AudioProcessorValueTreeState::ParameterLayout createParameterLayout() const;
     const MuseSamplerInstrument & lookupInstrument(int instrumentId) const;
-    static void convertXmlToBinary (const XmlElement& xml, juce::MemoryBlock& destData);
-    static std::unique_ptr<XmlElement> convertBinaryToXml (const void* data, const int sizeInBytes);
 
     static MSELogger LOGGER;
 

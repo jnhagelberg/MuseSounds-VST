@@ -34,7 +34,7 @@ class MuseSoundChooser : public juce::Component {
 public:
     using ArticulationHashMap = HashMap<Articulation, int, ArticulationHashGeneration>;
     
-    MuseSoundChooser(std::shared_ptr<ISamplerLib> lib);
+    MuseSoundChooser(std::optional<const MuseSamplerInstrument> selectedInst, const std::vector<const Articulation> selectedArticulations, std::shared_ptr<ISamplerLib> lib);
     /**
      * Gets the currently selected instrument
      */

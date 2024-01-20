@@ -176,24 +176,32 @@ bool MuseSoundsAudioProcessor::isBusesLayoutSupported (const BusesLayout& layout
 }
 
 AudioProcessorEditor* MuseSoundsAudioProcessor::createEditor() {
+    LOGGER.fine("Creaing editor");
    // if ( pluginWindow == nullptr) {
-    AudioPluginWindow * pluginWindow = new AudioPluginWindow(*this, libHandler, keyboardState);
-        
-    RangedAudioParameter* param = parameters.getParameter(SELECTED_INST_PARAM_ID);
-    AudioParameterInt* intParam = dynamic_cast<AudioParameterInt*>(param);
-    int selectedInstId = intParam->get();
-    MuseSamplerInstrument inst = lookupInstrument(selectedInstId);
-    //restore selected instrument id
-    pluginWindow->getSoundChooser().setSelectedInstrument(inst);
-    
-    //restore selected articulations
+    std::vector<const Articulation> selectedArticulations;
     for( const Articulation & art : ARTICULATION_TYPES) {
         String paramId = getArticulationParameterId(art);
         RangedAudioParameter* artParam = parameters.getParameter(paramId);
         AudioParameterBool* boolParam = dynamic_cast<AudioParameterBool*>(artParam);
         bool selected = boolParam->get();
-        pluginWindow->getSoundChooser().setArticulationSelected(art, selected);
+        if (selected) {
+            selectedArticulations.push_back(art);
+        }
     }
+ 
+    RangedAudioParameter* param = parameters.getParameter(SELECTED_INST_PARAM_ID);
+    AudioParameterInt* intParam = dynamic_cast<AudioParameterInt*>(param);
+    int selectedInstId = intParam->get();
+    MuseSamplerInstrument inst = lookupInstrument(selectedInstId);
+    std::optional<MuseSamplerInstrument> optionalInst = std::make_optional(inst);
+    AudioPluginWindow * pluginWindow = new AudioPluginWindow(optionalInst, selectedArticulations, *this, libHandler, keyboardState);
+        
+ 
+    //restore selected instrument id
+    pluginWindow->getSoundChooser().setSelectedInstrument(inst);
+    
+    //restore selected articulations
+    
     
     pluginWindow->getSoundChooser().addListener(this);
     //}
@@ -313,82 +321,27 @@ void MuseSoundsAudioProcessor::setStateInformation (const void* data, int sizeIn
     }
 }
 
-/* static */ void MuseSoundsAudioProcessor::convertXmlToBinary (const XmlElement& xml, juce::MemoryBlock& destData)  {
-    MemoryOutputStream out (destData, false);
-    xml.writeTo (out, XmlElement::TextFormat().singleLine());
-}
-
-/* static */ std::unique_ptr<XmlElement> MuseSoundsAudioProcessor::convertBinaryToXml (const void* data, const int sizeInBytes)  {
-    if (sizeInBytes > 0) {
-        String xml = String::fromUTF8 (static_cast<const char*> (data), sizeInBytes);
-        LOGGER.info("Converting xml " + xml);
-        std::unique_ptr<XmlElement> result =  parseXML(xml);
-        return result;
-    }
-    return {};
-}
-
 void MuseSoundsAudioProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer& midi) {
     process(buffer, midi);;
 }
-
-String MuseSoundsAudioProcessor::getInfo(String &header, MidiMessageMetadata &md) {
-    MidiMessage message = md.getMessage();
-    String result = header + ": samplePosition=" + String(md.samplePosition) + ", timestamp=" + String(message.getTimeStamp());
-    result += " Info:" + message.getDescription();
-    return result;
-}
-
 template <typename Element>
 void MuseSoundsAudioProcessor::process (AudioBuffer<Element>& audioBufferToFill, MidiBuffer& midiMessages) {
-    
-//    if (midiMessages.isEmpty()) {
-//        return;
-//    }
-    
-//    int numMidiEvents = midiMessages.getNumEvents();
-//    int lastEventTime = midiMessages.getLastEventTime();
-//    int firstEventTime = midiMessages.getFirstEventTime();
-//    AudioPlayHead* head = getPlayHead();
-//    if (head != nullptr) {
-//        Optional< juce::AudioPlayHead::PositionInfo> posInfo = head->getPosition();
-//        
-//        Logger::getCurrentLogger()->writeToLog("NumEvents=" + String(numMidiEvents) + ", firstEventTime=" + String(firstEventTime) + ", lastEventTime=" + String(lastEventTime));
-//        if (posInfo.hasValue()) {
-//            juce::AudioPlayHead::PositionInfo info = *posInfo;
-//            Optional<double> bpm = info.getBpm();
-//            
-//            if (bpm.hasValue()) {
-//                Logger::getCurrentLogger()->writeToLog("BMP=" + String(*bpm));
-//                
-//            }
-//            
-//            Optional<uint64_t> timeInSamples = info.getTimeInSamples();
-//            if (timeInSamples.hasValue()) {
-//                Logger::getCurrentLogger()->writeToLog("Current Time In Samples=" + String(*timeInSamples));
-//            }
-//        }
-//    }
-    int startSample = 0;
-
-
-//    Logger::getCurrentLogger()->writeToLog("Num Samples: " + String(audioBufferToFill.getNumSamples()));
 
     // pass these messages to the keyboard state so that it can update the component
     // to show on-screen which keys are being pressed on the physical midi keyboard.
     // This call will also add midi messages to the buffer which were generated by
     // the mouse-clicking on the on-screen keyboard.
-    keyboardState.processNextMidiBuffer (midiMessages, 0, audioBufferToFill.getNumSamples(), true);
-         
-//    if(pluginWindow != nullptr && pluginWindow->isVisible()) {
+    AudioProcessorEditor * editor = this->getActiveEditor();
+    if(editor != nullptr && editor->isVisible()) {
+        keyboardState.processNextMidiBuffer (midiMessages, 0, audioBufferToFill.getNumSamples(), true);
+    }
+
     juce::AudioPlayHead* head = getPlayHead();
-        sampler.renderNextBlock (head, audioBufferToFill, midiMessages, 0, audioBufferToFill.getNumSamples());
-//    }
+    sampler.renderNextBlock (head, audioBufferToFill, midiMessages, 0, audioBufferToFill.getNumSamples());
+
     
     //clear messages.  Any messages left in the buffer are assumed to be plugin output
     midiMessages.clear();
-    
-  
 }
 
 MuseSoundsAudioProcessor::SelectedInstrumentChangedListener::SelectedInstrumentChangedListener(MuseSoundsAudioProcessor * processor) :

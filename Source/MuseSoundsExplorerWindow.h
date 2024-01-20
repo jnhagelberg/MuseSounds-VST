@@ -24,7 +24,7 @@
 class MuseSoundsExplorerWindow final : public juce::Component
 {
 public:
-    MuseSoundsExplorerWindow(std::shared_ptr<ISamplerLib> lib, MidiKeyboardState &state);
+    MuseSoundsExplorerWindow(std::optional<const MuseSamplerInstrument> selectedInst, const std::vector<const Articulation> selectedArticulations, std::shared_ptr<ISamplerLib> lib, MidiKeyboardState &state);
 
     ~MuseSoundsExplorerWindow() override;
 

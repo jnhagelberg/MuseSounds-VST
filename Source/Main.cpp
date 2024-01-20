@@ -69,10 +69,11 @@ public:
     const juce::String getApplicationName() override       { return "Muse Sounds Explorer"; }
     const juce::String getApplicationVersion() override    { return "1.0.0"; }
 
-    void initialise (const juce::String&) override {
-  
+    void initialize (const juce::String&) override {
+        std::optional<MuseSamplerInstrument> selectedInst;
+        std::vector<const Articulation> arts;
         soundConfig = std::make_shared<SoundConfiguration>();
-        MuseSoundsExplorerWindow * window = new MuseSoundsExplorerWindow(soundConfig->samplerLibPtr, soundConfig->synthAudioSource.getKeyboardState());
+        MuseSoundsExplorerWindow * window = new MuseSoundsExplorerWindow(selectedInst, arts, soundConfig->samplerLibPtr, soundConfig->synthAudioSource.getKeyboardState());
         
         //update the sampler when the selected instrument or
         //articulations change

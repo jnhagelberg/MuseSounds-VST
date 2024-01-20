@@ -13,7 +13,7 @@
 
 class AudioPluginWindow : public juce::AudioProcessorEditor {
 public:
-    AudioPluginWindow(AudioProcessor& processor, std::shared_ptr<ISamplerLib> lib, MidiKeyboardState &state);
+    AudioPluginWindow(std::optional<const MuseSamplerInstrument> selectedInst, const std::vector<const Articulation> &selectedArticulations, AudioProcessor& processor, std::shared_ptr<ISamplerLib> lib, MidiKeyboardState &state);
     void paint (Graphics& g) override;
     void resized() override;
     MuseSoundChooser & getSoundChooser();

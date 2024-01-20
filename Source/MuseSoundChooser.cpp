@@ -41,7 +41,7 @@ std::shared_ptr<MuseSoundChooser::ArticulationHashMap> result = std::make_shared
 /**
  * Constructor
  */
-MuseSoundChooser::MuseSoundChooser(std::shared_ptr<ISamplerLib> lib) : m_articulationSelector(ArrowListSelector("Selected Articulations" , "Available Articulations", MuseSoundChooser::ARTICULATION_NAMES))
+MuseSoundChooser::MuseSoundChooser(std::optional<const MuseSamplerInstrument> selectedInst, const std::vector<const Articulation> selectedArticulations, std::shared_ptr<ISamplerLib> lib) : m_articulationSelector(ArrowListSelector("Selected Articulations" , "Available Articulations", MuseSoundChooser::ARTICULATION_NAMES))
 {
     this->m_libPointer = lib;
     
@@ -56,6 +56,7 @@ MuseSoundChooser::MuseSoundChooser(std::shared_ptr<ISamplerLib> lib) : m_articul
     //instrument list to show the instruments in the package
     m_museSoundsPackageChooser.onChange = [this] {
         updateInstrumentChooser();
+        m_instrumentChooser.setSelectedItemIndex(0);
     };
     
     //set up instrument chooser -- call listeners when the selected instrument changes
@@ -75,8 +76,15 @@ MuseSoundChooser::MuseSoundChooser(std::shared_ptr<ISamplerLib> lib) : m_articul
     };
     
     //set up muse sounds package chooser
-    m_museSoundsPackageChooser.setSelectedItemIndex(0);
-
+    if(selectedInst.has_value()) {
+        setSelectedInstrument(selectedInst.value());
+    }
+    else {
+        m_museSoundsPackageChooser.setSelectedItemIndex(0);
+    }
+    for(const Articulation& art : selectedArticulations) {
+        setArticulationSelected(art, true);
+    }
     
     //set up category label
     
@@ -91,7 +99,13 @@ MuseSoundChooser::MuseSoundChooser(std::shared_ptr<ISamplerLib> lib) : m_articul
     m_instrumentChooserLabel.setText("Instrument",  juce::dontSendNotification);
     
     //set up instrument chooser
-    updateInstrumentChooser();
+    if(selectedInst.has_value()) {
+        setSelectedInstrument(*selectedInst);
+    }
+    else {
+        updateInstrumentChooser();
+        m_instrumentChooser.setSelectedItemIndex(0);
+    }
     
     addAndMakeVisible(m_categoryLabel);
     addAndMakeVisible(m_instrumentChooserLabel);
@@ -264,5 +278,5 @@ void MuseSoundChooser::updateInstrumentChooser() {
     for(MuseSamplerInstrument inst : list) {
         m_instrumentChooser.addItem(inst.instrumentName, inst.instrumentId);
     }
-    m_instrumentChooser.setSelectedItemIndex(0);
+
 }
