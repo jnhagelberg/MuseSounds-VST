@@ -26,7 +26,7 @@ public:
     RealTimeMuseSampler(std::shared_ptr<ISamplerLib> lib);
     ~RealTimeMuseSampler() override ;
 protected:
-    void handleMidiNoteOnNoteOff(const AudioPlayHead* playHead, const int sampleNumber, const juce::MidiMessage& message) override;
+    void handleMidiNoteOnNoteOff(const int sampleNumber, const juce::MidiMessage& message) override;
     void handleSustainOnEvent(const int sampleNumber) override;
     void handleSustainOffEvent(const int sampleNumber) override;
     void processManualPlaybackPositionChange() override;

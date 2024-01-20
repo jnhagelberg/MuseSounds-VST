@@ -11,6 +11,9 @@ MockSamplerLib::MockSamplerLib() {
     
 }
 
+MockSamplerLib::~MockSamplerLib() {
+    
+}
 ms_Result MockSamplerLib::process(ms_MuseSampler, ms_OutputBuffer buffer, int nSamples) {
  
     for(int i = 0; i < nSamples; i++) {

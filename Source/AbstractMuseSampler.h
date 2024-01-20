@@ -37,7 +37,7 @@ protected:
     template<class T>
     void renderNextBlockInternal(const AudioPlayHead* playbackHead, juce::AudioBuffer<T> &outputAudio, const juce::MidiBuffer &inputMidi, int bufferStartSample, int numSamplesToAdd);
                                  
-    virtual void handleMidiNoteOnNoteOff(const AudioPlayHead* playHead, const int sampleNumber, const juce::MidiMessage & message) = 0;
+    virtual void handleMidiNoteOnNoteOff(const int sampleNumber, const juce::MidiMessage & message) = 0;
     virtual void handleSustainOnEvent(const int sampleNumber) = 0;
     virtual void handleSustainOffEvent(const int sampleNumber) = 0;
     virtual void processManualPlaybackPositionChange() = 0;

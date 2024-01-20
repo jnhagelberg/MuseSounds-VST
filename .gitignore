@@ -8,7 +8,7 @@ project.xcworkspace
 #*
 # Prerequisites
 *.d
-
+CMakeFiles
 cmake-build
 build
 xcode-build

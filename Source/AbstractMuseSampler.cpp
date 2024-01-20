@@ -154,7 +154,7 @@ void inline AbstractMuseSampler::handleMidiEvent (const AudioPlayHead* playbackH
     }
     else if (m.isNoteOn() || m.isNoteOff()) {
         //delegate to sub class
-        this->handleMidiNoteOnNoteOff(playbackHead, sampleNumber, m);
+        this->handleMidiNoteOnNoteOff(sampleNumber, m);
     }
     else if (m.isAllNotesOff() || m.isAllSoundOff()) {
         if (m_sampler != nullptr) {

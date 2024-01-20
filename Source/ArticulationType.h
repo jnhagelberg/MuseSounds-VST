@@ -21,10 +21,10 @@
 #include <JuceHeader.h>
 
 struct Articulation {
-    Articulation(String theName, String identifier, ms_NoteArticulation art) {
+    Articulation(String theName, String ident, ms_NoteArticulation art) {
         this->displayName = theName;
         this->articulation = art;
-        this->identifier = identifier;
+        this->identifier = ident;
     }
     bool operator==(const Articulation& other) const noexcept {
         return articulation == other.articulation;

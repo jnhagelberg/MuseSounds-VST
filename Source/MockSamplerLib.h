@@ -14,6 +14,7 @@
 class MockSamplerLib : public ISamplerLib {
 public:
     MockSamplerLib();
+    virtual ~MockSamplerLib();
     ms_Result process(ms_MuseSampler sampler, ms_OutputBuffer buffer, int nSamples) override;
     void destroy(ms_MuseSampler sampler) override;
     ms_MuseSampler create() override;

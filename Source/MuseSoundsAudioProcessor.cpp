@@ -160,13 +160,6 @@ bool MuseSoundsAudioProcessor::isBusesLayoutSupported (const BusesLayout& layout
     }
     LOGGER.finest("Returning false");
     return false;
-    
-    if (layouts.inputBuses.size() != 1) {
-        LOGGER.finest("Returning false");
-        return false;
-    }
-    LOGGER.finest("Returning true");
-    return true;
 }
 
 AudioProcessorEditor* MuseSoundsAudioProcessor::createEditor() {
@@ -266,9 +259,7 @@ int MuseSoundsAudioProcessor::getNumPrograms() {
     return 1;
 }
 
-const String MuseSoundsAudioProcessor::getProgramName (int index) {
-//    MuseSamplerInstrument inst = instrumentList->at(index);
-//    return inst.instrumentPackageName + ": " + inst.instrumentName;
+const String MuseSoundsAudioProcessor::getProgramName (int) {
     return "Default";
 }
 
