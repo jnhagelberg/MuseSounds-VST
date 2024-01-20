@@ -49,7 +49,6 @@ namespace std {
   };
 }
 
-
 /**
  * Allows Articulation to be used as a key in a HashMap
  */
@@ -57,7 +56,7 @@ struct ArticulationHashGeneration {
     int generateHash (Articulation key, int upperLimit) const noexcept {
         // The function must return a value 0 <= x < upperLimit
         uint64_t value = static_cast<uint64_t>(key.articulation);
-        return value % upperLimit;
+        return DefaultHashFunctions::generateHash(value, upperLimit);
     }
 };
 
