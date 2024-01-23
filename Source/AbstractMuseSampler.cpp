@@ -20,7 +20,7 @@
 #include "Utilities.h"
 
 
-/*static*/ MSELogger AbstractMuseSampler::LOGGER = MSELogger("AbstractMuseSampler", LogLevel::OFF);
+/*static*/ MSELogger AbstractMuseSampler::LOGGER = MSELogger("AbstractMuseSampler", LogLevel::INFO);
 
 AbstractMuseSampler::AbstractMuseSampler(std::shared_ptr<ISamplerLib> lib) {
     LOGGER.finest("AbstractMuseSampler()");
@@ -227,29 +227,33 @@ void AbstractMuseSampler::onArticulationsChanged(const std::unordered_set<Articu
     m_selectedArticulations = static_cast<ms_NoteArticulation>(result);
 }
 
+
 void AbstractMuseSampler::setCurrentPlaybackSampleRate(int numChannels, int expectedSamplesPerBlock, double sampleRate) {
    
     if (approximatelyEqual(sampleRate, m_sampleRate)) {
         return;
     }
     LOGGER.fine("Setting sample rate to " + String(sampleRate));
-
-    if(m_sampler != nullptr) {
-        m_samplerLib->destroy(m_sampler);
-    }
-    m_sampler = m_samplerLib->create();
     
     m_currentPosition = 0;
 
     m_sampleRate = sampleRate;
-    return;
-    if (m_samplerLib->initSampler(m_sampler, m_sampleRate, expectedSamplesPerBlock, numChannels) != ms_Result_OK) {
-        LOGGER.error("Unable to init MuseSampler");
-        return;
-    } else {
-        LOGGER.fine("Successfully initialized sampler using sample rate " + String(sampleRate));
-    }
+    LOGGER.info("Num Channels=" + String(numChannels));
+    LOGGER.info("expectedSamplesPerBlock=" + String(expectedSamplesPerBlock));
+    LOGGER.info("sampleRate=" + String(sampleRate));
     
+    if (m_sampler == nullptr) {
+        //creating multiple samplers causes random segv errors when closing
+        //the library
+        m_sampler = m_samplerLib->create();
+        if (m_samplerLib->initSampler(m_sampler, m_sampleRate, expectedSamplesPerBlock, numChannels) != ms_Result_OK) {
+            LOGGER.error("Unable to init MuseSampler");
+            return;
+        } else {
+            LOGGER.fine("Successfully initialized sampler using sample rate " + String(sampleRate));
+        }
+    }
+    return;
     m_samplerLib->setPlaying(m_sampler, true);
     m_samplerLib->setCurrentPosition(m_sampler, 0);
     

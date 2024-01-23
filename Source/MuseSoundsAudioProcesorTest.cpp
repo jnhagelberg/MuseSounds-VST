@@ -28,6 +28,9 @@ public:
         this->beginTest ("testCreateProcessor");
         testCreateProcessor();
         
+        this->beginTest("Test set sample rate multiple times");
+        testSetSampleRateMultipleTimes();
+        
         //in testing with LogicPro, sammplePosition always equals timeStamp
         this->beginTest ("testCanProcessEventWithNoEvents");
         testCanProcessEventWithNoEvents();
@@ -61,6 +64,17 @@ public:
         if (current != nullptr) {
             delete current;
         }
+    }
+    
+    void testSetSampleRateMultipleTimes() {
+        MuseSoundsAudioProcessor * processor = dynamic_cast<MuseSoundsAudioProcessor *>(createPluginFilter());
+        processor->prepareToPlay(22050, 64);
+        processor->prepareToPlay(96000, 137);
+        processor->prepareToPlay(48000, 4096);
+        processor->prepareToPlay(192000, 4096);
+        processor->prepareToPlay(11025, 4096);
+        processor->prepareToPlay(44100, 512);
+        delete processor;
     }
     
     void testCanProcessEventWithNoEvents() {
