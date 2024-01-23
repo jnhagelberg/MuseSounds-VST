@@ -43,12 +43,12 @@ AbstractMuseSampler::~AbstractMuseSampler() {
 
 
 void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juce::AudioBuffer<float> &outputAudio, const juce::MidiBuffer &inputMidi, int numSamplesToAdd) {
-    return;
+   return;
     if (m_track == nullptr || m_sampler == nullptr) {
         //sampler or track has not been initialized
         return;
     }
-    
+
     int64_t currentTimeInSamples = -1;
     if (playbackHead != nullptr) {
         Optional<juce::AudioPlayHead::PositionInfo> optPosition = playbackHead->getPosition();
@@ -138,10 +138,12 @@ inline void AbstractMuseSampler::renderSamples(juce::AudioBuffer<float> &outputA
 }
 
 inline int AbstractMuseSampler::getSampleNumber(MidiBufferIterator &midiIt) {
+    return 0;
     return (*midiIt).samplePosition;
 }
 
 inline void AbstractMuseSampler::handleNextEvent(MidiBufferIterator &midiIt) {
+    return;
     MidiMessageMetadata message = *midiIt;
     midiIt++;
     handleMidiEvent (message.samplePosition, message.getMessage());
@@ -226,21 +228,21 @@ void AbstractMuseSampler::onArticulationsChanged(const std::unordered_set<Articu
 }
 
 void AbstractMuseSampler::setCurrentPlaybackSampleRate(int numChannels, int expectedSamplesPerBlock, double sampleRate) {
-
+   
     if (approximatelyEqual(sampleRate, m_sampleRate)) {
         return;
     }
     LOGGER.fine("Setting sample rate to " + String(sampleRate));
-    
+
     if(m_sampler != nullptr) {
         m_samplerLib->destroy(m_sampler);
     }
     m_sampler = m_samplerLib->create();
-
+    
     m_currentPosition = 0;
 
     m_sampleRate = sampleRate;
-    
+    return;
     if (m_samplerLib->initSampler(m_sampler, m_sampleRate, expectedSamplesPerBlock, numChannels) != ms_Result_OK) {
         LOGGER.error("Unable to init MuseSampler");
         return;

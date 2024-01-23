@@ -12,6 +12,7 @@ cmake -B cmake-build
 #cmake -DCMAKE_BUILD_TYPE=Release -B cmake-build
 
 #Perform build 
+#cmake --build cmake-build --target MuseSoundsPlugin_VST3
 cmake --build cmake-build
 
 
