@@ -18,7 +18,7 @@
 
 #include "RealTimeMuseSampler.h"
 #include "Utilities.h"
-/* static */ MSELogger RealTimeMuseSampler::LOGGER = MSELogger("RealTimeMuseSampler", LogLevel::ERROR);
+/* static */ MSELogger RealTimeMuseSampler::LOGGER = MSELogger("RealTimeMuseSampler", LogLevel::OFF);
 
 RealTimeMuseSampler::RealTimeMuseSampler(std::shared_ptr<ISamplerLib> lib) :
     AbstractMuseSampler{lib} {
@@ -81,7 +81,11 @@ void RealTimeMuseSampler::turnOffNote(int sampleNumber, int midiNoteNumber) {
 
 
 void RealTimeMuseSampler::handleMidiNoteOnNoteOff(const int sampleNumber, const juce::MidiMessage& message) {
+    
     int midiNoteNumber = message.getNoteNumber();
+    if(midiNoteNumber < 0 || midiNoteNumber > 127) {
+        return;
+    }
     float velocity = message.getFloatVelocity();
   
     

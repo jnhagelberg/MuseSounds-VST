@@ -23,6 +23,9 @@ project(MUSE_SOUNDS_EXPLORER VERSION 0.0.1)
 # include that subdirectory as part of the build.
 add_subdirectory(JUCE)                    # If you've put JUCE in a subdirectory called JUCE
 
+
+add_compile_definitions("JUCE_SILENCE_XCODE_15_LINKER_WARNING")
+
 set_directory_properties(PROPERTIES
     JUCE_COMPANY_NAME       "Jeff Hagelberg")
 

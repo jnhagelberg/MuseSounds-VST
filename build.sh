@@ -12,7 +12,12 @@ cmake -B cmake-build
 #cmake -DCMAKE_BUILD_TYPE=Release -B cmake-build
 
 #Perform build 
-cmake --build cmake-build   
+cmake --build cmake-build
+
+
+#Validation
+auval -v aumu Muse JefH
+#--target MuseSoundsPlugin
 
 #  cmake --build build (--target targetNameFromCMakeLists) (--config Release/Debug/...)
 

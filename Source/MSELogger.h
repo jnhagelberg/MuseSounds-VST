@@ -24,7 +24,9 @@ enum LogLevel {
  */
 class MSERootLogger {
 public:
-
+    //for now
+    MSERootLogger();
+    ~MSERootLogger();
     static std::shared_ptr<MSERootLogger> getInstance();
 
     void setDefaultLogLevel(LogLevel defaultLevel);
@@ -43,8 +45,7 @@ public:
 
     void logUnconditionally(const String &level, const String& message);
 private:
-    MSERootLogger();
-    ~MSERootLogger();
+
     LogLevel m_defaultLogLevel = LogLevel::FINE;
     File logFile;
     juce::FileLogger m_logger;

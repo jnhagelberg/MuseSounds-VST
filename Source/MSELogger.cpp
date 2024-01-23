@@ -17,8 +17,10 @@
 
 
 /* statuc */ std::shared_ptr<MSERootLogger> MSERootLogger::getInstance() {
+    /*
     static std::mutex mutex;
     static bool hasInstance;
+    
        while (true) {
            std::scoped_lock lk(mutex);
 
@@ -40,6 +42,8 @@
            m_instance = shared;
            return shared;
        }
+     */
+    return std::make_shared<MSERootLogger>();
 }
 
 void MSERootLogger::logUnconditionally(const String& level, const String& message) {

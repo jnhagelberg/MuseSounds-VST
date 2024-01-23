@@ -70,8 +70,8 @@ private:
     //properly destroy them when we're done
     std::vector<AudioProcessorValueTreeState::Listener*> listeners;
     
-    static const String SELECTED_INST_PARAM_ID;
-    inline static String getArticulationParameterId(const Articulation& art);
+    static const ParameterID SELECTED_INST_PARAM_ID;
+    inline static ParameterID getArticulationParameterId(const Articulation& art);
     AudioProcessorValueTreeState::ParameterLayout createParameterLayout() const;
     const MuseSamplerInstrument & lookupInstrument(int instrumentId) const;
 
