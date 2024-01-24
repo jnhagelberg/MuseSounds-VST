@@ -24,69 +24,28 @@
 class MuseSoundsExplorerWindow final : public juce::Component
 {
 public:
-    MuseSoundsExplorerWindow(MuseSamplerLibHandlerPtr lib) : synthAudioSource(MuseSoundsAudioSource(lib, keyboardState)),
-    soundChooser(MuseSoundChooser(lib))
-    {
-        //update the sampler when the selected instrument or
-        //articulations change
-        soundChooser.addListener(synthAudioSource.getSampler());
+    MuseSoundsExplorerWindow(std::optional<const MuseSamplerInstrument> selectedInst, const std::vector<const Articulation> selectedArticulations, std::shared_ptr<ISamplerLib> lib, MidiKeyboardState &state);
 
-        addAndMakeVisible(soundChooser);
-        addAndMakeVisible(keyboardComponent);
+    ~MuseSoundsExplorerWindow() override;
 
-        addAndMakeVisible(liveAudioDisplayComp);
-        audioSourcePlayer.setSource (&synthAudioSource);
-        
-        audioDeviceManager.initialise (0, 2, nullptr, true, {}, nullptr);
-
-        audioDeviceManager.addAudioCallback (&callback);
-        MidiInputCallback *cb = synthAudioSource.getMidiCollector();
-        audioDeviceManager.addMidiInputDeviceCallback ({}, cb);
-
-        setOpaque (true);
-        setSize (640, 480);
-        
-    }
-
-    ~MuseSoundsExplorerWindow() override
-    {
-        audioSourcePlayer.setSource (nullptr);
-        audioDeviceManager.removeMidiInputDeviceCallback ({}, synthAudioSource.getMidiCollector());
-        audioDeviceManager.removeAudioCallback (&callback);
-    }
-
-    //==============================================================================
-    void paint (Graphics& g) override
-    {
-        g.fillAll (getUIColourIfAvailable (LookAndFeel_V4::ColourScheme::UIColour::windowBackground));
-    }
+    void paint (Graphics& g) override;
     
-    void resized() override
-    {
-        int border = 16;
-        
-        int currentY = border;
-        int audioComponentHeight = 64;
-        liveAudioDisplayComp.setBounds (8, currentY, getWidth() - 16, 64);
-        currentY += audioComponentHeight + 10;
-        keyboardComponent .setBounds (8, currentY, getWidth() - 16, 64);
-        currentY += audioComponentHeight;
-        currentY += 20;
-        soundChooser.setBounds(border, currentY, getWidth() - 16, getHeight() - currentY - border);
+    void resized() override;
 
-    }
+    MuseSoundChooser & getSoundChooser();
+
+    LiveScrollingAudioDisplay & getLiveScrollingAudioDisplay();
 
 private:
-
-    AudioDeviceManager audioDeviceManager;
-    MidiKeyboardState keyboardState;
-    AudioSourcePlayer audioSourcePlayer;
-    MuseSoundsAudioSource synthAudioSource;
+    
+    //keyboard state.  Owned by MuseSoundsAudioSource
+    MidiKeyboardState &keyboardState;
+   
     MidiKeyboardComponent keyboardComponent  { keyboardState, MidiKeyboardComponent::horizontalKeyboard};
 
     MuseSoundChooser soundChooser;
     LiveScrollingAudioDisplay liveAudioDisplayComp;
-    UpdateAudioDisplayCallback callback { audioSourcePlayer, liveAudioDisplayComp };
+
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MuseSoundsExplorerWindow)
     
 };

@@ -18,29 +18,32 @@
 
 #include <JuceHeader.h>
 #include "RealTimeMuseSampler.h"
+#include "MSELogger.h"
+#include "ISamplerLib.h"
 
 class MuseSoundsAudioSource final : public AudioSource {
 public:
-    MuseSoundsAudioSource (MuseSamplerLibHandlerPtr samplerLib, MidiKeyboardState& keyState);
+    MuseSoundsAudioSource (MuseSamplerLibHandlerPtr ptr, std::shared_ptr<ISamplerLib> samplerLib);
     void prepareToPlay (int /*samplesPerBlockExpected*/, double sampleRate) override;
     RealTimeMuseSampler* getSampler();
     void releaseResources() override;
     void getNextAudioBlock (const AudioSourceChannelInfo& bufferToFill) override;
     MidiMessageCollector* getMidiCollector();
+    MidiKeyboardState& getKeyboardState();
 private:
     //==============================================================================
     // this collects real-time midi messages from the midi input device, and
     // turns them into blocks that we can process in our audio callback
     MidiMessageCollector midiCollector;
-    void log(const String & message);
+    static const MSELogger LOGGER;
 
     // this represents the state of which keys on our on-screen keyboard are held
     // down. When the mouse is clicked on the keyboard component, this object also
     // generates midi messages for this, which we can pass on to our synth.
-    MidiKeyboardState& keyboardState;
+    MidiKeyboardState keyboardState;
 
     // the synth itself!
-    MuseSamplerLibHandlerPtr libHandler;
+    //MuseSamplerLibHandlerPtr libHandler;
     RealTimeMuseSampler sampler;
 };
 
