@@ -37,13 +37,20 @@ AbstractMuseSampler::~AbstractMuseSampler() {
         return;
     }
     if(m_sampler != nullptr) {
+        if (m_track != nullptr) {
+            m_samplerLib->clearTrack(m_sampler, m_track);
+            m_samplerLib->finalizeTrack(m_sampler, m_track);
+            m_track = nullptr;
+        }
+        m_samplerLib->clearScore(m_sampler);
         m_samplerLib->destroy(m_sampler);
+        m_sampler = nullptr;
     }
 }
 
 
 void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juce::AudioBuffer<float> &outputAudio, const juce::MidiBuffer &inputMidi, int numSamplesToAdd) {
-   return;
+    
     if (m_track == nullptr || m_sampler == nullptr) {
         //sampler or track has not been initialized
         return;
@@ -138,12 +145,12 @@ inline void AbstractMuseSampler::renderSamples(juce::AudioBuffer<float> &outputA
 }
 
 inline int AbstractMuseSampler::getSampleNumber(MidiBufferIterator &midiIt) {
-    return 0;
+
     return (*midiIt).samplePosition;
 }
 
 inline void AbstractMuseSampler::handleNextEvent(MidiBufferIterator &midiIt) {
-    return;
+
     MidiMessageMetadata message = *midiIt;
     midiIt++;
     handleMidiEvent (message.samplePosition, message.getMessage());
@@ -151,7 +158,6 @@ inline void AbstractMuseSampler::handleNextEvent(MidiBufferIterator &midiIt) {
 
 void inline AbstractMuseSampler::handleMidiEvent(const int sampleNumber, const MidiMessage& m) {
     
-    return;
     if(m.isTimeSignatureMetaEvent()) {
         m.getTimeSignatureInfo(m_timesig_numerator, m_timesig_denominator);
     }
@@ -194,7 +200,7 @@ void inline AbstractMuseSampler::handleMidiEvent(const int sampleNumber, const M
 }
 
 void AbstractMuseSampler::setArticulationEnabled(Articulation articulation, bool enabled) {
-    return;
+ 
     uint64_t artAsInt64 = static_cast<uint64_t>(articulation.articulation);
     if (enabled) {
         setCurrentArticulationFromInt64(getCurrentArticulationAsInt64() | artAsInt64);
@@ -205,7 +211,7 @@ void AbstractMuseSampler::setArticulationEnabled(Articulation articulation, bool
 }
 
 inline void AbstractMuseSampler::setCurrentArticulationFromInt64(uint64_t  value) {
-    return;
+
     m_selectedArticulations = static_cast<ms_NoteArticulation>(value);
 }
 
@@ -214,12 +220,12 @@ inline uint64_t AbstractMuseSampler::getCurrentArticulationAsInt64() const {
 }
 
 bool AbstractMuseSampler::isArticulationEnabled(Articulation articulation)  const {
-    return false;
+
     return (static_cast<uint64_t>(m_selectedArticulations) & articulation.articulation) != 0;
 }
 
 void AbstractMuseSampler::onArticulationsChanged(const std::unordered_set<Articulation> &articulations) {
-    return;
+
     uint64_t result = 0;
     for(Articulation art : articulations) {
         result |= art.articulation;
@@ -229,7 +235,7 @@ void AbstractMuseSampler::onArticulationsChanged(const std::unordered_set<Articu
 
 
 void AbstractMuseSampler::setCurrentPlaybackSampleRate(int numChannels, int expectedSamplesPerBlock, double sampleRate) {
-   
+    return;
     if (approximatelyEqual(sampleRate, m_sampleRate)) {
         return;
     }
@@ -241,7 +247,7 @@ void AbstractMuseSampler::setCurrentPlaybackSampleRate(int numChannels, int expe
     LOGGER.info("Num Channels=" + String(numChannels));
     LOGGER.info("expectedSamplesPerBlock=" + String(expectedSamplesPerBlock));
     LOGGER.info("sampleRate=" + String(sampleRate));
-    
+ 
     if (m_sampler == nullptr) {
         //creating multiple samplers causes random segv errors when closing
         //the library
@@ -253,7 +259,6 @@ void AbstractMuseSampler::setCurrentPlaybackSampleRate(int numChannels, int expe
             LOGGER.fine("Successfully initialized sampler using sample rate " + String(sampleRate));
         }
     }
-    return;
     m_samplerLib->setPlaying(m_sampler, true);
     m_samplerLib->setCurrentPosition(m_sampler, 0);
     
@@ -267,20 +272,19 @@ void AbstractMuseSampler::setCurrentPlaybackSampleRate(int numChannels, int expe
 }
 
 int AbstractMuseSampler::getSelectedInstrumentId() const {
-    return 0;
     return m_currentInstrumentId;
 }
+
 bool AbstractMuseSampler::isTrackInitialized() const {
-    return false;
     return m_track != nullptr;
 }
+
 bool AbstractMuseSampler::isSamplerInitialized() const {
-    return false;
     return m_sampler != nullptr;
 }
 
 void AbstractMuseSampler::setupTrack() {
-    return;
+
     if (m_track != nullptr) {
         m_samplerLib->clearTrack(m_sampler, m_track);
         m_samplerLib->finalizeTrack(m_sampler, m_track);
@@ -291,7 +295,7 @@ void AbstractMuseSampler::setupTrack() {
 
 
 void AbstractMuseSampler::setSelectedInstrumentId(int instrumentId) {
-    return;
+
     if(instrumentId == m_currentInstrumentId) {
         //nothing to do
         return;
@@ -307,7 +311,7 @@ void AbstractMuseSampler::setSelectedInstrumentId(int instrumentId) {
 }
 
 void AbstractMuseSampler::onInstrumentChanged(const MuseSamplerInstrument& instrument) {
-    return;
+
     LOGGER.fine("Setting instrument to " + String(instrument.instrumentId ) + ": " + String(instrument.instrumentName));
     setSelectedInstrumentId(instrument.instrumentId);
 }

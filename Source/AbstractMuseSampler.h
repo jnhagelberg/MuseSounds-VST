@@ -41,6 +41,13 @@ protected:
     virtual void handleSustainOnEvent(const int sampleNumber) = 0;
     virtual void handleSustainOffEvent(const int sampleNumber) = 0;
     virtual void processManualPlaybackPositionChange() = 0;
+    void handleMidiEvent (const int sampleNumber, const MidiMessage& m);
+    inline void renderSamples(juce::AudioBuffer<float> &outputAudio, int startSampleIncl, int endSampleExcl);
+    inline int getSampleNumber(MidiBufferIterator &midiIt);
+    inline void handleNextEvent(MidiBufferIterator &midiIt);
+    inline void setCurrentArticulationFromInt64(uint64_t value);
+    inline uint64_t getCurrentArticulationAsInt64() const;
+    
     std::shared_ptr<ISamplerLib> m_samplerLib = nullptr;
     ms_MuseSampler m_sampler = nullptr;
     ms_Track m_track = nullptr;
@@ -54,17 +61,13 @@ protected:
 
     double m_beatsPerMinute = 80.0; //default until MIDI tempo received
     long long m_currentPosition = 0;
-    void handleMidiEvent (const int sampleNumber, const MidiMessage& m);
+
     int m_timesig_numerator = 4;
     int m_timesig_denominator = 4;
     bool m_samplerInitialized=false;
     void setupTrack();
-    inline void destroySampler();
-    inline void renderSamples(juce::AudioBuffer<float> &outputAudio, int startSampleIncl, int endSampleExcl);
-    inline int getSampleNumber(MidiBufferIterator &midiIt);
-    inline void handleNextEvent(MidiBufferIterator &midiIt);
-    inline void setCurrentArticulationFromInt64(uint64_t value);
-    inline uint64_t getCurrentArticulationAsInt64() const;
+
+
     static MSELogger LOGGER;
     
 
