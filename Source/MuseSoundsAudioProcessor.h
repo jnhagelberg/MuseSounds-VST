@@ -11,10 +11,11 @@
 #include <JuceHeader.h>
 #include "MuseSamplerInstrument.h"
 #include "RealTimeMuseSampler.h"
+#include "ISamplerLib.h"
 
 class MuseSoundsAudioProcesor final : public juce::AudioProcessor {
 public:
-    MuseSoundsAudioProcesor(MuseSamplerLibHandlerPtr samplerLib);
+    MuseSoundsAudioProcesor(MuseSamplerLibHandlerPtr libPtr, std::shared_ptr<ISamplerLib> samplerLib);
     void releaseResources() override;
     
     //plugin settings
@@ -50,7 +51,7 @@ private:
     void process(juce::AudioBuffer<T>& buffer, MidiBuffer& midi);
     void log(const String &message) const;
     String getInfo(String &header, MidiMessageMetadata &md);
-    MuseSamplerLibHandlerPtr libHandler;
+    MuseSamplerLibHandlerPtr libPtr;
     RealTimeMuseSampler sampler;
     std::shared_ptr<InstrumentList> instrumentList = nullptr;
    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MuseSoundsAudioProcesor)

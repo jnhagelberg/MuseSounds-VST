@@ -23,7 +23,7 @@ public:
     void renderNextBlock (const AudioPlayHead* playbackHead, juce::AudioBuffer<double> &outputAudio, const juce::MidiBuffer &inputMidi, int bufferStartSample, int numSamplesToAdd);
     void setCurrentPlaybackSampleRate(double sampleRate);
     void onInstrumentChanged (const MuseSamplerInstrument &newInst) override;
-    void onArticulationsChanged(const std::vector<Articulation> &articulations) override;
+    void onArticulationsChanged(const std::unordered_set<Articulation> &articulations) override;
 protected:
     template<class T>
     void renderNextBlockInternal(const AudioPlayHead* playbackHead, juce::AudioBuffer<T> &outputAudio, const juce::MidiBuffer &inputMidi, int bufferStartSample, int numSamplesToAdd);

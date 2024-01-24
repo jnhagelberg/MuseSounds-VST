@@ -10,18 +10,18 @@
 #include "MuseSoundsAudioProcessor.h"
 #include "MuseSamplerResolver.h"
 #include "Utilities.h"
-
-MuseSoundsAudioProcesor::MuseSoundsAudioProcesor(MuseSamplerLibHandlerPtr samplerLib) :
-AudioProcessor (BusesProperties()
+#include "DefaultSamplerLib.h"
+MuseSoundsAudioProcesor::MuseSoundsAudioProcesor(MuseSamplerLibHandlerPtr libPtr,
+                                                 std::shared_ptr<ISamplerLib> samplerLib) :
+        AudioProcessor (BusesProperties()
                 .withInput("Input", AudioChannelSet::stereo(), true)
                 .withOutput ("Output", AudioChannelSet::stereo(), true)),
-        libHandler(samplerLib),
-        sampler(RealTimeMuseSampler(samplerLib)) {
+        libPtr(libPtr),
+        sampler(RealTimeMuseSampler(libPtr)) {
     
     log("Entering MuseSoundsAudioProcesor constructor");
 
-    instrumentList = std::make_shared<InstrumentList>(MuseSamplerResolver::readInstrumentList(samplerLib));
-    
+    instrumentList = std::make_shared<InstrumentList>(samplerLib->readInstrumentList());
     MuseSamplerInstrument randomInst = instrumentList->at(0);
     sampler.onInstrumentChanged(randomInst);
             
@@ -90,11 +90,11 @@ bool MuseSoundsAudioProcesor::isBusesLayoutSupported (const BusesLayout& layouts
     
     bool isFivePointOne = layouts.getMainOutputChannelSet() == AudioChannelSet::create5point1();
 
-    log(String("MonoInput: ") + toString(isMonoInput));
-    log(String("StereoInput: ") + toString(isStereoInput));
-    log(String("MonoOutput: ") + toString(isMonoOutput));
-    log(String("StereoOutput: ") + toString(isStereoOutput));
-    log(String("5.1: ") + toString(isFivePointOne));
+    log(String("MonoInput: ") + mse::toString(isMonoInput));
+    log(String("StereoInput: ") + mse::toString(isStereoInput));
+    log(String("MonoOutput: ") + mse::toString(isMonoOutput));
+    log(String("StereoOutput: ") + mse::toString(isStereoOutput));
+    log(String("5.1: ") + mse::toString(isFivePointOne));
 
     if ((isMonoInput && isMonoOutput) || (isStereoInput && isStereoOutput)) {
         log("Returning true");
@@ -265,5 +265,6 @@ juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
    MuseSamplerResolver resolver;
    resolver.init();
    MuseSamplerLibHandlerPtr handler =  resolver.getMuseSoundsLibPointer();
-    return new MuseSoundsAudioProcesor(handler);
+    std::shared_ptr<DefaultSamplerLib> lib = std::make_shared<DefaultSamplerLib>(handler);
+    return new MuseSoundsAudioProcesor(handler, lib);
 }

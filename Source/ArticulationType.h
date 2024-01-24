@@ -21,12 +21,43 @@
 #include <JuceHeader.h>
 
 struct Articulation {
-    Articulation(String theName, ms_NoteArticulation art) {
-        this->name = theName;
+    Articulation(String theName, String ident, ms_NoteArticulation art) {
+        this->displayName = theName;
         this->articulation = art;
+        this->identifier = ident;
     }
-    juce::String name;
+    bool operator==(const Articulation& other) const noexcept {
+        return articulation == other.articulation;
+    }
+    
+    bool operator==(Articulation& other) const noexcept {
+        return articulation == other.articulation;
+    }
+    juce::String displayName;
+    juce::String identifier;
     ms_NoteArticulation articulation;
+};
+
+//specialize hash for Articulation type
+namespace std {
+  template <> struct hash<Articulation>
+  {
+    size_t operator()(const Articulation & art) const {
+        uint64_t value = static_cast<uint64_t>(art.articulation);
+        return static_cast<size_t>(value);
+    }
+  };
+}
+
+/**
+ * Allows Articulation to be used as a key in a HashMap
+ */
+struct ArticulationHashGeneration {
+    int generateHash (Articulation key, int upperLimit) const noexcept {
+        // The function must return a value 0 <= x < upperLimit
+        uint64_t value = static_cast<uint64_t>(key.articulation);
+        return DefaultHashFunctions::generateHash(value, upperLimit);
+    }
 };
 
 /**
@@ -34,48 +65,48 @@ struct Articulation {
  * with the corresponding ms_NoteArticulation constant.
  */
 static const std::vector<const Articulation> ARTICULATION_TYPES = {
-    Articulation("Staccato", ms_NoteArticulation_Staccato),
-    Articulation("Staccatissimo", ms_NoteArticulation_Staccatissimo),
-    Articulation("Accent", ms_NoteArticulation_Accent),
-    Articulation("Tenuto", ms_NoteArticulation_Tenuto),
-    Articulation("Marcato", ms_NoteArticulation_Marcato),
-    Articulation("Harmonics", ms_NoteArticulation_Harmonics),
-    Articulation("Mute", ms_NoteArticulation_Mute),
-    Articulation("Slur", ms_NoteArticulation_Slur),
-    Articulation("Trill", ms_NoteArticulation_Trill),
+    Articulation("Staccato", "staccato", ms_NoteArticulation_Staccato),
+    Articulation("Staccatissimo", "staccatissimo", ms_NoteArticulation_Staccatissimo),
+    Articulation("Accent", "accent", ms_NoteArticulation_Accent),
+    Articulation("Tenuto", "tenuto", ms_NoteArticulation_Tenuto),
+    Articulation("Marcato", "marcato", ms_NoteArticulation_Marcato),
+    Articulation("Harmonics", "harmonics", ms_NoteArticulation_Harmonics),
+    Articulation("Mute", "mute", ms_NoteArticulation_Mute),
+    Articulation("Slur", "slur", ms_NoteArticulation_Slur),
+    Articulation("Trill", "trill", ms_NoteArticulation_Trill),
     
-    Articulation("Arpeggio Up", ms_NoteArticulation_ArpeggioUp),
-    Articulation("Arpeggio Down", ms_NoteArticulation_ArpeggioDown),
-    Articulation("Tremola 8th", ms_NoteArticulation_Tremolo1),
-    Articulation("Tremola 16th", ms_NoteArticulation_Tremolo2),
-    Articulation("Tremola 32nd", ms_NoteArticulation_Tremolo3),
-    Articulation("Discrete Glissando", ms_NoteArticulation_Glissando),
-    Articulation("Continuous Glissando (Slide)", ms_NoteArticulation_Portamento),
+    Articulation("Arpeggio Up", "arpeggio_up", ms_NoteArticulation_ArpeggioUp),
+    Articulation("Arpeggio Down", "arpeggio_down", ms_NoteArticulation_ArpeggioDown),
+    Articulation("Tremola 8th", "tremola_8th", ms_NoteArticulation_Tremolo1),
+    Articulation("Tremola 16th", "temola_16th", ms_NoteArticulation_Tremolo2),
+    Articulation("Tremola 32nd", "termola_32nd", ms_NoteArticulation_Tremolo3),
+    Articulation("Discrete Glissando", "discrete_gliss", ms_NoteArticulation_Glissando),
+    Articulation("Continuous Glissando (Slide)","cont_gliss", ms_NoteArticulation_Portamento),
     
-    Articulation("Scoop", ms_NoteArticulation_Scoop),
-    Articulation("Plop", ms_NoteArticulation_Plop),
-    Articulation("Doit", ms_NoteArticulation_Doit),
-    Articulation("Fall", ms_NoteArticulation_Fall),
-    Articulation("Appoggiatura", ms_NoteArticulation_Appoggiatura),
-    Articulation("Acciaccatura", ms_NoteArticulation_Acciaccatura),
+    Articulation("Scoop", "scoop", ms_NoteArticulation_Scoop),
+    Articulation("Plop", "plop", ms_NoteArticulation_Plop),
+    Articulation("Doit", "doit", ms_NoteArticulation_Doit),
+    Articulation("Fall", "fall", ms_NoteArticulation_Fall),
+    Articulation("Appoggiatura", "appoggiatura", ms_NoteArticulation_Appoggiatura),
+    Articulation("Acciaccatura", "acciaccatura", ms_NoteArticulation_Acciaccatura),
     
-    Articulation("Cross Note", ms_NoteArticulation_XNote),
-    Articulation("Ghost Note", ms_NoteArticulation_Ghost),
-    Articulation("Circle Note", ms_NoteArticulation_Circle),
-    Articulation("Triangle Note", ms_NoteArticulation_Triangle),
-    Articulation("Diamond Note", ms_NoteArticulation_Diamond),
+    Articulation("Cross Note", "cross_note", ms_NoteArticulation_XNote),
+    Articulation("Ghost Note", "ghost_note", ms_NoteArticulation_Ghost),
+    Articulation("Circle Note", "circle_note", ms_NoteArticulation_Circle),
+    Articulation("Triangle Note", "triangle_note", ms_NoteArticulation_Triangle),
+    Articulation("Diamond Note", "diamond_note", ms_NoteArticulation_Diamond),
 
-    Articulation{"Pizzicato", ms_NoteArticulation_Pizzicato },
-    Articulation{"Snap Pizzicato", ms_NoteArticulation_SnapPizzicato },
+    Articulation{"Pizzicato", "pizzicato", ms_NoteArticulation_Pizzicato },
+    Articulation{"Snap Pizzicato", "snap_pizzicato", ms_NoteArticulation_SnapPizzicato },
     
-    Articulation("Upper Mordent", ms_NoteArticulation_MordentWhole),
-    Articulation("Lower Mordent", ms_NoteArticulation_MordentInvertedWhole),
-    Articulation("Turn", ms_NoteArticulation_TurnWholeWhole),
-    Articulation("Inverted Turn", ms_NoteArticulation_TurnInvertedWholeWhole),
+    Articulation("Upper Mordent", "upper_mordent", ms_NoteArticulation_MordentWhole),
+    Articulation("Lower Mordent", "lower_mordent", ms_NoteArticulation_MordentInvertedWhole),
+    Articulation("Turn", "turn", ms_NoteArticulation_TurnWholeWhole),
+    Articulation("Inverted Turn", "inv_turn", ms_NoteArticulation_TurnInvertedWholeWhole),
     
-    Articulation("Col Legno", ms_NoteArticulation_ColLegno),
-    Articulation("Sul Tasto", ms_NoteArticulation_SulTasto),
-    Articulation("Sul Ponticello", ms_NoteArticulation_SulPonticello)
+    Articulation("Col Legno", "col_legno", ms_NoteArticulation_ColLegno),
+    Articulation("Sul Tasto", "sur_tasto", ms_NoteArticulation_SulTasto),
+    Articulation("Sul Ponticello", "sul_ponticello", ms_NoteArticulation_SulPonticello)
 };
 
 /**

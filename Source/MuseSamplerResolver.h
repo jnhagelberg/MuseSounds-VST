@@ -43,17 +43,7 @@ public:
      * Gets a pointer to the MuseSounds library
      */
     MuseSamplerLibHandlerPtr getMuseSoundsLibPointer() const;
-    
-    /**
-     *  Reads the list of available instruments from the MuseSounds library
-     */
-    static InstrumentList readInstrumentList(MuseSamplerLibHandlerPtr lib);
-     
-     /**
-      * Gets the avaiilable instruments, grouped by MuseSounds package
-      */
-    static InstrumentGroupings getGroupedInstruments(MuseSamplerLibHandlerPtr lib);
-    
+
     /**
      * Gets the version of the MuseSounds library
      */

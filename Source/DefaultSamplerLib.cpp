@@ -1,0 +1,108 @@
+//
+//  DefaultSamplerLib.cpp
+//  MuseSoundsExplorer
+//
+//  Created by Jeff Hagelberg on 1/11/24.
+//
+
+#include "DefaultSamplerLib.h"
+#include "MuseSamplerResolver.h"
+
+DefaultSamplerLib::DefaultSamplerLib(MuseSamplerLibHandlerPtr ptr) : libPtr(ptr) {
+    
+}
+
+DefaultSamplerLib::~DefaultSamplerLib() {
+    
+}
+
+ms_Result DefaultSamplerLib::process(ms_MuseSampler sampler, ms_OutputBuffer buffer, int nSamples) {
+    return libPtr->process(sampler, buffer, nSamples);
+}
+
+void DefaultSamplerLib::destroy(ms_MuseSampler sampler) {
+    libPtr->destroy(sampler);
+}
+
+ms_MuseSampler DefaultSamplerLib::create() {
+    return libPtr->create();
+}
+
+void DefaultSamplerLib::clearScore(ms_MuseSampler sampler) {
+    libPtr->clearScore(sampler);
+}
+
+bool DefaultSamplerLib::startAuditionNote(ms_MuseSampler sampler, ms_Track track, ms_AuditionStartNoteEvent_2 &event) {
+    return libPtr->startAuditionNote(sampler, track, event);
+}
+
+ms_Result DefaultSamplerLib::stopAuditionNote(ms_MuseSampler sampler, ms_Track track, ms_AuditionStopNoteEvent &event) {
+    return libPtr->stopAuditionNote(sampler, track, event);
+}
+
+void DefaultSamplerLib::allNotesOff(ms_MuseSampler sampler) {
+    libPtr->allNotesOff(sampler);
+}
+
+ms_Result DefaultSamplerLib::initSampler(ms_MuseSampler sampler, double sampleRate, int expectedSamplesPerBlock, int numChannels) {
+    return libPtr->initSampler(sampler, sampleRate, expectedSamplesPerBlock, numChannels);
+    
+}
+void DefaultSamplerLib::setPlaying(ms_MuseSampler sampler, bool value) {
+    libPtr->setPlaying(sampler, value);
+}
+
+void DefaultSamplerLib::finalizeTrack(ms_MuseSampler sampler, ms_Track track) {
+    libPtr->finalizeTrack(sampler, track);
+}
+
+void DefaultSamplerLib::clearTrack(ms_MuseSampler sampler, ms_Track track) {
+    libPtr->clearTrack(sampler, track);
+}
+
+ms_Track DefaultSamplerLib::addTrack(ms_MuseSampler sampler, int instrumentId) {
+    return libPtr->addTrack(sampler, instrumentId);
+}
+
+bool DefaultSamplerLib::sustainOn(ms_MuseSampler sampler, ms_Track track, long long timestamp) {
+    return libPtr->addPedalEvent(sampler, track, timestamp, 1.0);
+}
+
+bool DefaultSamplerLib::sustainOff(ms_MuseSampler sampler, ms_Track track, long long timestamp) {
+    return libPtr->addPedalEvent(sampler, track, timestamp, 0.0);
+}
+
+void DefaultSamplerLib::setCurrentPosition(ms_MuseSampler sampler, long long samples) {
+    libPtr->setPosition(sampler, samples);
+}
+
+InstrumentList DefaultSamplerLib::readInstrumentList() {
+    InstrumentList result;
+
+    if (!libPtr) {
+        return result;
+    }
+
+    auto instrumentList = libPtr->getInstrumentList();
+    while (auto instrument = libPtr->getNextInstrument(instrumentList))
+    {
+        MuseSamplerInstrument toAdd;
+        int instrumentId = libPtr->getInstrumentId(instrument);
+        toAdd.instrumentId = instrumentId;
+        
+        String instrumentName = String::fromUTF8(libPtr->getInstrumentName(instrument));
+        toAdd.instrumentName = instrumentName;
+        
+        String instrumentPackageName = String::fromUTF8(libPtr->getInstrumentCategory(instrument));
+        toAdd.instrumentPackageName = instrumentPackageName;
+
+        std::cout << "instrumentId: " << instrumentId << "\n";
+        std::cout << "instrumentName: " << instrumentName << "\n";
+        std::cout << "instrumentPackageName: " << instrumentPackageName << "\n";
+        std::cout << "\n";
+        result.push_back(std::move(toAdd));
+    }
+
+    return result;
+
+}
