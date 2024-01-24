@@ -16,6 +16,7 @@ xcode-build
 CMakeCache.txt
 cmake_install.cmake
 CMakeScripts
+CMakeFiles
 
 # Compiled Object files
 *.slo
