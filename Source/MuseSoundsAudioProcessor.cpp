@@ -21,7 +21,7 @@ MuseSoundsAudioProcessor::MuseSoundsAudioProcessor(MuseSamplerLibHandlerPtr libP
                 .withInput("Input", AudioChannelSet::stereo(), true)
                 .withOutput ("Output", AudioChannelSet::stereo(), true)),
         libPtr(libPtr),
-        sampler(RealTimeMuseSampler(libPtr)) {
+        sampler(RealTimeMuseSampler(libPtr, samplerLib)) {
     
     LOGGER.finest("Entering MuseSoundsAudioProcesor constructor");
 

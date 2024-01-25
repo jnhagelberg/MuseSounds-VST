@@ -13,10 +13,11 @@
 #include <JuceHeader.h>
 #include "MuseSamplerInstrument.h"
 #include "InstrumentChangeListener.h"
+#include "ISamplerLib.h"
 
 class AbstractMuseSampler : public InstrumentChangeListener {
 public:
-    AbstractMuseSampler(MuseSamplerLibHandlerPtr lib);
+    AbstractMuseSampler(MuseSamplerLibHandlerPtr rawSamplerLib, std::shared_ptr<ISamplerLib> lib);
     virtual ~AbstractMuseSampler() override;
     using samples_t = uint64_t;
     void renderNextBlock (const AudioPlayHead* playbackHead, juce::AudioBuffer< float > &outputAudio, const juce::MidiBuffer &inputMidi, int bufferStartSample, int numSamplesToAdd);
@@ -29,7 +30,8 @@ protected:
     void renderNextBlockInternal(const AudioPlayHead* playbackHead, juce::AudioBuffer<T> &outputAudio, const juce::MidiBuffer &inputMidi, int bufferStartSample, int numSamplesToAdd);
                                  
     virtual void handleMidiNoteOnNoteOff(const AudioPlayHead* playHead, const juce::MidiMessage & message) = 0;
-    MuseSamplerLibHandlerPtr m_samplerLib = nullptr;
+    MuseSamplerLibHandlerPtr m_rawSamplerLib = nullptr;
+    std::shared_ptr<ISamplerLib> m_samplerLib = nullptr;
     ms_MuseSampler m_sampler = nullptr;
     ms_Track m_track = nullptr;
     ms_OutputBuffer m_bus;

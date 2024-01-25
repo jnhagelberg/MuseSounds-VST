@@ -8,7 +8,7 @@
 
 #include "DeferredPlaybackMuseSampler.h"
 
-DeferredPlaybackMuseSampler::DeferredPlaybackMuseSampler(MuseSamplerLibHandlerPtr lib) : AbstractMuseSampler{lib} {
+DeferredPlaybackMuseSampler::DeferredPlaybackMuseSampler(MuseSamplerLibHandlerPtr rawLib, std::shared_ptr<ISamplerLib> samplerLib) : AbstractMuseSampler{rawLib, samplerLib} {
     
 }
 
@@ -52,7 +52,7 @@ void DeferredPlaybackMuseSampler::handleMidiNoteOnNoteOff(const juce::MidiMessag
         auditionEvent._dynamics = velocity;
         auditionEvent._pitch = midiNoteNumber;
         auditionEvent._offset_cents = 0;
-        bool result = m_samplerLib->startAuditionNote(m_sampler, m_track, auditionEvent);
+        bool result = m_rawSamplerLib->startAuditionNote(m_sampler, m_track, auditionEvent);
         if (result) {
             std::cerr << "Started audition event" << "\n";
         }
@@ -64,7 +64,7 @@ void DeferredPlaybackMuseSampler::handleMidiNoteOnNoteOff(const juce::MidiMessag
     if (message.isNoteOff()) {
         ms_AuditionStopNoteEvent event;
         event._pitch = midiNoteNumber;
-        ms_Result result = m_samplerLib->stopAuditionNote(m_sampler, m_track, event);
+        ms_Result result = m_rawSamplerLib->stopAuditionNote(m_sampler, m_track, event);
         
         if(result == ms_Result::ms_Result_OK) {
             std::cerr << "Stopped audition event" << "\n";

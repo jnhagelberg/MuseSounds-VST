@@ -18,15 +18,16 @@
 
 #include "AbstractMuseSampler.h"
 
-AbstractMuseSampler::AbstractMuseSampler(MuseSamplerLibHandlerPtr lib) {
+AbstractMuseSampler::AbstractMuseSampler(MuseSamplerLibHandlerPtr rawLib, std::shared_ptr<ISamplerLib> lib) {
+    m_rawSamplerLib = rawLib;
     m_samplerLib = lib;
-    m_sampler = m_samplerLib->create();
+    m_sampler = m_rawSamplerLib->create();
 }
 void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juce::AudioBuffer<float> &outputAudio, const juce::MidiBuffer &inputMidi, int bufferStartSample, int numSamplesToAdd) {
   
     // must set the sample rate before using this!
     jassert (! exactlyEqual (m_sampleRate, 0.0));
-    jassert(m_samplerLib != nullptr);
+    jassert(m_rawSamplerLib != nullptr);
 
     if (m_sampleRate <= 0) {
         //not initialized
@@ -54,7 +55,7 @@ void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juc
             });
     
     //if the track is not finalized there will be no sound
-    m_samplerLib->finalizeTrack(m_sampler, m_track);
+    m_rawSamplerLib->finalizeTrack(m_sampler, m_track);
 
     //resize buffer if needed
     if (numSamplesToAdd > m_bufferSize) {
@@ -62,7 +63,7 @@ void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juc
     }
     
     //render events
-    if (m_samplerLib->process(m_sampler, m_bus, numSamplesToAdd) != ms_Result_OK) {
+    if (m_rawSamplerLib->process(m_sampler, m_bus, numSamplesToAdd) != ms_Result_OK) {
         return ;
     }
     
@@ -90,7 +91,7 @@ void AbstractMuseSampler::handleMidiEvent (const AudioPlayHead* playbackHead, co
     }
     else if (m.isAllNotesOff() || m.isAllSoundOff()) {
         if (m_sampler != nullptr) {
-            m_samplerLib->allNotesOff(m_sampler);
+            m_rawSamplerLib->allNotesOff(m_sampler);
         }
     }
     else if (m.isPitchWheel()) {
@@ -114,11 +115,11 @@ void AbstractMuseSampler::handleMidiEvent (const AudioPlayHead* playbackHead, co
 
 AbstractMuseSampler::~AbstractMuseSampler()
 {
-    if (!m_samplerLib || !m_sampler) {
+    if (!m_rawSamplerLib || !m_sampler) {
         return;
     }
 
-    m_samplerLib->destroy(m_sampler);
+    m_rawSamplerLib->destroy(m_sampler);
 }
 
 void AbstractMuseSampler::onInstrumentChanged(const MuseSamplerInstrument& instrument) {
@@ -127,14 +128,14 @@ void AbstractMuseSampler::onInstrumentChanged(const MuseSamplerInstrument& instr
         if (instrument.instrumentId == m_currentInstrumentId) {
             return;
         }
-        m_samplerLib->clearTrack(m_sampler, m_track);
-        m_samplerLib->finalizeTrack(m_sampler, m_track);
-        m_samplerLib->clearScore(m_sampler);
+        m_rawSamplerLib->clearTrack(m_sampler, m_track);
+        m_rawSamplerLib->finalizeTrack(m_sampler, m_track);
+        m_rawSamplerLib->clearScore(m_sampler);
     }
     m_currentInstrumentId = instrument.instrumentId;
     void* oldTrack = m_track;
 
-    ms_Track newTrack = m_samplerLib->addTrack(m_sampler, m_currentInstrumentId);
+    ms_Track newTrack = m_rawSamplerLib->addTrack(m_sampler, m_currentInstrumentId);
     m_track = newTrack;
     int i = 10;
 }
@@ -157,13 +158,13 @@ void AbstractMuseSampler::setCurrentPlaybackSampleRate(double sampleRate) {
     
     if (!m_samplerInitialized) {
         
-        if (m_samplerLib->initSampler(m_sampler, m_sampleRate, RENDER_STEP, AUDIO_CHANNELS_COUNT) != ms_Result_OK) {
+        if (m_rawSamplerLib->initSampler(m_sampler, m_sampleRate, RENDER_STEP, AUDIO_CHANNELS_COUNT) != ms_Result_OK) {
             std::cerr << "Unable to init MuseSampler" << "\n";
             return;
         } else {
             std::cerr << "Successfully initialized sampler" << "\n";
         }
-        m_samplerLib->setPlaying(m_sampler, true);
+        m_rawSamplerLib->setPlaying(m_sampler, true);
         setBufferSize(m_bufferSize);
         m_bus._num_channels = AUDIO_CHANNELS_COUNT;
         

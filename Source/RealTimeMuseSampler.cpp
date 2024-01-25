@@ -18,7 +18,7 @@
 
 #include "RealTimeMuseSampler.h"
 
-RealTimeMuseSampler::RealTimeMuseSampler(MuseSamplerLibHandlerPtr lib) : AbstractMuseSampler{lib} {
+RealTimeMuseSampler::RealTimeMuseSampler(MuseSamplerLibHandlerPtr rawLib, std::shared_ptr<ISamplerLib> lib) : AbstractMuseSampler{rawLib, lib} {
     
 }
 
@@ -37,7 +37,7 @@ void RealTimeMuseSampler::handleMidiNoteOnNoteOff(const AudioPlayHead* playbackH
         auditionEvent._dynamics = velocity;
         auditionEvent._pitch = midiNoteNumber;
         auditionEvent._offset_cents = 0;
-        bool result = m_samplerLib->startAuditionNote(m_sampler, m_track, auditionEvent);
+        bool result = m_rawSamplerLib->startAuditionNote(m_sampler, m_track, auditionEvent);
         if (result) {
             std::cerr << "Started audition event" << "\n";
         }
@@ -49,7 +49,7 @@ void RealTimeMuseSampler::handleMidiNoteOnNoteOff(const AudioPlayHead* playbackH
     if (message.isNoteOff()) {
         ms_AuditionStopNoteEvent event;
         event._pitch = midiNoteNumber;
-        ms_Result result = m_samplerLib->stopAuditionNote(m_sampler, m_track, event);
+        ms_Result result = m_rawSamplerLib->stopAuditionNote(m_sampler, m_track, event);
         
         if(result == ms_Result::ms_Result_OK) {
             std::cerr << "Stopped audition event" << "\n";

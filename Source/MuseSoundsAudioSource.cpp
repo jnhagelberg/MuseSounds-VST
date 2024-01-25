@@ -11,7 +11,7 @@
 
 
 MuseSoundsAudioSource::MuseSoundsAudioSource (MuseSamplerLibHandlerPtr ptr, std::shared_ptr<ISamplerLib> samplerLib)  :
-    sampler(RealTimeMuseSampler(ptr)) {
+    sampler(RealTimeMuseSampler(ptr, samplerLib)) {
 }
 
 void MuseSoundsAudioSource::prepareToPlay (int /*samplesPerBlockExpected*/, double sampleRate) {
