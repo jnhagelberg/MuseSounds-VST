@@ -24,6 +24,11 @@ project(MUSE_SOUNDS_EXPLORER VERSION 0.0.1)
 add_subdirectory(JUCE)                    # If you've put JUCE in a subdirectory called JUCE
 
 
+add_compile_definitions("JUCE_SILENCE_XCODE_15_LINKER_WARNING")
+
+set_directory_properties(PROPERTIES
+    JUCE_COMPANY_NAME       "Jeff Hagelberg")
+
 # `juce_add_gui_app` adds an executable target with the name passed as the first argument
 # (MuseSoundsExplorer here). This target is a normal CMake target, but has a lot of extra properties set
 # up by default. This function accepts many optional arguments. Check the readme at
@@ -175,3 +180,4 @@ target_link_libraries(MuseSoundsPlugin
         juce::juce_recommended_warning_flags)
 
 
+add_link_options("-Wl,-weak_reference_mismatches,weak")

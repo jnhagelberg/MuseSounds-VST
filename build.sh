@@ -12,13 +12,17 @@ cmake -B cmake-build
 #cmake -DCMAKE_BUILD_TYPE=Release -B cmake-build
 
 #Perform build 
-#cmake --build cmake-build --target MuseSoundsPlugin_VST3
-cmake --build cmake-build
+#cmake --build cmake-build
+rm -rf /Users/jeff/Library/Audio/Plug-Ins/Components/MuseSounds.component
+rm -rf /Users/jeff/Library/Audio/Plug-Ins/VST3/MuseSounds.vst3
+cmake --build cmake-build --target MuseSoundsPlugin_AU
 
 
 #Validation
 auval -v aumu Muse JefH
-#--target MuseSoundsPlugin
+auval -v aumu Muse JefH
+auval -v aumu Muse JefH
+
 
 #  cmake --build build (--target targetNameFromCMakeLists) (--config Release/Debug/...)
 
