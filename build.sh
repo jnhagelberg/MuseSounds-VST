@@ -13,8 +13,8 @@ cmake -B cmake-build
 
 #Perform build 
 #cmake --build cmake-build
-rm -rf /Users/jeff/Library/Audio/Plug-Ins/Components/MuseSounds.component
-rm -rf /Users/jeff/Library/Audio/Plug-Ins/VST3/MuseSounds.vst3
+#rm -rf /Users/jeff/Library/Audio/Plug-Ins/Components/MuseSounds.component
+#rm -rf /Users/jeff/Library/Audio/Plug-Ins/VST3/MuseSounds.vst3
 cmake --build cmake-build --target MuseSoundsPlugin_AU
 
 

@@ -49,7 +49,7 @@ private:
     LogLevel m_defaultLogLevel = LogLevel::FINE;
     File logFile;
     juce::FileLogger m_logger;
-
+    
     //weak singleton
     static std::weak_ptr<MSERootLogger> m_instance;
     

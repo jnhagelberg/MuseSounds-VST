@@ -12,10 +12,11 @@
 #include "MuseSamplerInstrument.h"
 #include "RealTimeMuseSampler.h"
 #include "ISamplerLib.h"
+#include "MSELogger.h"
 
-class MuseSoundsAudioProcesor final : public juce::AudioProcessor {
+class MuseSoundsAudioProcessor final : public juce::AudioProcessor {
 public:
-    MuseSoundsAudioProcesor(MuseSamplerLibHandlerPtr libPtr, std::shared_ptr<ISamplerLib> samplerLib);
+    MuseSoundsAudioProcessor(MuseSamplerLibHandlerPtr libPtr, std::shared_ptr<ISamplerLib> samplerLib);
     void releaseResources() override;
     
     //plugin settings
@@ -45,15 +46,14 @@ public:
     //void processBlock (juce::AudioBuffer<double>& buffer, MidiBuffer& midi) override;
     bool supportsDoublePrecisionProcessing() const override;
 
-    
 private:
     template<class T>
     void process(juce::AudioBuffer<T>& buffer, MidiBuffer& midi);
-    void log(const String &message) const;
     String getInfo(String &header, MidiMessageMetadata &md);
     MuseSamplerLibHandlerPtr libPtr;
     RealTimeMuseSampler sampler;
     std::shared_ptr<InstrumentList> instrumentList = nullptr;
-   JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MuseSoundsAudioProcesor)
+   static MSELogger LOGGER;
+   JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MuseSoundsAudioProcessor)
 };
 #endif /* MuseSoundsAudioProcessor_h */

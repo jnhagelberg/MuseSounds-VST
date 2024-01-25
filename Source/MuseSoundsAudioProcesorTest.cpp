@@ -43,11 +43,6 @@ public:
         AudioProcessor * processor = createPluginFilter();
         expectGreaterThan(processor->getNumPrograms(), 0);
         delete processor;
-        Logger* current = Logger::getCurrentLogger();
-        Logger::setCurrentLogger(nullptr);
-        if (current != nullptr) {
-            delete current;
-        }
     }
     
 //    void testCanProcessEventWithNoEvents() {

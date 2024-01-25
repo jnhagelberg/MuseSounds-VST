@@ -11,7 +11,11 @@
 #include "MuseSamplerResolver.h"
 #include "Utilities.h"
 #include "DefaultSamplerLib.h"
-MuseSoundsAudioProcesor::MuseSoundsAudioProcesor(MuseSamplerLibHandlerPtr libPtr,
+
+
+/*static*/ MSELogger MuseSoundsAudioProcessor::LOGGER = MSELogger("MuseSoundsAudioProcessor", LogLevel::ERROR);
+
+MuseSoundsAudioProcessor::MuseSoundsAudioProcessor(MuseSamplerLibHandlerPtr libPtr,
                                                  std::shared_ptr<ISamplerLib> samplerLib) :
         AudioProcessor (BusesProperties()
                 .withInput("Input", AudioChannelSet::stereo(), true)
@@ -19,7 +23,7 @@ MuseSoundsAudioProcesor::MuseSoundsAudioProcesor(MuseSamplerLibHandlerPtr libPtr
         libPtr(libPtr),
         sampler(RealTimeMuseSampler(libPtr)) {
     
-    log("Entering MuseSoundsAudioProcesor constructor");
+    LOGGER.finest("Entering MuseSoundsAudioProcesor constructor");
 
     instrumentList = std::make_shared<InstrumentList>(samplerLib->readInstrumentList());
     MuseSamplerInstrument randomInst = instrumentList->at(0);
@@ -27,59 +31,47 @@ MuseSoundsAudioProcesor::MuseSoundsAudioProcesor(MuseSamplerLibHandlerPtr libPtr
             
     //TODO: make sample lib pointer a Singleton
     //  this->addParameter(th)
-        
-    File logFile("/tmp/muses-sounds.log");
-    FileLogger* logger = new FileLogger(logFile, "Hello!");
-    Logger::setCurrentLogger(logger);
-    log("Exiting MuseSoundsAudioProcesor constructor");
+
+    LOGGER.finest("Exiting MuseSoundsAudioProcesor constructor");
 }
 
 
-void MuseSoundsAudioProcesor::prepareToPlay (double sampleRate, int) {
-    log("Entering prepareToPlay");
+void MuseSoundsAudioProcessor::prepareToPlay (double sampleRate, int) {
+    LOGGER.finest("Entering prepareToPlay");
 //    sampler.setCurrentPlaybackSampleRate(sampleRate);
-    log("Exiting prepareToPlay");
+    LOGGER.finest("Exiting prepareToPlay");
 }
 
-bool MuseSoundsAudioProcesor::supportsDoublePrecisionProcessing() const {
+bool MuseSoundsAudioProcessor::supportsDoublePrecisionProcessing() const {
  //   log("Calling supportsDoublePrecisionProcessing");
     return false;
 }
 
-void MuseSoundsAudioProcesor::log(const String& message) const {
-    Logger::getCurrentLogger()->writeToLog(message);
-}
-
 //called after playback has stopped
-void MuseSoundsAudioProcesor::releaseResources() {
-log("Calling releaseResources");
-//    Logger* logger = Logger::getCurrentLogger();
-//    Logger::setCurrentLogger(nullptr);
-//    if (logger != nullptr) {
-//        delete logger;
-//    }
+void MuseSoundsAudioProcessor::releaseResources() {
+    LOGGER.finest("Calling releaseResources");
 }
 
 
-bool MuseSoundsAudioProcesor::isBusesLayoutSupported (const BusesLayout& layouts) const  {
-    log("Checking if layout supported:");
+bool MuseSoundsAudioProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const  {
+    LOGGER.info("Checking if layout supported:");
     int nInputBuses = layouts.inputBuses.size();
     int nOutputBuses = layouts.outputBuses.size();
-    log("Input Buses: " + String(nInputBuses));
-    log("Output Buses: " + String(nOutputBuses));
+    LOGGER.info("Input Buses: " + String(nInputBuses));
+    LOGGER.info("Output Buses: " + String(nOutputBuses));
             
-    log("Main Output Channels: " + String(layouts.getMainOutputChannels()));
-    log("Main Input Channels: " + String(layouts.getMainInputChannels()));
+    LOGGER.info("Main Output Channels: " + String(layouts.getMainOutputChannels()));
+    LOGGER.info("Main Input Channels: " + String(layouts.getMainInputChannels()));
         
     for(int i = 0; i < nInputBuses; i++) {
         int nChannels = layouts.getNumChannels(true, i);
-        log("Channels for input bus " + String(i) + ": " + String(nChannels));
+        LOGGER.info("Channels for input bus " + String(i) + ": " + String(nChannels));
         
     }
 
     for(int i = 0; i < nOutputBuses; i++) {
         int nChannels = layouts.getNumChannels(false, i);
-        log("Channels for input bus " + String(i) + ": " + String(nChannels));
+        LOGGER.info("Channels for input bus " + String(i) + ": " + String(nChannels));
     }
 
         
@@ -90,99 +82,99 @@ bool MuseSoundsAudioProcesor::isBusesLayoutSupported (const BusesLayout& layouts
     
     bool isFivePointOne = layouts.getMainOutputChannelSet() == AudioChannelSet::create5point1();
 
-    log(String("MonoInput: ") + mse::toString(isMonoInput));
-    log(String("StereoInput: ") + mse::toString(isStereoInput));
-    log(String("MonoOutput: ") + mse::toString(isMonoOutput));
-    log(String("StereoOutput: ") + mse::toString(isStereoOutput));
-    log(String("5.1: ") + mse::toString(isFivePointOne));
+    LOGGER.info(String("MonoInput: ") + mse::toString(isMonoInput));
+    LOGGER.info(String("StereoInput: ") + mse::toString(isStereoInput));
+    LOGGER.info(String("MonoOutput: ") + mse::toString(isMonoOutput));
+    LOGGER.info(String("StereoOutput: ") + mse::toString(isStereoOutput));
+    LOGGER.info(String("5.1: ") + mse::toString(isFivePointOne));
 
     if ((isMonoInput && isMonoOutput) || (isStereoInput && isStereoOutput)) {
-        log("Returning true");
+        LOGGER.info("Returning true");
         return true;
     }
-    log("Returning false");
+    LOGGER.info("Returning false");
     return false;
     
     if (layouts.inputBuses.size() != 1) {
-        log("Returning false");
+        LOGGER.info("Returning false");
         return false;
     }
-    log("Returning true");
+    LOGGER.info("Returning true");
     return true;
 }
         
 
 
-AudioProcessorEditor* MuseSoundsAudioProcesor::createEditor() {
+AudioProcessorEditor* MuseSoundsAudioProcessor::createEditor() {
   //  log("Calling createEditor");
     //TBD
     return nullptr;
 }
-bool MuseSoundsAudioProcesor::hasEditor() const {
+bool MuseSoundsAudioProcessor::hasEditor() const {
     return false;
     //return true;
 }
-const juce::String MuseSoundsAudioProcesor::getName() const {
+const juce::String MuseSoundsAudioProcessor::getName() const {
     return "Muse Sounds";
 }
-bool MuseSoundsAudioProcesor::acceptsMidi() const {
+bool MuseSoundsAudioProcessor::acceptsMidi() const {
     return true;
 }
-bool MuseSoundsAudioProcesor::producesMidi() const {
+bool MuseSoundsAudioProcessor::producesMidi() const {
     return false;
 }
-bool MuseSoundsAudioProcesor::isMidiEffect() const {
+bool MuseSoundsAudioProcessor::isMidiEffect() const {
     return false;
 }
-double MuseSoundsAudioProcesor::getTailLengthSeconds() const {
+double MuseSoundsAudioProcessor::getTailLengthSeconds() const {
     return 0.0;
 }
 //program  information
-int MuseSoundsAudioProcesor::getNumPrograms() {
-    log("Calling getNumPrograms");
+int MuseSoundsAudioProcessor::getNumPrograms() {
+    LOGGER.info("Calling getNumPrograms");
     int result =  instrumentList->size();
-    log("Exiting getNumPrograms");
+    LOGGER.info("Exiting getNumPrograms");
     return result;
 }
 
-const String MuseSoundsAudioProcesor::getProgramName (int index) {
+const String MuseSoundsAudioProcessor::getProgramName (int index) {
     MuseSamplerInstrument inst = instrumentList->at(index);
     return inst.instrumentPackageName + ": " + inst.instrumentName;
 }
 
-int MuseSoundsAudioProcesor::getCurrentProgram() {
-    log("Calling getCurrentProgram");
+int MuseSoundsAudioProcessor::getCurrentProgram() {
+    LOGGER.info("Calling getCurrentProgram");
     int result = 0;
-    log("Exiting getCurrentProgram");
+    LOGGER.info("Exiting getCurrentProgram");
     return result;
     
 }
-void MuseSoundsAudioProcesor::setCurrentProgram (int) {
+void MuseSoundsAudioProcessor::setCurrentProgram (int) {
     return;
 }
 
-void MuseSoundsAudioProcesor::changeProgramName (int, const String&) {
+void MuseSoundsAudioProcessor::changeProgramName (int, const String&) {
     return;
 }
 //state information
-void MuseSoundsAudioProcesor::getStateInformation (MemoryBlock&) {
+void MuseSoundsAudioProcessor::getStateInformation (MemoryBlock&) {
     return;
 }
-void MuseSoundsAudioProcesor::setStateInformation (const void*, int) {
+void MuseSoundsAudioProcessor::setStateInformation (const void*, int) {
     return;
 }
 
 //void MuseSoundsAudioProcesor::processBlock(juce::AudioBuffer<double>& buffer, MidiBuffer& midi) {
 //    return;
 //}
-void MuseSoundsAudioProcesor::processBlock (AudioBuffer<float>& buffer, MidiBuffer& midi) {
-    log("Calling processBlock");
+void MuseSoundsAudioProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer& midi) {
+    LOGGER.info("Calling processBlock");
     process(buffer, midi);
-    log("Existing processBlock");
+    LOGGER.info("Existing processBlock");
     return;
 }
 
-String MuseSoundsAudioProcesor::getInfo(String &header, MidiMessageMetadata &md) {
+String MuseSoundsAudioProcessor::getInfo(String &header, MidiMessageMetadata &md) {
     MidiMessage message = md.getMessage();
     String result = header + ": samplePosition=" + String(md.samplePosition) + ", timestamp=" + String(message.getTimeStamp());
     result += " Info:" + message.getDescription();
@@ -190,7 +182,7 @@ String MuseSoundsAudioProcesor::getInfo(String &header, MidiMessageMetadata &md)
 }
 
 template <typename Element>
-void MuseSoundsAudioProcesor::process (AudioBuffer<Element>& audioBufferToFill, MidiBuffer& midiMessages) {
+void MuseSoundsAudioProcessor::process (AudioBuffer<Element>& audioBufferToFill, MidiBuffer& midiMessages) {
     
     if (midiMessages.isEmpty()) {
         return;
@@ -203,19 +195,19 @@ void MuseSoundsAudioProcesor::process (AudioBuffer<Element>& audioBufferToFill, 
     if (head != nullptr) {
         Optional< juce::AudioPlayHead::PositionInfo> posInfo = head->getPosition();
         
-        Logger::getCurrentLogger()->writeToLog("NumEvents=" + String(numMidiEvents) + ", firstEventTime=" + String(firstEventTime) + ", lastEventTime=" + String(lastEventTime));
+        LOGGER.info("NumEvents=" + String(numMidiEvents) + ", firstEventTime=" + String(firstEventTime) + ", lastEventTime=" + String(lastEventTime));
         if (posInfo.hasValue()) {
             juce::AudioPlayHead::PositionInfo info = *posInfo;
             Optional<double> bpm = info.getBpm();
             
             if (bpm.hasValue()) {
-                Logger::getCurrentLogger()->writeToLog("BMP=" + String(*bpm));
+                LOGGER.info("BMP=" + String(*bpm));
                 
             }
             
             Optional<uint64_t> timeInSamples = info.getTimeInSamples();
             if (timeInSamples.hasValue()) {
-                Logger::getCurrentLogger()->writeToLog("Current Time In Samples=" + String(*timeInSamples));
+                LOGGER.info("Current Time In Samples=" + String(*timeInSamples));
             }
         }
     }
@@ -224,14 +216,14 @@ void MuseSoundsAudioProcesor::process (AudioBuffer<Element>& audioBufferToFill, 
     if (testIt != midiMessages.end()) {
         MidiMessageMetadata testMeta = *testIt;
         String testMessage = "TestMessage";
-        Logger::getCurrentLogger()->writeToLog(getInfo(testMessage, testMeta));
+        LOGGER.info(getInfo(testMessage, testMeta));
     }
     
     MidiBufferIterator firstIt = midiMessages.begin();
     if (firstIt != midiMessages.end()) {
         MidiMessageMetadata firstMeta = *firstIt;
         String firstMessage = "FirstMessage";
-        Logger::getCurrentLogger()->writeToLog(getInfo(firstMessage, firstMeta));
+        LOGGER.info(getInfo(firstMessage, firstMeta));
     }
     
     if (firstIt != midiMessages.end()) {
@@ -243,11 +235,11 @@ void MuseSoundsAudioProcesor::process (AudioBuffer<Element>& audioBufferToFill, 
         }
         
         String lastMessage = "LastMessage";
-        Logger::getCurrentLogger()->writeToLog(getInfo(lastMessage, lastMeta));
+        LOGGER.info(getInfo(lastMessage, lastMeta));
         
     }
 
-    Logger::getCurrentLogger()->writeToLog("Num Samples: " + String(audioBufferToFill.getNumSamples()));
+    LOGGER.info("Num Samples: " + String(audioBufferToFill.getNumSamples()));
 
 
     sampler.renderNextBlock (head, audioBufferToFill, midiMessages, 0, audioBufferToFill.getNumSamples());
@@ -266,5 +258,5 @@ juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
    resolver.init();
    MuseSamplerLibHandlerPtr handler =  resolver.getMuseSoundsLibPointer();
     std::shared_ptr<DefaultSamplerLib> lib = std::make_shared<DefaultSamplerLib>(handler);
-    return new MuseSoundsAudioProcesor(handler, lib);
+    return new MuseSoundsAudioProcessor(handler, lib);
 }
