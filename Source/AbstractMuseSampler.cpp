@@ -42,6 +42,7 @@ AbstractMuseSampler::~AbstractMuseSampler() {
             m_samplerLib->finalizeTrack(m_sampler, m_track);
             m_track = nullptr;
         }
+        m_samplerLib->setPlaying(m_sampler, false);
         m_samplerLib->clearScore(m_sampler);
         m_samplerLib->destroy(m_sampler);
         m_sampler = nullptr;
@@ -120,7 +121,7 @@ void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juc
 }
 
 inline void AbstractMuseSampler::renderSamples(juce::AudioBuffer<float> &outputAudio, int startSampleIncl, int endSampleExcl) {
-    return;
+
     m_samplerLib->finalizeTrack(m_sampler, m_track);
     
     ms_OutputBuffer bus;
@@ -235,7 +236,7 @@ void AbstractMuseSampler::onArticulationsChanged(const std::unordered_set<Articu
 
 
 void AbstractMuseSampler::setCurrentPlaybackSampleRate(int numChannels, int expectedSamplesPerBlock, double sampleRate) {
-    return;
+    //return;
     if (approximatelyEqual(sampleRate, m_sampleRate)) {
         return;
     }

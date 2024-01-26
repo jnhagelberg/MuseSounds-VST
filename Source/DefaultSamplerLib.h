@@ -10,11 +10,23 @@
 
 #include "ISamplerLib.h"
 #include "MuseSamplerInstrument.h"
+#include "MSELogger.h"
 
+//weak singleton
 class DefaultSamplerLib : public ISamplerLib {
 public:
-    DefaultSamplerLib(MuseSamplerLibHandlerPtr ptr);
-    virtual ~DefaultSamplerLib();
+   
+    static std::shared_ptr<DefaultSamplerLib> getInstance();
+    /**
+     * Singletons should not be cloneable.
+     */
+    DefaultSamplerLib(DefaultSamplerLib &other) = delete;
+    
+    /**
+     * Singletons should not be assignable.
+     */
+    void operator=(const DefaultSamplerLib &) = delete;
+    
     ms_Result process(ms_MuseSampler sampler, ms_OutputBuffer buffer, int nSamples) override;
     void destroy(ms_MuseSampler sampler) override;
     ms_MuseSampler create() override;
@@ -31,8 +43,16 @@ public:
     bool sustainOn(ms_MuseSampler, ms_Track track, long long timestamp) override;
     bool sustainOff(ms_MuseSampler, ms_Track track, long long timestamp) override;
     void setCurrentPosition(ms_MuseSampler sampler, long long sampless) override;
+    MuseSamplerLibHandlerPtr getLibHandlerPtr();
 private:
+    
     MuseSamplerLibHandlerPtr libPtr;
+    static std::shared_ptr<DefaultSamplerLib> m_instance2;
+    static std::weak_ptr<DefaultSamplerLib> m_instance;
+    //singleton constructor
+    DefaultSamplerLib();
+    virtual ~DefaultSamplerLib();
+    static MSELogger LOGGER;
 };
 
 #endif /* DefaultSamplerLib_hpp */

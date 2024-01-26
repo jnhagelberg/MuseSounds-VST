@@ -7,13 +7,55 @@
 
 #include "DefaultSamplerLib.h"
 #include "MuseSamplerResolver.h"
+#include "Utilities.h"
 
-DefaultSamplerLib::DefaultSamplerLib(MuseSamplerLibHandlerPtr ptr) : libPtr(ptr) {
+/* static */ MSELogger DefaultSamplerLib::LOGGER = MSELogger("DefaultSamplerLib", LogLevel::FINEST);
+/* static */ std::weak_ptr<DefaultSamplerLib> DefaultSamplerLib::m_instance;
+
+/* static */ std::shared_ptr<DefaultSamplerLib> DefaultSamplerLib::getInstance() {
+
+    static std::mutex mutex;
+    static bool hasInstance;
     
+    while (true) {
+       std::scoped_lock lk(mutex);
+
+       std::shared_ptr<DefaultSamplerLib> shared = m_instance.lock();
+        
+       if (shared) {
+           return shared;
+       }
+        
+       if (hasInstance) {
+           // allow deleters to make progress and try again
+           continue;
+       }
+
+       hasInstance = true;
+       shared.reset(new DefaultSamplerLib(), [](DefaultSamplerLib* ptr){
+           std::scoped_lock lk2(mutex);
+           delete ptr;
+           hasInstance = false;
+       });
+        
+       m_instance = shared;
+       return shared;
+   }
+}
+
+DefaultSamplerLib::DefaultSamplerLib() {
+    LOGGER.finest("Creating DefaultSamplerLib");
+    MuseSamplerResolver resolver;
+    resolver.init();
+    this->libPtr =  resolver.getMuseSoundsLibPointer();
 }
 
 DefaultSamplerLib::~DefaultSamplerLib() {
-    
+    LOGGER.finest("Destroying DefaultSamplerLib");
+}
+
+MuseSamplerLibHandlerPtr DefaultSamplerLib::getLibHandlerPtr() {
+    return libPtr;
 }
 
 ms_Result DefaultSamplerLib::process(ms_MuseSampler sampler, ms_OutputBuffer buffer, int nSamples) {
@@ -22,10 +64,14 @@ ms_Result DefaultSamplerLib::process(ms_MuseSampler sampler, ms_OutputBuffer buf
 
 void DefaultSamplerLib::destroy(ms_MuseSampler sampler) {
     libPtr->destroy(sampler);
+    LOGGER.finest("Destroyed ms_MuseSampler " + mse::int_to_hex(sampler));
 }
 
 ms_MuseSampler DefaultSamplerLib::create() {
-    return libPtr->create();
+
+    ms_MuseSampler result =  libPtr->create();
+    LOGGER.finest("Created ms_MuseSampler " + mse::int_to_hex(result));
+    return result;
 }
 
 void DefaultSamplerLib::clearScore(ms_MuseSampler sampler) {
@@ -61,7 +107,9 @@ void DefaultSamplerLib::clearTrack(ms_MuseSampler sampler, ms_Track track) {
 }
 
 ms_Track DefaultSamplerLib::addTrack(ms_MuseSampler sampler, int instrumentId) {
-    return libPtr->addTrack(sampler, instrumentId);
+    ms_Track result = libPtr->addTrack(sampler, instrumentId);
+    LOGGER.finest("Created ms_Track " + mse::int_to_hex(result));
+    return result;
 }
 
 bool DefaultSamplerLib::sustainOn(ms_MuseSampler sampler, ms_Track track, long long timestamp) {

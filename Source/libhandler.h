@@ -26,6 +26,7 @@
 #include <memory>
 #include <cstring>
 #include <stdio.h>
+#include "MSELogger.h"
 
 #include "version.h"
 //#ifdef USE_MUSESAMPLER_SRC
@@ -177,6 +178,7 @@ struct MuseSamplerLibHandler
 #else
 struct MuseSamplerLibHandler
 {
+    MSELogger logger = MSELogger("MuseSamplerLibHandler", LogLevel::FINEST);
     ms_init initLib = nullptr;
     ms_disable_reverb disableReverb = nullptr;
     ms_get_version_major getVersionMajor = nullptr;
@@ -254,6 +256,7 @@ public:
 
     MuseSamplerLibHandler(const juce::File& path)
     {
+        logger.finest("Entering MuseSamplerLibHandler constructor");
         // The specific versions supported, based on known functions/etc:
         const Version minimumSupported{ 0, 2, 2 };
         constexpr int maximumMajorVersion = 0;
@@ -480,11 +483,13 @@ public:
 
     ~MuseSamplerLibHandler()
     {
+        logger.finest("Destructor called");
+
         if (!m_lib) {
             return;
         }
-
-        closeLib(m_lib);
+        logger.finest("Destroying MuseSamplerLibHandler");
+       // closeLib(m_lib);
     }
 
     bool isValid() const

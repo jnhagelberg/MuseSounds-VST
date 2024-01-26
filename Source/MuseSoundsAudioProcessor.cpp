@@ -365,10 +365,7 @@ void MuseSoundsAudioProcessor::SelectedInstrumentChangedListener::parameterChang
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
    
-    MuseSamplerResolver resolver;
-    resolver.init();
-    MuseSamplerLibHandlerPtr handler =  resolver.getMuseSoundsLibPointer();
-    std::shared_ptr<DefaultSamplerLib> samplerLib = std::make_shared<DefaultSamplerLib>(handler);
+    std::shared_ptr<DefaultSamplerLib> samplerLib = DefaultSamplerLib::getInstance();
     //std::shared_ptr<MockSamplerLib> samplerLib = std::make_shared<MockSamplerLib>();
     return new MuseSoundsAudioProcessor(samplerLib);
 }

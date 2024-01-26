@@ -29,20 +29,13 @@ public:
     AudioDeviceManager audioDeviceManager;
     MuseSoundsAudioSource synthAudioSource;
     AudioSourcePlayer audioSourcePlayer;
-
-    static MuseSamplerLibHandlerPtr createPtr() {
-        MuseSamplerResolver resolver;
-        resolver.init();
-        return resolver.getMuseSoundsLibPointer();
-    }
     
     SoundConfiguration() :
-    libPtr(createPtr()),
-    samplerLibPtr(std::make_shared<DefaultSamplerLib>(libPtr)),
-    synthAudioSource(samplerLibPtr) {
+    libPtr(DefaultSamplerLib::getInstance()->getLibHandlerPtr()),
+    samplerLibPtr(DefaultSamplerLib::getInstance()),
+    synthAudioSource(DefaultSamplerLib::getInstance()) {
         audioDeviceManager.initialise (0, 2, nullptr, true, {}, nullptr);
         audioSourcePlayer.setSource (&synthAudioSource);
-   
         MidiInputCallback *cb = synthAudioSource.getMidiCollector();
         audioDeviceManager.addMidiInputDeviceCallback ({}, cb);
     }
