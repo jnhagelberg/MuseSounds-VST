@@ -11,6 +11,8 @@
 
 #include "MuseSoundsAudioProcessor.h"
 #include "MockSamplerLib.h"
+#include "DefaultSamplerLib.h"
+
 class MuseSoundsAudioProcessorTest  : public juce::UnitTest
 {
 public:
@@ -27,6 +29,12 @@ public:
         
         this->beginTest ("testCreateProcessor");
         testCreateProcessor();
+        
+        this->beginTest ("testCreateAndInitializeTwoProcessors");
+        testCreateAndInitializeTwoProcessors();
+        
+        this->beginTest ("testUsingSameLibInstance");
+        testUsingSameLibInstance();
         
         this->beginTest("Test set sample rate multiple times");
         testSetSampleRateMultipleTimes();
@@ -65,6 +73,29 @@ public:
             delete current;
         }
     }
+    
+    void testUsingSameLibInstance() {
+       
+        std::shared_ptr<DefaultSamplerLib> lib = DefaultSamplerLib::getInstance();
+        MuseSoundsAudioProcessor * processor1 = new MuseSoundsAudioProcessor(lib);
+        MuseSoundsAudioProcessor * processor2 = new MuseSoundsAudioProcessor(lib);
+        
+        processor1->prepareToPlay(48000, 4096);
+        processor2->prepareToPlay(48000, 4096);
+        
+        delete processor1;
+        delete processor2;
+    }
+ 
+    void testCreateAndInitializeTwoProcessors() {
+        MuseSoundsAudioProcessor * processor1 = dynamic_cast<MuseSoundsAudioProcessor *>(createPluginFilter());
+        MuseSoundsAudioProcessor * processor2 = dynamic_cast<MuseSoundsAudioProcessor *>(createPluginFilter());
+        processor1->prepareToPlay(48000, 4096);
+        processor2->prepareToPlay(48000, 4096);
+        delete processor1;
+        delete processor2;
+    }
+    
     
     void testSetSampleRateMultipleTimes() {
         MuseSoundsAudioProcessor * processor = dynamic_cast<MuseSoundsAudioProcessor *>(createPluginFilter());

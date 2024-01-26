@@ -16,9 +16,11 @@
 #include "ISamplerLib.h"
 #include "ArticulationType.h"
 #include "MSELogger.h"
+#include "RenderMode.h"
 
 class AbstractMuseSampler : public InstrumentChangeListener {
 public:
+    
     AbstractMuseSampler(std::shared_ptr<ISamplerLib> lib);
     virtual ~AbstractMuseSampler() override;
     using samples_t = uint64_t;
@@ -33,10 +35,13 @@ public:
     int getSelectedInstrumentId() const;
     void setArticulationEnabled(Articulation articulation, bool enabled);
     bool isArticulationEnabled(Articulation articulation) const;
+    void setRenderMode(RenderMode renderMode);
+    
+
 protected:
     template<class T>
     void renderNextBlockInternal(const AudioPlayHead* playbackHead, juce::AudioBuffer<T> &outputAudio, const juce::MidiBuffer &inputMidi, int bufferStartSample, int numSamplesToAdd);
-                                 
+    void destroyCurrentSampler();
     virtual void handleMidiNoteOnNoteOff(const int sampleNumber, const juce::MidiMessage & message) = 0;
     virtual void handleSustainOnEvent(const int sampleNumber) = 0;
     virtual void handleSustainOffEvent(const int sampleNumber) = 0;
@@ -57,6 +62,8 @@ protected:
     static constexpr int RENDER_STEP = 512;
     static constexpr int AUDIO_CHANNELS_COUNT = 2;
     int m_currentInstrumentId = -1;
+    RenderMode m_renderMode = RenderMode::OFFLINE;
+    bool m_offlineModeStarted = false;
     ms_NoteArticulation m_selectedArticulations = ms_NoteArticulation_None;
 
     double m_beatsPerMinute = 80.0; //default until MIDI tempo received
@@ -66,7 +73,6 @@ protected:
     int m_timesig_denominator = 4;
     bool m_samplerInitialized=false;
     void setupTrack();
-
 
     static MSELogger LOGGER;
     

@@ -489,7 +489,7 @@ public:
             return;
         }
         logger.finest("Destroying MuseSamplerLibHandler");
-       // closeLib(m_lib);
+//        closeLib(m_lib);
     }
 
     bool isValid() const

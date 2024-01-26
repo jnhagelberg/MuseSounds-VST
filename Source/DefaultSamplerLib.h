@@ -28,8 +28,12 @@ public:
     void operator=(const DefaultSamplerLib &) = delete;
     
     ms_Result process(ms_MuseSampler sampler, ms_OutputBuffer buffer, int nSamples) override;
+    ms_Result processOffline(ms_MuseSampler sampler, ms_OutputBuffer buffer) override;
+    ms_Result startOfflineMode(ms_MuseSampler ms, double sample_rate) override;
+    ms_Result stopOfflineMode(ms_MuseSampler ms) override;
     void destroy(ms_MuseSampler sampler) override;
     ms_MuseSampler create() override;
+    
     void clearScore(ms_MuseSampler sampler) override;
     bool startAuditionNote(ms_MuseSampler sampler, ms_Track track, ms_AuditionStartNoteEvent_2 &event) override;
     ms_Result stopAuditionNote(ms_MuseSampler sampler, ms_Track track, ms_AuditionStopNoteEvent &event) override;

@@ -15,8 +15,15 @@ class ISamplerLib {
 public:
     virtual ms_Result process(ms_MuseSampler sampler, ms_OutputBuffer buffer, int nSamples) = 0;
     
+
+    virtual ms_Result processOffline(ms_MuseSampler sampler, ms_OutputBuffer buffer) = 0;
+
     virtual void destroy(ms_MuseSampler sampler) = 0;
-    
+
+    virtual ms_Result startOfflineMode(ms_MuseSampler ms, double sample_rate) = 0;
+
+    virtual ms_Result stopOfflineMode(ms_MuseSampler ms) = 0;
+
     virtual ms_MuseSampler create() = 0;
     
     virtual void clearScore(ms_MuseSampler sampler) = 0;
@@ -43,6 +50,8 @@ public:
     
     virtual ms_Track addTrack(ms_MuseSampler sampler, int instrumentId) = 0;
     
+    
+
     /**
      *  Reads the list of available instruments from the MuseSounds library
      */

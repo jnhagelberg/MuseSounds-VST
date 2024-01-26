@@ -58,8 +58,22 @@ MuseSamplerLibHandlerPtr DefaultSamplerLib::getLibHandlerPtr() {
     return libPtr;
 }
 
+ms_Result DefaultSamplerLib::startOfflineMode(ms_MuseSampler sampler, double sampleRate) {
+    return libPtr->startOfflineMode(sampler, sampleRate);
+}
+
+ms_Result DefaultSamplerLib::stopOfflineMode(ms_MuseSampler sampler) {
+    return libPtr->stopOfflineMode(sampler);
+}
+
+ms_Result DefaultSamplerLib::processOffline(ms_MuseSampler sampler, ms_OutputBuffer buffer) {
+    return libPtr->processOffline(sampler, buffer);
+}
+
 ms_Result DefaultSamplerLib::process(ms_MuseSampler sampler, ms_OutputBuffer buffer, int nSamples) {
     return libPtr->process(sampler, buffer, nSamples);
+    
+    
 }
 
 void DefaultSamplerLib::destroy(ms_MuseSampler sampler) {

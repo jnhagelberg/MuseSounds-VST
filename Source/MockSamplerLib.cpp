@@ -27,9 +27,23 @@ ms_Result MockSamplerLib::process(ms_MuseSampler, ms_OutputBuffer buffer, int nS
     return ms_Result_OK;
 }
 
+ms_Result MockSamplerLib::processOffline(ms_MuseSampler sampler, ms_OutputBuffer buffer) {
+    return ms_Result_OK;
+}
+
+ms_Result MockSamplerLib::startOfflineMode(ms_MuseSampler sampler, double sampleRate) {
+    return ms_Result_OK;
+}
+
+ms_Result MockSamplerLib::stopOfflineMode(ms_MuseSampler sampler) {
+    return ms_Result_OK;
+}
+
 void MockSamplerLib::destroy(ms_MuseSampler) {
     
 }
+
+
 
 ms_MuseSampler MockSamplerLib::create() {
     return sampler;

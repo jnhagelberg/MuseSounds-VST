@@ -33,6 +33,10 @@ AbstractMuseSampler::AbstractMuseSampler(std::shared_ptr<ISamplerLib> lib) {
 AbstractMuseSampler::~AbstractMuseSampler() {
 
     LOGGER.fine("Destroying sampler: " + mse::int_to_hex(this));
+    destroyCurrentSampler();
+}
+
+void AbstractMuseSampler::destroyCurrentSampler() {
     if (!m_samplerLib) {
         return;
     }
@@ -49,6 +53,19 @@ AbstractMuseSampler::~AbstractMuseSampler() {
     }
 }
 
+void AbstractMuseSampler::setRenderMode(RenderMode mode) {
+    
+    m_renderMode = mode;
+    
+    if (! m_sampler || ! m_samplerLib) {
+        return;
+    }
+    
+    if (mode != RenderMode::OFFLINE && m_offlineModeStarted) {
+        m_samplerLib->stopOfflineMode(m_sampler);
+        m_offlineModeStarted = false;
+    }
+}
 
 void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juce::AudioBuffer<float> &outputAudio, const juce::MidiBuffer &inputMidi, int numSamplesToAdd) {
     
@@ -139,9 +156,17 @@ inline void AbstractMuseSampler::renderSamples(juce::AudioBuffer<float> &outputA
     int numSamples = endSampleExcl - startSampleIncl;
     bus._channels = buffer;
     bus._num_data_pts = numSamples;
-    if (m_samplerLib->process(m_sampler, bus, numSamples) != ms_Result_OK) {
-        LOGGER.error("Unable to process samples");
-        return ;
+    if (m_renderMode == RenderMode::REALTIME) {
+        if (m_samplerLib->process(m_sampler, bus, numSamples) != ms_Result_OK) {
+            LOGGER.error("Unable to process samples");
+            return ;
+        }
+    }
+    else {
+        if (m_samplerLib->processOffline(m_sampler, bus) != ms_Result_OK) {
+            LOGGER.error("Unable to process samples");
+            return ;
+        }
     }
 }
 
@@ -242,14 +267,17 @@ void AbstractMuseSampler::setCurrentPlaybackSampleRate(int numChannels, int expe
     }
     LOGGER.fine("Setting sample rate to " + String(sampleRate));
     
+    if(m_sampler != nullptr) {
+        destroyCurrentSampler();
+    }
     m_currentPosition = 0;
 
     m_sampleRate = sampleRate;
     LOGGER.info("Num Channels=" + String(numChannels));
     LOGGER.info("expectedSamplesPerBlock=" + String(expectedSamplesPerBlock));
     LOGGER.info("sampleRate=" + String(sampleRate));
- 
-    if (m_sampler == nullptr) {
+    
+//    if (m_sampler == nullptr) {
         //creating multiple samplers causes random segv errors when closing
         //the library
         m_sampler = m_samplerLib->create();
@@ -259,11 +287,15 @@ void AbstractMuseSampler::setCurrentPlaybackSampleRate(int numChannels, int expe
         } else {
             LOGGER.fine("Successfully initialized sampler using sample rate " + String(sampleRate));
         }
-    }
+  //  }
     m_samplerLib->setPlaying(m_sampler, true);
     m_samplerLib->setCurrentPosition(m_sampler, 0);
     
-
+    if (m_renderMode == RenderMode::OFFLINE) {
+        m_samplerLib->startOfflineMode(m_sampler, m_sampleRate);
+        m_offlineModeStarted = true;
+    }
+    
     //we have created a new sampler.  If there was a track before it
     //is now invalid.
     if(m_currentInstrumentId >= 0) {

@@ -51,6 +51,9 @@ public:
     void onInstrumentChanged (const MuseSamplerInstrument &newInst) override;
     
     void onArticulationsChanged(const std::unordered_set<Articulation> &articulations) override;
+    
+    //called by host when real time status changes
+    void setNonRealtime (bool isNonRealtime) noexcept override;
 private:
     friend class ArticulationChangedListener;
     friend class SelectedInstrumentChangedListener;
