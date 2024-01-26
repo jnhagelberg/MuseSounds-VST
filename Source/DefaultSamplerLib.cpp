@@ -8,12 +8,47 @@
 #include "DefaultSamplerLib.h"
 #include "MuseSamplerResolver.h"
 
-DefaultSamplerLib::DefaultSamplerLib(MuseSamplerLibHandlerPtr ptr) : libPtr(ptr) {
-    
+/* static */ std::weak_ptr<DefaultSamplerLib> DefaultSamplerLib::m_instance;
+
+/* static */std::shared_ptr<DefaultSamplerLib> DefaultSamplerLib::getInstance() {
+    static std::mutex mutex;
+    static bool hasInstance;
+       while (true) {
+           std::scoped_lock lk(mutex);
+
+           std::shared_ptr<DefaultSamplerLib> shared = m_instance.lock();
+           if (shared) {
+               return shared;
+           }
+           if (hasInstance) {
+               // allow deleters to make progress and try again
+               continue;
+           }
+
+           hasInstance = true;
+           shared.reset(new DefaultSamplerLib(), [](DefaultSamplerLib* ptr){
+               std::scoped_lock lk2(mutex);
+               delete ptr;
+               hasInstance = false;
+           });
+           m_instance = shared;
+           return shared;
+       }
+}
+
+
+DefaultSamplerLib::DefaultSamplerLib() {
+    MuseSamplerResolver resolver;
+    resolver.init();
+    this->libPtr =  resolver.getMuseSoundsLibPointer();
 }
 
 DefaultSamplerLib::~DefaultSamplerLib() {
     
+}
+
+MuseSamplerLibHandlerPtr DefaultSamplerLib::getLibHandlerPtr() {
+    return libPtr;
 }
 
 ms_Result DefaultSamplerLib::process(ms_MuseSampler sampler, ms_OutputBuffer buffer, int nSamples) {

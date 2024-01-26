@@ -18,13 +18,16 @@
 
 #include "AbstractMuseSampler.h"
 
+/*static*/ MSELogger AbstractMuseSampler::LOGGER = MSELogger("AbstractMuseSampler", LogLevel::FINEST);
+
 AbstractMuseSampler::AbstractMuseSampler(MuseSamplerLibHandlerPtr rawLib, std::shared_ptr<ISamplerLib> lib) {
+    LOGGER.info("Calling constructor");
     m_rawSamplerLib = rawLib;
     m_samplerLib = lib;
-    m_sampler = m_rawSamplerLib->create();
+    
 }
 void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juce::AudioBuffer<float> &outputAudio, const juce::MidiBuffer &inputMidi, int bufferStartSample, int numSamplesToAdd) {
-  
+    
     // must set the sample rate before using this!
     jassert (! exactlyEqual (m_sampleRate, 0.0));
     jassert(m_rawSamplerLib != nullptr);
@@ -115,15 +118,20 @@ void AbstractMuseSampler::handleMidiEvent (const AudioPlayHead* playbackHead, co
 
 AbstractMuseSampler::~AbstractMuseSampler()
 {
+    LOGGER.info("Destructor called");
     if (!m_rawSamplerLib || !m_sampler) {
         return;
     }
-
+    LOGGER.info("Destroying sampler");
     m_rawSamplerLib->destroy(m_sampler);
+    m_sampler = nullptr;
 }
 
 void AbstractMuseSampler::onInstrumentChanged(const MuseSamplerInstrument& instrument) {
    
+    if (m_sampler == nullptr) {
+        return;
+    }
     if (m_track != nullptr) {
         if (instrument.instrumentId == m_currentInstrumentId) {
             return;
@@ -137,7 +145,6 @@ void AbstractMuseSampler::onInstrumentChanged(const MuseSamplerInstrument& instr
 
     ms_Track newTrack = m_rawSamplerLib->addTrack(m_sampler, m_currentInstrumentId);
     m_track = newTrack;
-    int i = 10;
 }
 
 
@@ -150,19 +157,26 @@ void AbstractMuseSampler::onArticulationsChanged(const std::unordered_set<Articu
 }
 
 void AbstractMuseSampler::setCurrentPlaybackSampleRate(double sampleRate) {
+    
+    LOGGER.finest("Entering setCurrentPlaybackSampleRate");
     if (approximatelyEqual(sampleRate, m_sampleRate)) {
         return;
     }
     
+//    if (m_sampler == nullptr) {
+//        return;
+//    }
+//    
     m_sampleRate = sampleRate;
     
-    if (!m_samplerInitialized) {
-        
-        if (m_rawSamplerLib->initSampler(m_sampler, m_sampleRate, RENDER_STEP, AUDIO_CHANNELS_COUNT) != ms_Result_OK) {
-            std::cerr << "Unable to init MuseSampler" << "\n";
+   if (!m_samplerInitialized) {
+        m_sampler = m_rawSamplerLib->create();
+        m_rawSamplerLib->initLib();
+        if (m_rawSamplerLib->initSampler(m_sampler, 44100.0, 512, 2) != ms_Result_OK) {
+            LOGGER.error("Unable to init MuseSampler");
             return;
         } else {
-            std::cerr << "Successfully initialized sampler" << "\n";
+            LOGGER.info("MuseSampler successfullu initialized using sample rate " + String(sampleRate));
         }
         m_rawSamplerLib->setPlaying(m_sampler, true);
         setBufferSize(m_bufferSize);
@@ -172,7 +186,9 @@ void AbstractMuseSampler::setCurrentPlaybackSampleRate(double sampleRate) {
         m_internalBuffer[1] = m_rightChannel.data();
         m_bus._channels = m_internalBuffer.data();
         m_samplerInitialized = true;
-    }
+   }
+    LOGGER.finest("Exiting setCurrentPlaybackSampleRate");
+
 }
 
 void AbstractMuseSampler::setBufferSize(int size) {
@@ -182,8 +198,7 @@ void AbstractMuseSampler::setBufferSize(int size) {
     m_bus._num_data_pts = size;
 }
 
-void AbstractMuseSampler::extractOutputSamples(int startSample, int samples, AudioBuffer<float> &outputAudio)
-{
+void AbstractMuseSampler::extractOutputSamples(int startSample, int samples, AudioBuffer<float> &outputAudio) {
     bool isMono = outputAudio.getNumChannels() == 1;
     
     //TBD - might be able to support double precision processing

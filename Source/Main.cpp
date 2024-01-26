@@ -75,8 +75,8 @@ public:
         std::vector<const Articulation> arts;
         MuseSamplerResolver resolver;
         resolver.init();
-        MuseSamplerLibHandlerPtr handler =  resolver.getMuseSoundsLibPointer();
-         std::shared_ptr<DefaultSamplerLib> lib = std::make_shared<DefaultSamplerLib>(handler);
+        MuseSamplerLibHandlerPtr handler = resolver.getMuseSoundsLibPointer();
+        std::shared_ptr<DefaultSamplerLib> lib = DefaultSamplerLib::getInstance();
         soundConfig = std::make_shared<SoundConfiguration>(handler, lib);
         MuseSoundsExplorerWindow * window = new MuseSoundsExplorerWindow(selectedInst, arts, soundConfig->samplerLibPtr, soundConfig->synthAudioSource.getKeyboardState());
         

@@ -65,6 +65,7 @@ inline juce::String int_to_hex( T i )
 }
 
 
+
 //==============================================================================
 #if JUCE_MODULE_AVAILABLE_juce_gui_extra
 inline CodeEditorComponent::ColourScheme getDarkCodeEditorColourScheme()

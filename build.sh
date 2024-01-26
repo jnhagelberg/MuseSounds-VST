@@ -16,9 +16,15 @@ cmake -B cmake-build
 #rm -rf /Users/jeff/Library/Audio/Plug-Ins/Components/MuseSounds.component
 #rm -rf /Users/jeff/Library/Audio/Plug-Ins/VST3/MuseSounds.vst3
 cmake --build cmake-build --target MuseSoundsPlugin_AU
+code=$?
+if [ $code -ne 0 ]; then
+   echo "Build failed"
+   exit;
+fi
 
 
 #Validation
+auval -al
 auval -v aumu Muse JefH
 auval -v aumu Muse JefH
 auval -v aumu Muse JefH

@@ -6,7 +6,7 @@
 //
 
 #include "MSELogger.h"
-
+#include "Utilities.h"
 
 /* static */ const String MSELogger::ERROR = "ERROR";
 /* static */ const String MSELogger::FINEST = "FINEST";
@@ -48,12 +48,16 @@
 
 void MSERootLogger::logUnconditionally(const String& level, const String& message) {
     Time now = Time::getCurrentTime();
-    String formatted = "[" + now.toISO8601(true) + "][" + level + "] " + message;
+    juce::Thread* thr = juce::Thread::getCurrentThread();
+    String threadName = thr == nullptr ? "Unknown" : thr->getThreadName();
+    std::thread::id threadId = std::this_thread::get_id();
+    String thrId = mse::int_to_hex(juce::Thread::getCurrentThreadId());
+    String formatted = "[" + now.toISO8601(true) + "][Thread " + thrId + ":" + threadName+ "][" + level + "] " + message;
     m_logger.logMessage(formatted);
 }
 
 MSERootLogger::MSERootLogger() :
-    logFile("/tmp/muses-sounds.log"),
+    logFile("/tmp/muse-sounds.log"),
     m_logger(logFile,"") {
 }
 

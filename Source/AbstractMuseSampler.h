@@ -14,6 +14,7 @@
 #include "MuseSamplerInstrument.h"
 #include "InstrumentChangeListener.h"
 #include "ISamplerLib.h"
+#include "MSELogger.h"
 
 class AbstractMuseSampler : public InstrumentChangeListener {
 public:
@@ -53,6 +54,8 @@ protected:
     int m_timesig_numerator = 4;
     int m_timesig_denominator = 4;
     bool m_samplerInitialized=false;
+    
+    static MSELogger LOGGER;
 };
 
 #endif /* AbstractMuseSampler_h */

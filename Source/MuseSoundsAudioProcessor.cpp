@@ -38,7 +38,7 @@ MuseSoundsAudioProcessor::MuseSoundsAudioProcessor(MuseSamplerLibHandlerPtr libP
 
 void MuseSoundsAudioProcessor::prepareToPlay (double sampleRate, int) {
     LOGGER.finest("Entering prepareToPlay");
-//    sampler.setCurrentPlaybackSampleRate(sampleRate);
+    sampler.setCurrentPlaybackSampleRate(sampleRate);
     LOGGER.finest("Exiting prepareToPlay");
 }
 
@@ -253,10 +253,7 @@ void MuseSoundsAudioProcessor::process (AudioBuffer<Element>& audioBufferToFill,
 //Entry point for the Plugin
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
-   
-   MuseSamplerResolver resolver;
-   resolver.init();
-   MuseSamplerLibHandlerPtr handler =  resolver.getMuseSoundsLibPointer();
-    std::shared_ptr<DefaultSamplerLib> lib = std::make_shared<DefaultSamplerLib>(handler);
-    return new MuseSoundsAudioProcessor(handler, lib);
+
+    std::shared_ptr<DefaultSamplerLib> lib = DefaultSamplerLib::getInstance();
+    return new MuseSoundsAudioProcessor(lib->getLibHandlerPtr(), lib);
 }
