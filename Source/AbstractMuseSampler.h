@@ -62,7 +62,7 @@ protected:
     static constexpr int RENDER_STEP = 512;
     static constexpr int AUDIO_CHANNELS_COUNT = 2;
     int m_currentInstrumentId = -1;
-    RenderMode m_renderMode = RenderMode::OFFLINE;
+    RenderMode m_renderMode = RenderMode::REALTIME;
     bool m_offlineModeStarted = false;
     ms_NoteArticulation m_selectedArticulations = ms_NoteArticulation_None;
 

@@ -156,15 +156,15 @@ inline void AbstractMuseSampler::renderSamples(juce::AudioBuffer<float> &outputA
     int numSamples = endSampleExcl - startSampleIncl;
     bus._channels = buffer;
     bus._num_data_pts = numSamples;
-    if (m_renderMode == RenderMode::REALTIME) {
+   if (m_renderMode == RenderMode::REALTIME) {
         if (m_samplerLib->process(m_sampler, bus, numSamples) != ms_Result_OK) {
-            LOGGER.error("Unable to process samples");
+            LOGGER.error("Unable to process realtime samples");
             return ;
         }
     }
     else {
         if (m_samplerLib->processOffline(m_sampler, bus) != ms_Result_OK) {
-            LOGGER.error("Unable to process samples");
+            LOGGER.error("Unable to process offline samples");
             return ;
         }
     }
@@ -277,17 +277,15 @@ void AbstractMuseSampler::setCurrentPlaybackSampleRate(int numChannels, int expe
     LOGGER.info("expectedSamplesPerBlock=" + String(expectedSamplesPerBlock));
     LOGGER.info("sampleRate=" + String(sampleRate));
     
-//    if (m_sampler == nullptr) {
-        //creating multiple samplers causes random segv errors when closing
-        //the library
-        m_sampler = m_samplerLib->create();
-        if (m_samplerLib->initSampler(m_sampler, m_sampleRate, expectedSamplesPerBlock, numChannels) != ms_Result_OK) {
-            LOGGER.error("Unable to init MuseSampler");
-            return;
-        } else {
-            LOGGER.fine("Successfully initialized sampler using sample rate " + String(sampleRate));
-        }
-  //  }
+
+    m_sampler = m_samplerLib->create();
+    if (m_samplerLib->initSampler(m_sampler, m_sampleRate, expectedSamplesPerBlock, numChannels) != ms_Result_OK) {
+        LOGGER.error("Unable to init MuseSampler");
+        return;
+    } else {
+        LOGGER.fine("Successfully initialized sampler using sample rate " + String(sampleRate));
+    }
+
     m_samplerLib->setPlaying(m_sampler, true);
     m_samplerLib->setCurrentPosition(m_sampler, 0);
     
