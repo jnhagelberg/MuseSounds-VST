@@ -208,7 +208,7 @@ inline void AbstractMuseSampler::renderSamples(juce::AudioBuffer<float> &outputA
     m_internalBuffer[0] = m_leftChannel.data();
     m_internalBuffer[1] = m_rightChannel.data();
     
-    if (m_samplerLib->process(m_sampler, bus, m_samplesProcessed + startSampleIncl) != ms_Result_OK) {
+    if (m_samplerLib->process(m_sampler, bus, m_currentPosition + startSampleIncl) != ms_Result_OK) {
         LOGGER.error("Unable to process realtime samples");
         return ;
     }
@@ -220,6 +220,7 @@ inline void AbstractMuseSampler::renderSamples(juce::AudioBuffer<float> &outputA
         for (int audioChannelIndex = 0; audioChannelIndex < bus._num_channels; ++audioChannelIndex) {
             float sample = bus._channels[audioChannelIndex][sampleIndex];
             outputAudio.setSample(audioChannelIndex, sampleIndex + startSampleIncl, sample);
+            LOGGER.info("Channel " + String(audioChannelIndex) + " Sample " + String(sampleIndex) + ": " + String(sample));
         }
     }
 //    if (nChannels > 0) {
