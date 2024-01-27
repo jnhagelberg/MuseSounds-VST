@@ -144,6 +144,7 @@ void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juc
             Optional<int64_t> optTimeInSamples = position.getTimeInSamples();
             if (optTimeInSamples.hasValue()) {
                 currentTimeInSamples = *optTimeInSamples;
+                LOGGER.info("Current Time in Samples= " + String(currentTimeInSamples));
             }
         }
         if (! inputMidi.isEmpty() && currentTimeInSamples >= 0 && std::abs(currentTimeInSamples - m_currentPosition) > 30) {
@@ -157,10 +158,13 @@ void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juc
 //    if (m_renderMode == RenderMode::OFFLINE) {
 //        m_samplerLib->setCurrentPosition(m_sampler, m_currentPosition);
 //    }
-    LOGGER.info("Adding " + String(inputMidi.getNumEvents()) + " from " + String(inputMidi.getFirstEventTime()) + " to " + String(inputMidi.getLastEventTime()));
+    if (inputMidi.getNumEvents() > 0) {
+        LOGGER.info("Adding " + String(inputMidi.getNumEvents()) + " events from " + String(inputMidi.getFirstEventTime()) + " to " + String(inputMidi.getLastEventTime()));
+    }
     renderEventsAtCurrentTime(outputAudio, inputMidi, numSamplesToAdd);
     //renderEventsAtCorrectTimes(outputAudio, inputMidi, numSamplesToAdd);
 
+    m_samplesProcessed += numSamplesToAdd;
     if(currentTimeInSamples >= 0) {
         m_currentPosition = currentTimeInSamples + numSamplesToAdd;
     }
@@ -181,19 +185,57 @@ inline void AbstractMuseSampler::renderSamples(juce::AudioBuffer<float> &outputA
     }
     
     bus._num_channels = nChannels;
-    float* buffer[2]; //we support at most 2 channels
-    for(int i = 0; i < nChannels; i++) {
-        buffer[i] = outputAudio.getWritePointer(i) + startSampleIncl;
-    }
+   // float* buffer[2]; //we support at most 2 channels
+   // for(int i = 0; i < nChannels; i++) {
+   //     buffer[i] = outputAudio.getWritePointer(i, startSampleIncl);
+    //}
     int numSamples = endSampleExcl - startSampleIncl;
-    bus._channels = buffer;
+    //bus._channels = buffer;
     bus._num_data_pts = numSamples;
-    LOGGER.info("Rendering samples [" + String(m_currentPosition + startSampleIncl) + "," + String(m_currentPosition + endSampleExcl) + ")");
+    LOGGER.info("Rendering " + String(numSamples) + " samples : [" + String(m_currentPosition + startSampleIncl) + "," + String(m_currentPosition + endSampleExcl) + ") at position " + String(m_samplesProcessed + startSampleIncl));
+    LOGGER.info("Buffer size = " + String(outputAudio.getNumSamples()) + ".  Channels=" + String(outputAudio.getNumChannels()));
 //   if (m_renderMode == RenderMode::REALTIME) {
-        if (m_samplerLib->process(m_sampler, bus, m_currentPosition + startSampleIncl) != ms_Result_OK) {
-            LOGGER.error("Unable to process realtime samples");
-            return ;
+    
+
+    std::vector<float> m_leftChannel;
+    std::vector<float> m_rightChannel;
+    m_leftChannel.resize(numSamples);
+    m_rightChannel.resize(numSamples);
+    std::array<float*, 2> m_internalBuffer;
+    
+    bus._channels = m_internalBuffer.data();
+
+    m_internalBuffer[0] = m_leftChannel.data();
+    m_internalBuffer[1] = m_rightChannel.data();
+    
+    if (m_samplerLib->process(m_sampler, bus, m_samplesProcessed + startSampleIncl) != ms_Result_OK) {
+        LOGGER.error("Unable to process realtime samples");
+        return ;
+    }
+    
+    //extract output samples
+    for (int sampleIndex = 0; sampleIndex < numSamples; ++sampleIndex) {
+        //int offset = sampleIndex * m_bus._num_channels;
+
+        for (int audioChannelIndex = 0; audioChannelIndex < bus._num_channels; ++audioChannelIndex) {
+            float sample = bus._channels[audioChannelIndex][sampleIndex];
+            outputAudio.setSample(audioChannelIndex, sampleIndex + startSampleIncl, sample);
         }
+    }
+//    if (nChannels > 0) {
+//        for(int i = 0; i < numSamples; i++) {
+//            // LOGGER.info("Sample " + String(i) + ": " + String(buffer[0][i]));
+//            int idx = startSampleIncl + i;
+//            if (idx < outputAudio.getNumSamples()) {
+//                float sample = outputAudio.getSample(0 , idx);
+//                LOGGER.info("Sample " + String(i) + ": " + String(sample));
+//            }
+//            else {
+//                LOGGER.error("Invalid index: " + String(i));
+//            }
+//        }
+//    }
+    
 //    }
 //    else {
 //        if (m_samplerLib->processOffline(m_sampler, bus) != ms_Result_OK) {
@@ -324,7 +366,7 @@ void AbstractMuseSampler::setCurrentPlaybackSampleRate(int numChannels, int maxS
 
     m_samplerLib->setPlaying(m_sampler, true);
     m_samplerLib->setCurrentPosition(m_sampler, 0);
-    
+    m_samplesProcessed = 0;
 //    if (m_renderMode == RenderMode::OFFLINE) {
 //        m_samplerLib->startOfflineMode(m_sampler, m_sampleRate);
 //        m_offlineModeStarted = true;

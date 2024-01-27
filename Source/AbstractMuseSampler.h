@@ -70,7 +70,7 @@ protected:
 
     double m_beatsPerMinute = 80.0; //default until MIDI tempo received
     long long m_currentPosition = 0;
-
+    long long m_samplesProcessed = 0;
     int m_timesig_numerator = 4;
     int m_timesig_denominator = 4;
     bool m_samplerInitialized=false;
