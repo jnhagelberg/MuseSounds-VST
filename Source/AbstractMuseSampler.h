@@ -26,7 +26,7 @@ public:
     using samples_t = uint64_t;
     void renderNextBlock (const AudioPlayHead* playbackHead, juce::AudioBuffer< float > &outputAudio, const juce::MidiBuffer &inputMidi, int numSamplesToAdd);
     void renderNextBlock (const AudioPlayHead* playbackHead, juce::AudioBuffer<double> &outputAudio, const juce::MidiBuffer &inputMidi, int numSamplesToAdd);
-    void setCurrentPlaybackSampleRate(int numChannels, int expectedSamplesPerBlock, double sampleRate);
+    void setCurrentPlaybackSampleRate(int numChannels, int maxSamplesPerBlock, double sampleRate);
     void onInstrumentChanged (const MuseSamplerInstrument &newInst) override;
     void setSelectedInstrumentId(int instrumentId);
     void onArticulationsChanged(const std::unordered_set<Articulation> &articulations) override;
@@ -58,6 +58,8 @@ protected:
     ms_Track m_track = nullptr;
     ms_OutputBuffer m_bus;
     double m_sampleRate = 0.0;
+    int m_maxSamplesPerBlock = 0;
+    int m_channels = 0;
     int m_bufferSize = RENDER_STEP;
     static constexpr int RENDER_STEP = 512;
     static constexpr int AUDIO_CHANNELS_COUNT = 2;
@@ -73,7 +75,8 @@ protected:
     int m_timesig_denominator = 4;
     bool m_samplerInitialized=false;
     void setupTrack();
-
+    void renderEventsAtCorrectTimes(juce::AudioBuffer<float> &outputAudio, const juce::MidiBuffer &inputMidi, int numSamplesToAdd);
+    void renderEventsAtCurrentTime(juce::AudioBuffer<float> &outputAudio, const juce::MidiBuffer &inputMidi, int numSamplesToAdd);
     static MSELogger LOGGER;
     
 

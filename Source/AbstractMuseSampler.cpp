@@ -55,42 +55,29 @@ void AbstractMuseSampler::destroyCurrentSampler() {
 
 void AbstractMuseSampler::setRenderMode(RenderMode mode) {
     
+    if (mode == RenderMode::OFFLINE) {
+        LOGGER.info("Entering OFFLINE mode");
+    }
+    else {
+        LOGGER.info("Entering REALTIME mode");
+    }
     m_renderMode = mode;
     
     if (! m_sampler || ! m_samplerLib) {
         return;
     }
     
-    if (mode != RenderMode::OFFLINE && m_offlineModeStarted) {
-        m_samplerLib->stopOfflineMode(m_sampler);
-        m_offlineModeStarted = false;
-    }
+//    if (mode != RenderMode::OFFLINE && m_offlineModeStarted) {
+//        m_samplerLib->stopOfflineMode(m_sampler);
+//        m_offlineModeStarted = false;
+//    }
 }
 
-void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juce::AudioBuffer<float> &outputAudio, const juce::MidiBuffer &inputMidi, int numSamplesToAdd) {
-    
-    if (m_track == nullptr || m_sampler == nullptr) {
-        //sampler or track has not been initialized
-        return;
-    }
 
-    int64_t currentTimeInSamples = -1;
-    if (playbackHead != nullptr) {
-        Optional<juce::AudioPlayHead::PositionInfo> optPosition = playbackHead->getPosition();
-        if (optPosition.hasValue()) {
-            juce::AudioPlayHead::PositionInfo position = *optPosition;
-            Optional<int64_t> optTimeInSamples = position.getTimeInSamples();
-            if (optTimeInSamples.hasValue()) {
-                currentTimeInSamples = *optTimeInSamples;
-            }
-        }
-        if (! inputMidi.isEmpty() && currentTimeInSamples >= 0 && std::abs(currentTimeInSamples - m_currentPosition) > 30) {
-            processManualPlaybackPositionChange();
-        }
-    }
-    
+void AbstractMuseSampler::renderEventsAtCorrectTimes(juce::AudioBuffer<float> &outputAudio, const juce::MidiBuffer &inputMidi, int numSamplesToAdd) {
     int currentSampleNumber=0;
     MidiBufferIterator midiIt = inputMidi.begin();
+    
     bool isFirstIteration = true;
     do {
         
@@ -128,7 +115,52 @@ void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juc
         isFirstIteration = false;
     }
     while(true);
+
+}
+
+void AbstractMuseSampler::renderEventsAtCurrentTime(juce::AudioBuffer<float> &outputAudio, const juce::MidiBuffer &inputMidi, int numSamplesToAdd) {
+    MidiBufferIterator midiIt = inputMidi.begin();
     
+    while(midiIt != inputMidi.end()) {
+        handleNextEvent(midiIt);
+    }
+    renderSamples(outputAudio, 0, numSamplesToAdd);
+}
+
+
+void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juce::AudioBuffer<float> &outputAudio, const juce::MidiBuffer &inputMidi, int numSamplesToAdd) {
+    
+    if (m_track == nullptr || m_sampler == nullptr) {
+        //sampler or track has not been initialized
+        return;
+    }
+
+    LOGGER.info("Rendering " + String(numSamplesToAdd) + " samples.  Samples in buffer=" + String(outputAudio.getNumSamples()));
+    int64_t currentTimeInSamples = -1;
+    if (playbackHead != nullptr) {
+        Optional<juce::AudioPlayHead::PositionInfo> optPosition = playbackHead->getPosition();
+        if (optPosition.hasValue()) {
+            juce::AudioPlayHead::PositionInfo position = *optPosition;
+            Optional<int64_t> optTimeInSamples = position.getTimeInSamples();
+            if (optTimeInSamples.hasValue()) {
+                currentTimeInSamples = *optTimeInSamples;
+            }
+        }
+        if (! inputMidi.isEmpty() && currentTimeInSamples >= 0 && std::abs(currentTimeInSamples - m_currentPosition) > 30) {
+            LOGGER.info("Playback position was manually changed to " + String(currentTimeInSamples));
+            if (m_renderMode == RenderMode::REALTIME) {
+                processManualPlaybackPositionChange();
+            }
+        }
+        m_currentPosition = currentTimeInSamples;
+    }
+//    if (m_renderMode == RenderMode::OFFLINE) {
+//        m_samplerLib->setCurrentPosition(m_sampler, m_currentPosition);
+//    }
+    LOGGER.info("Adding " + String(inputMidi.getNumEvents()) + " from " + String(inputMidi.getFirstEventTime()) + " to " + String(inputMidi.getLastEventTime()));
+    renderEventsAtCurrentTime(outputAudio, inputMidi, numSamplesToAdd);
+    //renderEventsAtCorrectTimes(outputAudio, inputMidi, numSamplesToAdd);
+
     if(currentTimeInSamples >= 0) {
         m_currentPosition = currentTimeInSamples + numSamplesToAdd;
     }
@@ -140,7 +172,7 @@ void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juc
 inline void AbstractMuseSampler::renderSamples(juce::AudioBuffer<float> &outputAudio, int startSampleIncl, int endSampleExcl) {
 
     m_samplerLib->finalizeTrack(m_sampler, m_track);
-    
+
     ms_OutputBuffer bus;
     int nChannels = outputAudio.getNumChannels();
     if (nChannels > 2) {
@@ -156,18 +188,19 @@ inline void AbstractMuseSampler::renderSamples(juce::AudioBuffer<float> &outputA
     int numSamples = endSampleExcl - startSampleIncl;
     bus._channels = buffer;
     bus._num_data_pts = numSamples;
-   if (m_renderMode == RenderMode::REALTIME) {
-        if (m_samplerLib->process(m_sampler, bus, numSamples) != ms_Result_OK) {
+    LOGGER.info("Rendering samples [" + String(m_currentPosition + startSampleIncl) + "," + String(m_currentPosition + endSampleExcl) + ")");
+//   if (m_renderMode == RenderMode::REALTIME) {
+        if (m_samplerLib->process(m_sampler, bus, m_currentPosition + startSampleIncl) != ms_Result_OK) {
             LOGGER.error("Unable to process realtime samples");
             return ;
         }
-    }
-    else {
-        if (m_samplerLib->processOffline(m_sampler, bus) != ms_Result_OK) {
-            LOGGER.error("Unable to process offline samples");
-            return ;
-        }
-    }
+//    }
+//    else {
+//        if (m_samplerLib->processOffline(m_sampler, bus) != ms_Result_OK) {
+//            LOGGER.error("Unable to process offline samples");
+//            return ;
+//        }
+//    }
 }
 
 inline int AbstractMuseSampler::getSampleNumber(MidiBufferIterator &midiIt) {
@@ -260,26 +293,29 @@ void AbstractMuseSampler::onArticulationsChanged(const std::unordered_set<Articu
 }
 
 
-void AbstractMuseSampler::setCurrentPlaybackSampleRate(int numChannels, int expectedSamplesPerBlock, double sampleRate) {
+void AbstractMuseSampler::setCurrentPlaybackSampleRate(int numChannels, int maxSamplesPerBlock, double sampleRate) {
     //return;
-    if (approximatelyEqual(sampleRate, m_sampleRate)) {
+    if (approximatelyEqual(sampleRate, m_sampleRate) &&
+        maxSamplesPerBlock == m_maxSamplesPerBlock &&
+        numChannels == m_channels) {
         return;
     }
-    LOGGER.fine("Setting sample rate to " + String(sampleRate));
-    
+ 
     if(m_sampler != nullptr) {
         destroyCurrentSampler();
     }
+    m_maxSamplesPerBlock = maxSamplesPerBlock;
+    m_channels = numChannels;
     m_currentPosition = 0;
 
     m_sampleRate = sampleRate;
-    LOGGER.info("Num Channels=" + String(numChannels));
-    LOGGER.info("expectedSamplesPerBlock=" + String(expectedSamplesPerBlock));
-    LOGGER.info("sampleRate=" + String(sampleRate));
+    LOGGER.info("Setting Num Channels=" + String(numChannels));
+    LOGGER.info("Setting maxSamplesPerBlock=" + String(maxSamplesPerBlock));
+    LOGGER.info("Setting sampleRate=" + String(sampleRate));
     
 
     m_sampler = m_samplerLib->create();
-    if (m_samplerLib->initSampler(m_sampler, m_sampleRate, expectedSamplesPerBlock, numChannels) != ms_Result_OK) {
+    if (m_samplerLib->initSampler(m_sampler, m_sampleRate, maxSamplesPerBlock, numChannels) != ms_Result_OK) {
         LOGGER.error("Unable to init MuseSampler");
         return;
     } else {
@@ -289,10 +325,10 @@ void AbstractMuseSampler::setCurrentPlaybackSampleRate(int numChannels, int expe
     m_samplerLib->setPlaying(m_sampler, true);
     m_samplerLib->setCurrentPosition(m_sampler, 0);
     
-    if (m_renderMode == RenderMode::OFFLINE) {
-        m_samplerLib->startOfflineMode(m_sampler, m_sampleRate);
-        m_offlineModeStarted = true;
-    }
+//    if (m_renderMode == RenderMode::OFFLINE) {
+//        m_samplerLib->startOfflineMode(m_sampler, m_sampleRate);
+//        m_offlineModeStarted = true;
+//    }
     
     //we have created a new sampler.  If there was a track before it
     //is now invalid.

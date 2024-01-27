@@ -15,6 +15,8 @@
 
 /* static */ std::weak_ptr<MSERootLogger> MSERootLogger::m_instance;
 
+/* static */ std::atomic_ullong MSERootLogger::m_sequenceNumber = 0;
+ 
 
 /* statuc */ std::shared_ptr<MSERootLogger> MSERootLogger::getInstance() {
    
@@ -50,7 +52,8 @@ void MSERootLogger::logUnconditionally(const String& level, const String& messag
     String threadName = thr == nullptr ? "Unknown" : thr->getThreadName();
     std::thread::id threadId = std::this_thread::get_id();
     String thrId = mse::int_to_hex(juce::Thread::getCurrentThreadId());
-    String formatted = "[" + now.toISO8601(true) + "][Thread " + thrId + ":" + threadName+ "][" + level + "] " + message;
+    unsigned long long seqNumber = m_sequenceNumber.fetch_add(1);
+    String formatted = "[" + now.toISO8601(true) + "][" + String(seqNumber) + "][Thread " + thrId + ":" + threadName+ "][" + level + "] " + message;
     m_logger.logMessage(formatted);
 }
 

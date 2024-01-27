@@ -52,6 +52,7 @@ private:
     
     //weak singleton
     static std::weak_ptr<MSERootLogger> m_instance;
+    static std::atomic_ullong m_sequenceNumber;
     
 };
 
