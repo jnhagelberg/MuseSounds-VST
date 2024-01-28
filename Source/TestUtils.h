@@ -20,7 +20,11 @@ enum Note : int {
     A1 = 33,
     B1 = 35,
     C2 = 36,
-    D2 = 38
+    D2 = 38,
+    C3 = 48,
+    D3 = 50,
+    C4 = 60,
+    C5 = 72
 };
 
 enum MidiChennel {

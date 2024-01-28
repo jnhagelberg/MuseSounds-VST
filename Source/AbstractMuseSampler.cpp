@@ -220,7 +220,7 @@ inline void AbstractMuseSampler::renderSamples(juce::AudioBuffer<float> &outputA
         for (int audioChannelIndex = 0; audioChannelIndex < bus._num_channels; ++audioChannelIndex) {
             float sample = bus._channels[audioChannelIndex][sampleIndex];
             outputAudio.setSample(audioChannelIndex, sampleIndex + startSampleIncl, sample);
-            LOGGER.info("Channel " + String(audioChannelIndex) + " Sample " + String(sampleIndex) + ": " + String(sample));
+            //LOGGER.info("Channel " + String(audioChannelIndex) + " Sample " + String(sampleIndex) + ": " + String(sample));
         }
     }
 //    if (nChannels > 0) {
