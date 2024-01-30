@@ -161,8 +161,8 @@ void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juc
     if (inputMidi.getNumEvents() > 0) {
         LOGGER.info("Adding " + String(inputMidi.getNumEvents()) + " events from " + String(inputMidi.getFirstEventTime()) + " to " + String(inputMidi.getLastEventTime()));
     }
-    renderEventsAtCurrentTime(outputAudio, inputMidi, numSamplesToAdd);
-    //renderEventsAtCorrectTimes(outputAudio, inputMidi, numSamplesToAdd);
+    //renderEventsAtCurrentTime(outputAudio, inputMidi, numSamplesToAdd);
+    renderEventsAtCorrectTimes(outputAudio, inputMidi, numSamplesToAdd);
 
     m_samplesProcessed += numSamplesToAdd;
     if(currentTimeInSamples >= 0) {
