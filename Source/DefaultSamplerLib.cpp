@@ -70,7 +70,7 @@ ms_Result DefaultSamplerLib::processOffline(ms_MuseSampler sampler, ms_OutputBuf
     return libPtr->processOffline(sampler, buffer);
 }
 
-ms_Result DefaultSamplerLib::process(ms_MuseSampler sampler, ms_OutputBuffer buffer, int nSamples) {
+ms_Result DefaultSamplerLib::process(ms_MuseSampler sampler, ms_OutputBuffer buffer, long long nSamples) {
     return libPtr->process(sampler, buffer, nSamples);
     
     

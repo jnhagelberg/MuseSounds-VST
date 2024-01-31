@@ -22,11 +22,43 @@ public:
     ~DefaultSamplerLibTest() override {
     }
     
-    enum TimestampMode {
-        CURRENT_POSITION_SAMPLES,
-        CURRENT_POSITION_MICROSEC,
-        CURRENT_POSITION_MILLISEC
+    enum SetPositionLocation {
+        NONE,
+        BEFORE_ADD_NOTES,
+        BETWEEN_NOTES_AND_FINALIZE,
+        BETWEEN_FINALIZE_AND_RENDER
     };
+    
+    enum TimestampType {
+        SAMPLES,
+        MICROSECONDS,
+        MILLISECONDS,
+        HALF_MICROSECONDS,
+        QUARTER_MICROSECONDS,
+        HUNDREDTH_MICROSECONDS,
+        CONSTANT_ONE,
+        ALWAYS_ZERO,
+        CONSTANT_LL_MAX,
+        CONSTANT_LL_MIN
+    };
+    
+    struct SetPositionOptions {
+        
+        SetPositionOptions(TimestampType m, SetPositionLocation l) :
+        mode(m),
+        location(l) {
+            
+        }
+        SetPositionOptions() {
+            
+        }
+        TimestampType mode;
+        SetPositionLocation location;
+    };
+    
+    SetPositionOptions DEFAULT_POSITION_OPTIONS = SetPositionOptions(TimestampType::SAMPLES, SetPositionLocation::NONE);
+    
+
     
     void runTest() override
     {
@@ -34,7 +66,7 @@ public:
         //the tests require a message manager to be present
         juce::MessageManager::getInstance();
         
-        this->beginTest ("testBrokerOfflineRender");
+        this->beginTest ("testBrokenOfflineRender");
         testBrokenOfflineRender();
         
         this->beginTest("testRealTimeRender");
@@ -43,12 +75,9 @@ public:
         testRealTimeRenderUsingTimestampInMicroSec();
         
         this->beginTest("testTrueOfflineRender");
-        
-        testTrueOfflineRenderUsingTimestampInSamples();
-        testTrueOfflineRenderUsingTimestampInMilliseconds();
-        testTrueOfflineRenderUsingTimestampInMicoSec();
-        
-        
+        testOfflineRenderUsingDifferentTimestampTypes();
+ 
+        testRealTimeRenderWithSetPosition();
         
         juce::MessageManager::deleteInstance();
         DeletedAtShutdown::deleteAll();
@@ -71,7 +100,7 @@ public:
         File file("/tmp/testOfflineRender.wav");
         file.deleteFile();
         unsigned long long msToRender = 5000;
-        WaveFileRenderer renderer(file, lib, sampler, track, sampleRate, blockSize, msToRender, RenderMode::REALTIME, TimestampMode::CURRENT_POSITION_SAMPLES);
+        WaveFileRenderer renderer(file, lib, sampler, track, sampleRate, blockSize, msToRender, RenderMode::REALTIME, TimestampType::SAMPLES, DEFAULT_POSITION_OPTIONS);
         
         renderer.addNoteOnEventAtTimestamp(0,Note::C3);
         renderer.addNoteOffEventAtTimestamp(2000,Note::C3);
@@ -83,23 +112,31 @@ public:
         }
     }
     
-    void testTrueOfflineRenderUsingTimestampInSamples() {
-        File file("/tmp/testTrueOfflineRenderSamples.wav");
-        testTrueOfflineRender(file, TimestampMode::CURRENT_POSITION_SAMPLES);
-    }
-
-    void testTrueOfflineRenderUsingTimestampInMilliseconds() {
-        File file("/tmp/testTrueOfflineRenderMilliSec.wav");
-        testTrueOfflineRender(file, TimestampMode::CURRENT_POSITION_MILLISEC);
-    }
-
-    void testTrueOfflineRenderUsingTimestampInMicoSec() {
-        File file("/tmp/testTrueOfflineRenderMicroSec.wav");
-        testTrueOfflineRender(file, TimestampMode::CURRENT_POSITION_MICROSEC);
+    void testOfflineRenderUsingDifferentTimestampTypes() {
+        
+        testOfflineRender(File("/tmp/testOfflineRenderSamples.wav"), TimestampType::SAMPLES, DEFAULT_POSITION_OPTIONS);
+        
+        testOfflineRender(File("/tmp/testOfflineRenderMilliSec.wav"), TimestampType::MILLISECONDS, DEFAULT_POSITION_OPTIONS);
+  
+        testOfflineRender(File("/tmp/testOfflineRenderMicroSec.wav"), TimestampType::MICROSECONDS, DEFAULT_POSITION_OPTIONS);
+    
+        testOfflineRender(File("/tmp/testOfflineRenderHalfMicroSec.wav"), TimestampType::HALF_MICROSECONDS, DEFAULT_POSITION_OPTIONS);
+       
+        testOfflineRender(File("/tmp/testOfflineRenderQuarterMicroSec.wav"), TimestampType::QUARTER_MICROSECONDS, DEFAULT_POSITION_OPTIONS);
+      
+        testOfflineRender(File("/tmp/testOfflineRenderHundredthMicroSec.wav"), TimestampType::HUNDREDTH_MICROSECONDS, DEFAULT_POSITION_OPTIONS);
+        
+        testOfflineRender(File("/tmp/testOfflineRenderUsingTimestampOne.wav"), TimestampType::CONSTANT_ONE, DEFAULT_POSITION_OPTIONS);
+        
+        testOfflineRender(File("/tmp/testOfflineRenderUsingTimestampZero.wav"), TimestampType::ALWAYS_ZERO, DEFAULT_POSITION_OPTIONS);
+        
+        testOfflineRender(File("/tmp/testOfflineRenderUsingTimestampLlMin.wav"), TimestampType::CONSTANT_LL_MIN, DEFAULT_POSITION_OPTIONS);
+        
+        testOfflineRender(File("/tmp/testOfflineRenderUsingTimestampLLMax.wav"), TimestampType::CONSTANT_LL_MAX, DEFAULT_POSITION_OPTIONS);
     }
 
     
-    void testTrueOfflineRender(File &file, TimestampMode mode) {
+    void testOfflineRender(const File &file, TimestampType mode, const SetPositionOptions &options) {
         file.deleteFile();
         std::shared_ptr<DefaultSamplerLib> lib = DefaultSamplerLib::getInstance();
       
@@ -115,7 +152,7 @@ public:
     
         file.deleteFile();
         unsigned long long msToRender = 5000;
-        WaveFileRenderer renderer(file, lib, sampler, track, sampleRate, blockSize, msToRender, RenderMode::REALTIME, mode);
+        WaveFileRenderer renderer(file, lib, sampler, track, sampleRate, blockSize, msToRender, RenderMode::REALTIME, mode, options);
         
         renderer.addNoteOnEventAtTimestamp(0,Note::C3);
         renderer.addNoteOffEventAtTimestamp(2000,Note::C3);
@@ -129,19 +166,37 @@ public:
     
     void testRealTimeRenderUsingTimestampInSamples() {
         File file("/tmp/testRealTimeRenderUsingTimestampInSamples.wav");
-        testRealTimeRender(file, TimestampMode::CURRENT_POSITION_SAMPLES);
+        testRealTimeRender(file, TimestampType::SAMPLES, DEFAULT_POSITION_OPTIONS);
     }
     
     void testRealTimeRenderUsingTimestampInMilliSec() {
         File file("/tmp/testRealTimeRenderUsingTimestampInMilliSec.wav");
-        testRealTimeRender(file, TimestampMode::CURRENT_POSITION_MILLISEC);
+        testRealTimeRender(file, TimestampType::MILLISECONDS, DEFAULT_POSITION_OPTIONS);
     }
     
     void testRealTimeRenderUsingTimestampInMicroSec() {
         File file("/tmp/testRealTimeRenderUsingTimestampInMicroSec.wav");
-        testRealTimeRender(file, TimestampMode::CURRENT_POSITION_MICROSEC);
+        testRealTimeRender(file, TimestampType::MICROSECONDS, DEFAULT_POSITION_OPTIONS);
     }
-    void testRealTimeRender(File &file, TimestampMode mode) {
+    
+    void testRealTimeRenderWithSetPosition() {
+        File f1("/tmp/realTimeRenderWithTimestamp1.wav");
+        testRealTimeRender( f1, TimestampType::SAMPLES, SetPositionOptions(TimestampType::SAMPLES, SetPositionLocation::BEFORE_ADD_NOTES));
+      
+        File f2("/tmp/realTimeRenderWithTimestamp2.wav");
+        testRealTimeRender(f2, TimestampType::MICROSECONDS, SetPositionOptions(TimestampType::MICROSECONDS, SetPositionLocation::BEFORE_ADD_NOTES));
+
+        File f3("/tmp/realTimeRenderWithTimestamp3.wav");
+        testRealTimeRender(f3, TimestampType::MILLISECONDS, SetPositionOptions(TimestampType::SAMPLES, SetPositionLocation::BEFORE_ADD_NOTES));
+        
+        File f4("/tmp/realTimeRenderWithTimestamp4.wav");
+        testRealTimeRender(f4, TimestampType::MICROSECONDS, SetPositionOptions(TimestampType::SAMPLES, SetPositionLocation::BETWEEN_FINALIZE_AND_RENDER));
+        
+        File f5("/tmp/realTimeRenderWithTimestamp5.wav");
+        testRealTimeRender(f5, TimestampType::MICROSECONDS, SetPositionOptions(TimestampType::SAMPLES, SetPositionLocation::BETWEEN_NOTES_AND_FINALIZE));
+    }
+    
+    void testRealTimeRender(const File &file, const TimestampType mode, const SetPositionOptions &setPositionOptions) {
         file.deleteFile();
         std::shared_ptr<DefaultSamplerLib> lib = DefaultSamplerLib::getInstance();
       
@@ -156,7 +211,7 @@ public:
         ms_Track track = lib->addTrack(sampler, grandPianoInstId);
     
         unsigned long long msToRender = 5000;
-        RealtimeWaveFileRenderer renderer(file, lib, sampler, track, sampleRate, blockSize, msToRender, RenderMode::REALTIME, mode);
+        RealtimeWaveFileRenderer renderer(file, lib, sampler, track, sampleRate, blockSize, msToRender, RenderMode::REALTIME, mode, setPositionOptions);
         
         renderer.addNoteOnEventAtTimestamp(0,Note::C3);
         renderer.addNoteOffEventAtTimestamp(2000,Note::C3);
@@ -171,7 +226,6 @@ public:
         renderer.stopTimer();
     }
     
-
     
     class WaveFileRenderer {
     private:
@@ -191,11 +245,12 @@ public:
         std::atomic<int> m_currentIteration = 0;
         const double m_sampleRate;
         const unsigned long long m_totalIterations; // total iterations to perform
-        RenderMode m_renderMode;
-        TimestampMode m_timestampMode;
+        const RenderMode m_renderMode;
+        const TimestampType m_timestampMode;
+        const SetPositionOptions m_setPositionOptions;
     public:
         
-        WaveFileRenderer(File &file, const std::shared_ptr<DefaultSamplerLib> lib, ms_MuseSampler sampler, ms_Track track, double sampleRate, int blockSize, unsigned long long totalMs, RenderMode renderMode, TimestampMode tsMode) :
+        WaveFileRenderer(const File &file, const std::shared_ptr<DefaultSamplerLib> lib, ms_MuseSampler sampler, ms_Track track, double sampleRate, int blockSize, unsigned long long totalMs,const RenderMode renderMode, const TimestampType tsMode,  const SetPositionOptions &setPositionOptions) :
         m_libPtr(lib),
         m_sampler(sampler),
         m_track(track),
@@ -210,7 +265,9 @@ public:
         m_sampleRate(sampleRate),
         m_totalIterations(getIteration(totalMs)),
         m_renderMode(renderMode),
-        m_timestampMode(tsMode){
+        m_timestampMode(tsMode),
+        m_setPositionOptions(setPositionOptions)
+        {
 
         }
       
@@ -220,6 +277,11 @@ public:
         }
                 
         void writeNextBlock() {
+            
+            if (m_setPositionOptions.location == SetPositionLocation::BEFORE_ADD_NOTES) {
+                m_libPtr->setCurrentPosition(m_sampler, getCurrentTimestamp(m_setPositionOptions.mode));
+            }
+            
             uint8_t velo = 64;
             if (m_noteOnEventsByTime.contains(m_currentIteration)) {
                 std::shared_ptr<std::vector<Note>> notesToTurnOn = m_noteOnEventsByTime[m_currentIteration];
@@ -234,11 +296,17 @@ public:
                     stopNote(m_libPtr,  m_sampler, m_track, note);
                 }
             }
-            
+
+            if (m_setPositionOptions.location == SetPositionLocation::BETWEEN_NOTES_AND_FINALIZE) {
+                m_libPtr->setCurrentPosition(m_sampler,getCurrentTimestamp(m_setPositionOptions.mode));
+            }
+                                         
             m_libPtr->finalizeTrack(m_sampler, m_track);
-            
-            
-            
+
+            if (m_setPositionOptions.location == SetPositionLocation::BETWEEN_FINALIZE_AND_RENDER) {
+                m_libPtr->setCurrentPosition(m_sampler,getCurrentTimestamp(m_setPositionOptions.mode));
+            }
+
             juce::AudioBuffer<float> outputAudio(m_numChannels, m_blockSize);
             outputAudio.clear();
             ms_OutputBuffer bus;
@@ -256,7 +324,7 @@ public:
                 m_libPtr->stopOfflineMode(m_sampler);
             }
             else {
-                m_libPtr->process(m_sampler, bus, getCurrentTimestamp());
+                m_libPtr->process(m_sampler, bus, getCurrentTimestamp(m_timestampMode));
             }
             m_writerPtr->writeFromAudioSampleBuffer(outputAudio, 0, m_blockSize);
             
@@ -264,15 +332,36 @@ public:
             m_currentPosition += m_blockSize;
         }
                                   
-        int getCurrentTimestamp() {
-            if (m_timestampMode == TimestampMode::CURRENT_POSITION_SAMPLES) {
+        long long getCurrentTimestamp(TimestampType mode) {
+            if (mode == TimestampType::SAMPLES) {
                 return m_currentPosition;
             }
-            else if (m_timestampMode == TimestampMode::CURRENT_POSITION_MICROSEC) {
-                return round(getCurrentTimestampMicroSec());
+            else if (mode == TimestampType::MICROSECONDS) {
+                return std::llround(getCurrentTimestampMicroSec());
             }
-            else {
+            else if (mode == TimestampType::MILLISECONDS) {
                 return round(getCurrentTimestampMs());
+            }
+            else if(mode == TimestampType::HALF_MICROSECONDS) {
+                return llround(0.5 * getCurrentTimestampMicroSec());
+            }
+            else if(mode == TimestampType::QUARTER_MICROSECONDS) {
+                return llround(.25 * getCurrentTimestampMicroSec());
+            }
+            else if(mode == TimestampType::HUNDREDTH_MICROSECONDS) {
+                return llround(.01 * getCurrentTimestampMicroSec());
+            }
+            else if(mode == TimestampType::CONSTANT_ONE) {
+                return 1;
+            }
+            else if(mode == TimestampType::CONSTANT_LL_MAX) {
+                return LLONG_MAX;
+            }
+            else if(mode == TimestampType::CONSTANT_LL_MIN) {
+                return LLONG_MIN;
+            }
+            else if(mode == TimestampType::ALWAYS_ZERO) {
+                return 0;
             }
         }
 
@@ -333,8 +422,8 @@ public:
     
     class RealtimeWaveFileRenderer : public WaveFileRenderer, public HighResolutionTimer {
     public:
-        RealtimeWaveFileRenderer(File &file, const std::shared_ptr<DefaultSamplerLib> lib, ms_MuseSampler sampler, ms_Track track, double sampleRate, int blockSize, unsigned long long totalMs, RenderMode renderMode, TimestampMode tsMode) :
-        WaveFileRenderer(file, lib, sampler, track, sampleRate, blockSize, totalMs, renderMode, tsMode) {
+        RealtimeWaveFileRenderer(const File &file, const std::shared_ptr<DefaultSamplerLib> lib, ms_MuseSampler sampler, ms_Track track, double sampleRate, int blockSize, unsigned long long totalMs, const RenderMode renderMode, const TimestampType tsMode, const SetPositionOptions & setPositionOptions) :
+        WaveFileRenderer(file, lib, sampler, track, sampleRate, blockSize, totalMs, renderMode, tsMode, setPositionOptions) {
             
         }
         
@@ -347,11 +436,6 @@ public:
             }
         }
     };
-    
-    
-    void testRenderOfflineMuseScoreStyle() {
-        
-    }
 
 };
  

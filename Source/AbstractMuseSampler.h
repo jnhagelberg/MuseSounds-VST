@@ -78,7 +78,7 @@ protected:
     void renderEventsAtCorrectTimes(juce::AudioBuffer<float> &outputAudio, const juce::MidiBuffer &inputMidi, int numSamplesToAdd);
     void renderEventsAtCurrentTime(juce::AudioBuffer<float> &outputAudio, const juce::MidiBuffer &inputMidi, int numSamplesToAdd);
     static MSELogger LOGGER;
-    
+    uint32 m_offlineModeStartedAtMs;
 
 };
 

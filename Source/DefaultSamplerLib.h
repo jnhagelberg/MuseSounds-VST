@@ -27,7 +27,7 @@ public:
      */
     void operator=(const DefaultSamplerLib &) = delete;
     
-    ms_Result process(ms_MuseSampler sampler, ms_OutputBuffer buffer, int nSamples) override;
+    ms_Result process(ms_MuseSampler sampler, ms_OutputBuffer buffer, long long nSamples) override;
     ms_Result processOffline(ms_MuseSampler sampler, ms_OutputBuffer buffer) override;
     ms_Result startOfflineMode(ms_MuseSampler ms, double sample_rate) override;
     ms_Result stopOfflineMode(ms_MuseSampler ms) override;

@@ -13,7 +13,7 @@
 
 class ISamplerLib {
 public:
-    virtual ms_Result process(ms_MuseSampler sampler, ms_OutputBuffer buffer, int nSamples) = 0;
+    virtual ms_Result process(ms_MuseSampler sampler, ms_OutputBuffer buffer, long long nSamples) = 0;
     
 
     virtual ms_Result processOffline(ms_MuseSampler sampler, ms_OutputBuffer buffer) = 0;

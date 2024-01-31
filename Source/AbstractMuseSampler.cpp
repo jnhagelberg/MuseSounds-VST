@@ -20,7 +20,7 @@
 #include "Utilities.h"
 
 
-/*static*/ MSELogger AbstractMuseSampler::LOGGER = MSELogger("AbstractMuseSampler", LogLevel::INFO);
+/*static*/ MSELogger AbstractMuseSampler::LOGGER = MSELogger("AbstractMuseSampler", LogLevel::OFF);
 
 AbstractMuseSampler::AbstractMuseSampler(std::shared_ptr<ISamplerLib> lib) {
     LOGGER.finest("AbstractMuseSampler()");
@@ -57,6 +57,7 @@ void AbstractMuseSampler::setRenderMode(RenderMode mode) {
     
     if (mode == RenderMode::OFFLINE) {
         LOGGER.info("Entering OFFLINE mode");
+        m_offlineModeStartedAtMs = Time::getMillisecondCounter();
     }
     else {
         LOGGER.info("Entering REALTIME mode");
@@ -135,6 +136,13 @@ void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juc
         return;
     }
 
+    if(m_renderMode == OFFLINE) {
+        //wait for the proper wallclock time for these events
+        //failing to wait will cause the events to be rendered incorrectly
+        uint32 elapsedMs = static_cast<uint32>(1000.0 * m_samplesProcessed / m_sampleRate);
+        Time::waitForMillisecondCounter(m_offlineModeStartedAtMs + elapsedMs);
+    }
+    
     LOGGER.info("Rendering " + String(numSamplesToAdd) + " samples.  Samples in buffer=" + String(outputAudio.getNumSamples()));
     int64_t currentTimeInSamples = -1;
     if (playbackHead != nullptr) {
@@ -174,9 +182,8 @@ void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juc
 }
 
 inline void AbstractMuseSampler::renderSamples(juce::AudioBuffer<float> &outputAudio, int startSampleIncl, int endSampleExcl) {
-
     m_samplerLib->finalizeTrack(m_sampler, m_track);
-
+    
     ms_OutputBuffer bus;
     int nChannels = outputAudio.getNumChannels();
     if (nChannels > 2) {
@@ -185,65 +192,17 @@ inline void AbstractMuseSampler::renderSamples(juce::AudioBuffer<float> &outputA
     }
     
     bus._num_channels = nChannels;
-   // float* buffer[2]; //we support at most 2 channels
-   // for(int i = 0; i < nChannels; i++) {
-   //     buffer[i] = outputAudio.getWritePointer(i, startSampleIncl);
-    //}
+    float* buffer[2]; //we support at most 2 channels
+    for(int i = 0; i < nChannels; i++) {
+        buffer[i] = outputAudio.getWritePointer(i) + startSampleIncl;
+    }
     int numSamples = endSampleExcl - startSampleIncl;
-    //bus._channels = buffer;
+    bus._channels = buffer;
     bus._num_data_pts = numSamples;
-    LOGGER.info("Rendering " + String(numSamples) + " samples : [" + String(m_currentPosition + startSampleIncl) + "," + String(m_currentPosition + endSampleExcl) + ") at position " + String(m_samplesProcessed + startSampleIncl));
-    LOGGER.info("Buffer size = " + String(outputAudio.getNumSamples()) + ".  Channels=" + String(outputAudio.getNumChannels()));
-//   if (m_renderMode == RenderMode::REALTIME) {
-    
-
-    std::vector<float> m_leftChannel;
-    std::vector<float> m_rightChannel;
-    m_leftChannel.resize(numSamples);
-    m_rightChannel.resize(numSamples);
-    std::array<float*, 2> m_internalBuffer;
-    
-    bus._channels = m_internalBuffer.data();
-
-    m_internalBuffer[0] = m_leftChannel.data();
-    m_internalBuffer[1] = m_rightChannel.data();
-    
-    if (m_samplerLib->process(m_sampler, bus, m_currentPosition + startSampleIncl) != ms_Result_OK) {
-        LOGGER.error("Unable to process realtime samples");
+    if (m_samplerLib->process(m_sampler, bus, numSamples) != ms_Result_OK) {
+        LOGGER.error("Unable to process samples");
         return ;
     }
-    
-    //extract output samples
-    for (int sampleIndex = 0; sampleIndex < numSamples; ++sampleIndex) {
-        //int offset = sampleIndex * m_bus._num_channels;
-
-        for (int audioChannelIndex = 0; audioChannelIndex < bus._num_channels; ++audioChannelIndex) {
-            float sample = bus._channels[audioChannelIndex][sampleIndex];
-            outputAudio.setSample(audioChannelIndex, sampleIndex + startSampleIncl, sample);
-            //LOGGER.info("Channel " + String(audioChannelIndex) + " Sample " + String(sampleIndex) + ": " + String(sample));
-        }
-    }
-//    if (nChannels > 0) {
-//        for(int i = 0; i < numSamples; i++) {
-//            // LOGGER.info("Sample " + String(i) + ": " + String(buffer[0][i]));
-//            int idx = startSampleIncl + i;
-//            if (idx < outputAudio.getNumSamples()) {
-//                float sample = outputAudio.getSample(0 , idx);
-//                LOGGER.info("Sample " + String(i) + ": " + String(sample));
-//            }
-//            else {
-//                LOGGER.error("Invalid index: " + String(i));
-//            }
-//        }
-//    }
-    
-//    }
-//    else {
-//        if (m_samplerLib->processOffline(m_sampler, bus) != ms_Result_OK) {
-//            LOGGER.error("Unable to process offline samples");
-//            return ;
-//        }
-//    }
 }
 
 inline int AbstractMuseSampler::getSampleNumber(MidiBufferIterator &midiIt) {

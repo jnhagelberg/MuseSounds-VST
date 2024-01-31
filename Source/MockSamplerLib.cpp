@@ -14,7 +14,7 @@ MockSamplerLib::MockSamplerLib() {
 MockSamplerLib::~MockSamplerLib() {
     
 }
-ms_Result MockSamplerLib::process(ms_MuseSampler, ms_OutputBuffer buffer, int nSamples) {
+ms_Result MockSamplerLib::process(ms_MuseSampler, ms_OutputBuffer buffer, long long nSamples) {
  
     for(int i = 0; i < nSamples; i++) {
         auto it = notesOn.cbegin();

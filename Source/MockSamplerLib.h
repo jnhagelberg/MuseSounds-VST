@@ -15,7 +15,7 @@ class MockSamplerLib : public ISamplerLib {
 public:
     MockSamplerLib();
     virtual ~MockSamplerLib();
-    ms_Result process(ms_MuseSampler sampler, ms_OutputBuffer buffer, int nSamples) override;
+    ms_Result process(ms_MuseSampler sampler, ms_OutputBuffer buffer, long long nSamples) override;
     ms_Result processOffline(ms_MuseSampler sampler, ms_OutputBuffer buffer) override;
     ms_Result startOfflineMode(ms_MuseSampler sampler, double sampleRate) override;
     ms_Result stopOfflineMode(ms_MuseSampler sampler) override;
