@@ -55,20 +55,18 @@ void AbstractMuseSampler::destroyCurrentSampler() {
 
 void AbstractMuseSampler::setRenderMode(RenderMode mode) {
     
-    if (mode == RenderMode::OFFLINE) {
-        LOGGER.info("Entering OFFLINE mode");
-        m_offlineModeStartedAtMs = Time::getMillisecondCounter();
-    }
-    else {
-        LOGGER.info("Entering REALTIME mode");
-        m_offlineModeStartedAtMs = 0;
-    }
-    m_renderMode = mode;
-    
-    if (! m_sampler || ! m_samplerLib) {
+    if(mode == m_renderMode) {
         return;
     }
     
+    if (mode == RenderMode::OFFLINE) {
+        LOGGER.info("Entering OFFLINE mode");
+        m_isFirstOfflineCycle = true;
+    }
+    else {
+        LOGGER.info("Entering REALTIME mode");
+    }
+    m_renderMode = mode;
 }
 
 
@@ -133,11 +131,25 @@ void AbstractMuseSampler::renderNextBlock(const AudioPlayHead* playbackHead, juc
         return;
     }
 
+    
+    
     if(m_renderMode == OFFLINE) {
-        //wait for the proper wallclock time for these events
-        //failing to wait will cause the events to be rendered incorrectly
-        uint32 elapsedMs = static_cast<uint32>(1000.0 * m_samplesProcessed / m_sampleRate);
-        Time::waitForMillisecondCounter(m_offlineModeStartedAtMs + elapsedMs);
+        uint32 incrementAmount = static_cast<uint32>(1000.0 * numSamplesToAdd / m_sampleRate);
+        if (m_isFirstOfflineCycle) {
+            m_nextOfflinePosition = Time::currentTimeMillis() + incrementAmount;
+            m_isFirstOfflineCycle = false;
+        }
+        else {
+            //wait for the proper wallclock time for these events
+            //failing to wait will cause the events to be rendered incorrectly
+            //
+            //Time::waitForMillisecondCounter(m_nextOfflinePosition);
+            uint32 toWait = m_nextOfflinePosition - Time::currentTimeMillis();
+            if (toWait > 0) {
+                juce::Thread::sleep(toWait);
+            }
+            m_nextOfflinePosition += incrementAmount;
+        }
     }
     
     LOGGER.info("Rendering " + String(numSamplesToAdd) + " samples.  Samples in buffer=" + String(outputAudio.getNumSamples()));
