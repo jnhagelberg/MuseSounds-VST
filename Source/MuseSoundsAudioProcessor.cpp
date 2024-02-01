@@ -161,7 +161,7 @@ bool MuseSoundsAudioProcessor::isBusesLayoutSupported (const BusesLayout& layout
         LOGGER.finest("Returning true");
         return true;
     }
-    LOGGER.finest("Returning false");
+     LOGGER.finest("Returning false");
     return false;
 }
 

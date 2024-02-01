@@ -24,7 +24,7 @@
 class MuseSoundsExplorerWindow final : public juce::Component
 {
 public:
-    MuseSoundsExplorerWindow(std::optional<const MuseSamplerInstrument> selectedInst, const std::vector<const Articulation> selectedArticulations, std::shared_ptr<ISamplerLib> lib, MidiKeyboardState &state);
+    MuseSoundsExplorerWindow(std::optional<const MuseSamplerInstrument> selectedInst, const std::vector<const Articulation> selectedArticulations, std::shared_ptr<ISamplerLib> lib, MidiKeyboardState &state, const bool showAudioDisplay);
 
     ~MuseSoundsExplorerWindow() override;
 
@@ -45,7 +45,7 @@ private:
 
     MuseSoundChooser soundChooser;
     LiveScrollingAudioDisplay liveAudioDisplayComp;
-
+    const bool showAudioDisplay;
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MuseSoundsExplorerWindow)
     
 };

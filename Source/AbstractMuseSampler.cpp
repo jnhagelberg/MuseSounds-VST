@@ -61,6 +61,7 @@ void AbstractMuseSampler::setRenderMode(RenderMode mode) {
     }
     else {
         LOGGER.info("Entering REALTIME mode");
+        m_offlineModeStartedAtMs = 0;
     }
     m_renderMode = mode;
     
@@ -68,10 +69,6 @@ void AbstractMuseSampler::setRenderMode(RenderMode mode) {
         return;
     }
     
-//    if (mode != RenderMode::OFFLINE && m_offlineModeStarted) {
-//        m_samplerLib->stopOfflineMode(m_sampler);
-//        m_offlineModeStarted = false;
-//    }
 }
 
 

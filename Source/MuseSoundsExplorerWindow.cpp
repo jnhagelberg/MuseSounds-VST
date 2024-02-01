@@ -7,15 +7,17 @@
 
 #include "MuseSoundsExplorerWindow.h"
 
-MuseSoundsExplorerWindow::MuseSoundsExplorerWindow(std::optional<const MuseSamplerInstrument> selectedInst, const std::vector<const Articulation> selectedArticulations, std::shared_ptr<ISamplerLib> lib, MidiKeyboardState &state) :
+MuseSoundsExplorerWindow::MuseSoundsExplorerWindow(std::optional<const MuseSamplerInstrument> selectedInst, const std::vector<const Articulation> selectedArticulations, std::shared_ptr<ISamplerLib> lib, MidiKeyboardState &state, const bool showAudioDisplay) :
 keyboardState(state),
-soundChooser(selectedInst, selectedArticulations, lib) {
+soundChooser(selectedInst, selectedArticulations, lib),
+showAudioDisplay(showAudioDisplay)
+{
 
     addAndMakeVisible(soundChooser);
     addAndMakeVisible(keyboardComponent);
-
-    addAndMakeVisible(liveAudioDisplayComp);
-
+    if (showAudioDisplay) {
+        addAndMakeVisible(liveAudioDisplayComp);
+    }
     setOpaque (true);
     setSize (640, 480);
 }
@@ -35,8 +37,10 @@ void MuseSoundsExplorerWindow::resized() {
     
     int currentY = border;
     int audioComponentHeight = 64;
-    liveAudioDisplayComp.setBounds (8, currentY, getWidth() - 16, 64);
-    currentY += audioComponentHeight + 10;
+    if (showAudioDisplay) {
+        liveAudioDisplayComp.setBounds (8, currentY, getWidth() - 16, 64);
+        currentY += audioComponentHeight + 10;
+    }
     keyboardComponent .setBounds (8, currentY, getWidth() - 16, 64);
     currentY += audioComponentHeight;
     currentY += 20;

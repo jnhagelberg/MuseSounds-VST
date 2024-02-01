@@ -66,7 +66,7 @@ public:
         std::optional<MuseSamplerInstrument> selectedInst;
         std::vector<const Articulation> arts;
         soundConfig = std::make_shared<SoundConfiguration>();
-        MuseSoundsExplorerWindow * window = new MuseSoundsExplorerWindow(selectedInst, arts, soundConfig->samplerLibPtr, soundConfig->synthAudioSource.getKeyboardState());
+        MuseSoundsExplorerWindow * window = new MuseSoundsExplorerWindow(selectedInst, arts, soundConfig->samplerLibPtr, soundConfig->synthAudioSource.getKeyboardState(), true);
         
         //update the sampler when the selected instrument or
         //articulations change
