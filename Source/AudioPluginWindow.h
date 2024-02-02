@@ -10,7 +10,7 @@
 
 #include "MuseSoundsExplorerWindow.h"
 #include <JuceHeader.h>
-
+#include "MidiViewerComponent.h"
 class AudioPluginWindow : public juce::AudioProcessorEditor {
 public:
     AudioPluginWindow(std::optional<const MuseSamplerInstrument> selectedInst, const std::vector<const Articulation> &selectedArticulations, AudioProcessor& processor, std::shared_ptr<ISamplerLib> lib, MidiKeyboardState &state);
@@ -20,7 +20,7 @@ public:
     LiveScrollingAudioDisplay & getLiveScrollingAudioDisplay();
 private:
     MuseSoundsExplorerWindow window;
-    
+    MidiViewerComponent viewerComponent;
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AudioPluginWindow)
 };
 #endif /* AudioPluginWindow_h */
