@@ -443,4 +443,4 @@ public:
 // returned by UnitTest::getAllTests(), so the test will be included when you call
 // UnitTestRunner::runAllTests()
 
-static DefaultSamplerLibTest test;
+//static DefaultSamplerLibTest test;

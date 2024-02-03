@@ -9,6 +9,7 @@
 #define MidiViewerComponent_h
 
 #include <JuceHeader.h>
+#include "MidiEvent.h"
 /*
  * Ruler:
  
@@ -41,9 +42,8 @@ public:
 private:
 
     inline unsigned int getRowHeightInPixels();
-    inline unsigned int getPixelsPerSample();
-    
-    
+    inline unsigned int getSamplesPerPixel();
+
     //the will be configurable in some way (probably as a scale factor)
     unsigned int m_rowHeight = 20;
     unsigned int m_measureWidth = 20;

@@ -12,14 +12,14 @@
 MidiViewerComponent::MidiViewerComponent() {
     
     //for now add some test data
-    midiData.lengthInSamples = 50000;
+    midiData.setLengthInSamples(50000);
     m_sampleRate = 480000;
     
     MidiEvent event1;
     event1.newBeatsPerMeasure = 4;
     event1.positionInSamples = 0;
     event1.newTempo = 80;
-    midiData.events.push_back(event1);
+    midiData.addEvent(event1);
 }
 
 MidiViewerComponent::~MidiViewerComponent() {
@@ -51,18 +51,10 @@ void MidiViewerComponent::paint (juce::Graphics& g)  {
     }
     
     float startSample = viewableArea.getY() * getSamplesPerPixel();
-    float stamples = startMeasure *
+    //float stamples = startMeasure *
     //determine tempo and beats per measure at the location of the start measure
-    std::vector<MidiEvent>::iterator pos = findLastEventBefore(<#unsigned long long positionInSamples#>)
+  //  std::vector<MidiEvent>::iterator pos = findLastEventBefore(<#unsigned long long positionInSamples#>)
     
-}
-
-std::vector<MidiEvent>::iterator MidiViewerComponent::findLastEventBefore(unsigned long long positionInSamples) {
-
-}
-
-PlaybackInfo MidiViewerComponent::getPlaybackInfo(std::vector<const MidiEvent>::iterator currentPosition) {
-   
 }
 
 inline unsigned int MidiViewerComponent::getRowHeightInPixels() {
