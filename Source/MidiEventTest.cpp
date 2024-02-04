@@ -192,7 +192,70 @@ public:
     }
     
     void testFindLastEventBeforeWithManyEvents() {
-        const std::vector<int> values{ 1, 1, 1, 3, 3, 3, 5, 5, 5, 7, 7, 7, 11};
+        MidiData data;
+        MidiEvent event1 = MidiEvent(1, 1);
+        data.addEvent(event1);
+        
+        MidiEvent event2 = MidiEvent(1, 2);
+        data.addEvent(event2);
+
+        MidiEvent event3 = MidiEvent(1, 3);
+        data.addEvent(event3);
+
+        MidiEvent event4 = MidiEvent(3, 4);
+        data.addEvent(event4);
+
+        MidiEvent event5 = MidiEvent(3, 5);
+        data.addEvent(event5);
+
+        MidiEvent event6 = MidiEvent(3, 6);
+        data.addEvent(event6);
+
+        MidiEvent event7 = MidiEvent(5, 7);
+        data.addEvent(event7);
+
+        MidiEvent event8 = MidiEvent(5, 8);
+        data.addEvent(event8);
+
+        MidiEvent event9 = MidiEvent(5, 9);
+        data.addEvent(event9);
+
+        MidiEvent event10 = MidiEvent(7, 10);
+        data.addEvent(event10);
+
+        MidiEvent event11 = MidiEvent(7, 11);
+        data.addEvent(event11);
+
+        MidiEvent event12 = MidiEvent(7, 12);
+        data.addEvent(event12);
+
+        MidiEvent event13 = MidiEvent(11, 13);
+        data.addEvent(event13);
+
+        expect(!data.findLastEventBefore(1).has_value());
+        
+        std::optional<EventIterator> found = data.findLastEventBefore(10);
+        expect(found.has_value());
+        expect(**found == event12);
+        
+        found = data.findLastEventBefore(11);
+        expect(found.has_value());
+        expect(**found == event12);
+        
+        found = data.findLastEventBefore(12);
+        expect(found.has_value());
+        expect(**found == event13);
+        
+        found = data.findLastEventBefore(4);
+        expect(found.has_value());
+        expect(**found == event6);
+        found = data.findLastEventBefore(5);
+        expect(found.has_value());
+        expect(**found == event6);
+        found = data.findLastEventBefore(6);
+        expect(found.has_value());
+        expect(**found == event9);
+
     }
 };
 
