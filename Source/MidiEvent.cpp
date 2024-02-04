@@ -72,7 +72,7 @@ bool MidiEvent::operator==(const MidiEvent& other) const {
         }
     }
     else {
-        if (other.newBeatsPerMeasure.has_value()) {
+        if (other.newTempo.has_value()) {
             return false;
         }
     }
@@ -109,21 +109,23 @@ PlaybackInfo MidiData::getPlaybackInfo(EventIterator &it, int defaultBeatsPerMea
     return info;
 }
 
-EventIterator MidiData::findLastEventBefore(unsigned long long positionInSamples) {
+std::optional<EventIterator> MidiData::findLastEventBefore(unsigned long long positionInSamples) {
     
     MidiEvent temp(positionInSamples);
-//    EventIterator it = std::upper_bound(m_events.cbegin(), m_events.cend(), temp,
-//        []( const unsigned long long value, const MidiEvent& event) {
-//            return event.positionInSamples < value;
-//        });
-    
-    EventIterator it = std::upper_bound(m_events.begin(), m_events.end(), temp);
     EventIterator it2 = std::lower_bound(m_events.begin(), m_events.end(), temp);
-    return it;
-    if (it == m_events.cend() || it->positionInSamples < positionInSamples) {
-        return it;
+    //try something like this to avoid allocating unnecessary object:
+    //        []( const unsigned long long value, const MidiEvent& event) {
+    //            return event.positionInSamples < value;
+    //        });
+
+    if (it2 == m_events.begin()) {
+        return std::optional<EventIterator>();
     }
-    return  m_events.cend();
+    //iterator is pointing to the item at the position, if there is one
+    //decrease the iterator to get the item before it;
+    it2--;
+    return it2;
+
 }
 
 void MidiData::addEvent(MidiEvent &event) {

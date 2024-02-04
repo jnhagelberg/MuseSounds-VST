@@ -77,7 +77,7 @@ public:
 //    PlaybackInfo getPlaybackInfo(std::vector<const MidiEvent>::iterator &currentPosition, int defaultBeatsPerMeasure, float defaultTempo);
     
     BeatIterator getBeatIterator(unsigned long long positionInSamples, int defaultBeatsPerMeasure, float defaultTempo);
-    EventIterator findLastEventBefore(unsigned long long positionInSamples);
+    std::optional<EventIterator> findLastEventBefore(unsigned long long positionInSamples);
     EventIterator cend();
     //float getSamplesPerBeat(unsigned long long positionInSamples);
     //float getMeasureNumber(unsigned long long positionInSamples);
