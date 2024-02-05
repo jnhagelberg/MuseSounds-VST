@@ -6,7 +6,7 @@
 //
 
 #include "MidiEvent.h"
-
+#include "Utilities.h"
 MidiEvent::MidiEvent() {
     
 }
@@ -33,10 +33,6 @@ MidiEvent::MidiEvent(unsigned long long positionInSamples, int newBeatsPerMeasur
     
 }
 
-BeatIterator MidiData::getBeatIterator(unsigned long long positionInSamples, int defaultBeatsPerMeasure, float defaultTempo) {
- 
-  
-}
 
 
 bool MidiEvent::operator<(const MidiEvent& other) const {
@@ -67,7 +63,7 @@ bool MidiEvent::operator==(const MidiEvent& other) const {
         if (! other.newTempo.has_value()) {
             return false;
         }
-        if( std::abs(*newTempo - *other.newTempo) > .00000001) {
+        if(! mse::approx_equal(*newTempo, *other.newTempo)) {
             return false;
         }
     }
@@ -81,57 +77,6 @@ bool MidiEvent::operator==(const MidiEvent& other) const {
 }
 
 
-EventIterator MidiData::cend() {
-    return m_events.cend();
-}
 
-PlaybackInfo MidiData::getPlaybackInfo(EventIterator &it, int defaultBeatsPerMeasure, float defaultTempo) {
-    PlaybackInfo info;
-    bool tempoFound = false;
-    bool beatsPerMeasureFound = false;
-    info.beatsPerMeasure = defaultBeatsPerMeasure;
-    info.tempo = defaultTempo;
-    while(it != m_events.cend()) {
-        MidiEvent event = *it;
-        if (event.newBeatsPerMeasure.has_value()) {
-            info.beatsPerMeasure = *event.newBeatsPerMeasure;
-            beatsPerMeasureFound = true;
-        }
-        if (event.newTempo.has_value()) {
-            info.tempo = *event.newTempo;
-            tempoFound = true;
-        }
-        if (tempoFound && beatsPerMeasureFound) {
-            return info;
-        }
-        it--;
-    }
-    return info;
-}
 
-std::optional<EventIterator> MidiData::findLastEventBefore(unsigned long long positionInSamples) {
-    
-    MidiEvent temp(positionInSamples);
-    EventIterator it2 = std::lower_bound(m_events.begin(), m_events.end(), temp);
-    //try something like this to avoid allocating unnecessary object:
-    //        []( const unsigned long long value, const MidiEvent& event) {
-    //            return event.positionInSamples < value;
-    //        });
 
-    if (it2 == m_events.begin()) {
-        return std::optional<EventIterator>();
-    }
-    //iterator is pointing to the item at the position, if there is one
-    //decrease the iterator to get the item before it;
-    it2--;
-    return it2;
-
-}
-
-void MidiData::addEvent(MidiEvent &event) {
-    m_events.push_back(event);
-}
-
-void MidiData::setLengthInSamples(unsigned long long length) {
-    m_lengthInSamples = length;
-}

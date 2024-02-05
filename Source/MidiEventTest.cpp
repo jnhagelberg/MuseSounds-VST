@@ -6,8 +6,7 @@
 //
 
 #include <stdio.h>
-
-#include "MidiEvent.h"
+#include "MidiData.h"
 
 #include <JuceHeader.h>
 
@@ -38,19 +37,35 @@ public:
         beginTest("testFindLastEventBeforeWithMultipleEventsAtSameTimestamp");
         testFindLastEventBeforeWithMultipleEventsAtSameTimestamp();
         
-      //testFindLastEventBefore:
-      // - no events found (all events are after)
-      // - no events at all
-      // - one event
-      //  - timestamp before event
-      //  - toi
-      // - multiple events at same timestamp before value
-      //
+        beginTest("testGetInitialPlaybackInfoWhenNoEventsBeforeTimestamp");
+        testGetInitialPlaybackInfoWhenNoRelevantEventsBeforeTimestamp();
     }
-  
     
     
-    //
+    void testGetInitialPlaybackInfoWhenNoRelevantEventsBeforeTimestamp() {
+        MidiData data;
+        double sampleRate = 44100;
+        data.setSampleRate(sampleRate);
+        MidiEvent event = MidiEvent(37, 37);
+        PlaybackInfo defaults;
+        defaults.beatsPerMeasure = 4;
+        defaults.tempo = 80.0;
+        std::shared_ptr<BeatIterator> it = data.getBeatIterator(defaults);
+        expectEquals(it->getCurrentPlaybackInfo(),  defaults);
+        expectEq(0, it->getSampleNumber());
+        expectEquals(1, it->getMeasureNumber());
+        expectWithinAbsoluteError(1.0, it->getPreciseMeasureNumber(), .001);
+                                  
+    }
+             
+    void expectEq(unsigned long long expected, unsigned long long found) {
+        expect(expected == found);
+    }
+    
+  double samplesToSeconds(unsigned long long samples, double sampleRate) {
+      return samples / sampleRate;
+    }
+                                  
     void testFindLastEventBeforeWithNoEvents() {
         MidiData data;
         expect(!data.findLastEventBefore(5).has_value());

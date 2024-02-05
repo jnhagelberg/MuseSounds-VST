@@ -1,0 +1,24 @@
+//
+//  PlaybackInfo.hpp
+//  UnitTestRunner
+//
+//  Created by Jeff Hagelberg on 2/4/24.
+//
+
+#ifndef PlaybackInfo_h
+#define PlaybackInfo_h
+
+#include <stdio.h>
+#include <iostream>
+#include <JuceHeader.h>
+
+struct PlaybackInfo {
+    float tempo;
+    int beatsPerMeasure;
+    bool operator==(const PlaybackInfo& other) const;
+    double getMeasuresPerSecond() const;
+};
+
+juce::String&  operator<< (juce::String& string1, PlaybackInfo &value);
+
+#endif /* PlaybackInfo_hpp */

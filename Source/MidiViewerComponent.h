@@ -10,6 +10,7 @@
 
 #include <JuceHeader.h>
 #include "MidiEvent.h"
+#include "MidiData.h"
 /*
  * Ruler:
  

@@ -50,6 +50,11 @@ inline String toString(bool b) {
 }
 
 template<class T>
+inline bool approx_equal(T v1, T v2) {
+    return std::abs(v1 - v2) < .00000001;
+}
+
+template<class T>
 inline bool isPresentInSortedVector(const std::vector<T> &vector, T toFind)  {
     return std::binary_search(vector.begin(), vector.end(), toFind);
 }

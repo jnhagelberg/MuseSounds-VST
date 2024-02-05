@@ -12,7 +12,6 @@
 MidiViewerComponent::MidiViewerComponent() {
     
     //for now add some test data
-    midiData.setLengthInSamples(50000);
     m_sampleRate = 480000;
     
     MidiEvent event1;
