@@ -8,6 +8,8 @@
 #ifndef TestUtils_h
 #define TestUtils_h
 
+#include "MidiEvent.h"
+
 enum Note : int {
     A0 = 21,
     B_FLAT_0 = 22,
@@ -41,6 +43,31 @@ enum MidiChennel {
     ELEVEN = 11,
     TWELVE = 12
 };
+
+inline MidiEvent createNoteEvent(unsigned long long time, Note note) {
+    MidiEvent event;
+    NoteInfo noteInfo;
+    noteInfo.noteNumber = note;
+    noteInfo.velocity = 60;
+    noteInfo.lengthInSamples = 5000;
+    event.positionInSamples = time;
+    event.noteInfo = noteInfo;
+    return event;
+}
+
+inline MidiEvent createTimeSignatureEvent(unsigned long long time, int beatsPerMeasure) {
+    MidiEvent event;
+    event.positionInSamples = time;
+    event.newBeatsPerMeasure = beatsPerMeasure;
+    return event;
+}
+
+inline MidiEvent createTempoEvent(unsigned long long time, double tempo) {
+    MidiEvent event;
+    event.positionInSamples = time;
+    event.newTempo = tempo;
+    return event;
+}
 
 //note:  all methods must be declared as inline
 

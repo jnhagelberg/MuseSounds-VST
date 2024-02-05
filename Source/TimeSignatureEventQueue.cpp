@@ -9,7 +9,7 @@
 
 TimeSignatureEventQueue::TimeSignatureEventQueue(EventIterator &eventIt, const EventIterator &end) :
 AbstractEventQueue(eventIt, end) {
-    
+    advanceIfCurrentElementDoesNotMatch();
 }
 
 

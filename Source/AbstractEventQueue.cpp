@@ -11,7 +11,7 @@
 AbstractEventQueue::AbstractEventQueue(EventIterator it, const EventIterator end) :
 m_it(it),
 m_end(end) {
-    advanceIfCurrentElementDoesNotMatch();
+  
 }
 
 

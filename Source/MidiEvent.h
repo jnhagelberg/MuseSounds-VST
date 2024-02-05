@@ -10,6 +10,7 @@
 
 #include <stdio.h>
 #include <optional>
+#include <JuceHeader.h>
 #include <vector>
 
 struct NoteInfo {
@@ -33,6 +34,8 @@ struct MidiEvent {
     bool operator<(const MidiEvent& left) const;
     
 };
+
+juce::String&  operator<< (juce::String& string, MidiEvent &value);
 
 using EventIterator = std::vector<const MidiEvent>::iterator;
 

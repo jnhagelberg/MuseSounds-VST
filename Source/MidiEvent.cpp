@@ -7,6 +7,7 @@
 
 #include "MidiEvent.h"
 #include "Utilities.h"
+
 MidiEvent::MidiEvent() {
     
 }
@@ -33,6 +34,21 @@ MidiEvent::MidiEvent(unsigned long long positionInSamples, int newBeatsPerMeasur
     
 }
 
+juce::String&  operator<< (juce::String& str, MidiEvent &event) {
+    str += "timestamp = " + String(event.positionInSamples);
+    if (event.newBeatsPerMeasure.has_value()) {
+        str += ", newBeatsPerMeasure = " + String(*event.newBeatsPerMeasure);
+    }
+    if (event.newTempo.has_value()) {
+        str += ", newTempo = " + String(*event.newTempo);
+    }
+    
+    if (event.noteInfo.has_value()) {
+        NoteInfo noteInfo = *event.noteInfo;
+        str += ", note = " + String(noteInfo.noteNumber) + ", velo=" + (String)(noteInfo.velocity) + ", length=" + (String)(noteInfo.lengthInSamples);
+    }
+    return str;
+}
 
 
 bool MidiEvent::operator<(const MidiEvent& other) const {

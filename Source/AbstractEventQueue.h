@@ -20,10 +20,10 @@ public:
 private:
     EventIterator m_it;
     const EventIterator m_end;
-    void advanceIfCurrentElementDoesNotMatch();
     void advanceIterator();
 protected:
     virtual bool includeEvent(const MidiEvent& event) = 0;
+    void advanceIfCurrentElementDoesNotMatch();
 };
 
 #endif /* AbstractEventQueue_hpp */
