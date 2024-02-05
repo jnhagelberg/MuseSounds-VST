@@ -15,8 +15,33 @@ void BeatIterator::advance(float nBeats) {
     
     //# of samples we would advance in the absense of any tempo events
     int samplesToAdvance = nBeats * 60.0 * m_sampleRate / m_curPlaybackInfo.tempo;
+
+    
+    int endSampleNumber = m_currentSampleNumber + samplesToAdvance;
+    
+    //if there is a time signature event anywhere in this beat, stop
+    //the beat at that event.
+    std::optional<MidiEvent> lastTimeSigEvent = findLastTimeSignatureEventBefore(endSampleNumber);
+    if (lastTimeSigEvent.has_value()) {
+        //truncate beat at the time signature event
+        MidiEvent event = *lastTimeSigEvent;
+        m_currentSampleNumber = event.positionInSamples;
+        m_currentMeasureNumber++;
+        m_elapsedBeatsInMeasure = 0;
+        return;
+    }
+
+    
     
     m_elapsedBeatsInMeasure += nBeats;
+    if (m_elapsedBeatsInMeasure >  m_curPlaybackInfo.beatsPerMeasure) {
+        m_currentMeasureNumber++;
+        m_elapsedBeatsInMeasure = 0;
+    }
+    m_currentSampleNumber = endSampleNumber;
+
+
+    
     
     //determine timestamp of next tempo or time signature event
     
@@ -32,7 +57,14 @@ void BeatIterator::advance(float nBeats) {
     
     //check if we have moved to the start of a new meaure.  If so, reset measure counter
     
-    
+}
+
+std::optional<MidiEvent> BeatIterator::findLastTimeSignatureEventBefore(unsigned long long sampleNumber)  {
+    std::optional<MidiEvent> last;
+    while((last = m_timeSignatureEventQueue.removeIfBefore(sampleNumber)).has_value()) {
+        //advance
+    }
+    return last;
 }
 
 void BeatIterator::advanceToNextTempoEvent(EventIterator &it) {

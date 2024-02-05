@@ -28,7 +28,7 @@ std::optional<MidiEvent> AbstractEventQueue::removeIfBefore(unsigned long long t
         return result;
     }
     MidiEvent event = *result;
-    if (event.positionInSamples > timestamp) {
+    if (event.positionInSamples >= timestamp) {
         std::optional<MidiEvent> empty;
         return empty;
     }

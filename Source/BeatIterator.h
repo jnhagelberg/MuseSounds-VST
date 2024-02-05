@@ -31,6 +31,7 @@ public:
     unsigned long long getSampleNumber();
     const PlaybackInfo & getCurrentPlaybackInfo();
 private:
+    std::optional<MidiEvent> findLastTimeSignatureEventBefore(unsigned long long sampleNumber);
     void advanceToNextTempoEvent(EventIterator &it);
     double m_sampleRate;
     unsigned long long m_currentSampleNumber;
