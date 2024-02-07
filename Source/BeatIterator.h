@@ -34,7 +34,7 @@ private:
     std::optional<MidiEvent> findLastTimeSignatureEventWithTimestampLessThanOrEqualTo(unsigned long long sampleNumber);
     void advanceToNextTempoEvent(EventIterator &it);
     double m_sampleRate;
-    unsigned long long m_currentSampleNumber;
+    double m_currentSampleNumber;
     unsigned int m_currentMeasureNumber; //1 is first measure number
     double m_elapsedBeatsInMeasure; //0 at beginning of measure
     EventIterator m_it;

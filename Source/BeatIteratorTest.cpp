@@ -27,6 +27,12 @@ public:
     }
     
     void testNoTempoChangesAndMeasureLengthChangesAtMeasureBoundaries() {
+        testNoTempoChangesAndMeasureLengthChangesAtMeasureBoundaries(1);
+        testNoTempoChangesAndMeasureLengthChangesAtMeasureBoundaries(.5);
+        testNoTempoChangesAndMeasureLengthChangesAtMeasureBoundaries(.25);
+    }
+    
+    void testNoTempoChangesAndMeasureLengthChangesAtMeasureBoundaries(float beatIncr) {
         MidiData data;
         double sampleRate = 44100;
         data.setSampleRate(sampleRate);
@@ -48,10 +54,10 @@ public:
         defaults.beatsPerMeasure = 18;
         defaults.tempo = 80;
         std::shared_ptr<BeatIterator> it = data.getBeatIterator(defaults);
-        unsigned long long currentSample = 0;
+        double currentSample = 0;
         int currentMeasure = 1;
-        int expectedSamplesPerBeat = static_cast<int>(sampleRate * 60.0 / defaults.tempo);
-        float beatIncr = 1;
+        double expectedSamplesPerBeat = beatIncr * sampleRate * 60.0 / defaults.tempo;
+        
         int nMeasures = 2;
         //validate measures 1 and 2
         currentSample = validateMeasures(it, nMeasures, 4, beatIncr, currentMeasure, currentSample, expectedSamplesPerBeat, defaults.tempo);
@@ -71,7 +77,7 @@ public:
         currentSample = validateMeasures(it, nMeasures, 4, beatIncr, currentMeasure, currentSample, expectedSamplesPerBeat, defaults.tempo);
 
     }
-    
+
     void testNoTempoChangesTimeSignatureChangesOnceWithinMeasure() {
         MidiData data;
         double sampleRate = 44100;
@@ -92,7 +98,7 @@ public:
         defaults.beatsPerMeasure = 18;
         defaults.tempo = 80;
         std::shared_ptr<BeatIterator> it = data.getBeatIterator(defaults);
-        unsigned long long currentSample = 0;
+        double currentSample = 0;
         int currentMeasure = 1;
         int expectedSamplesPerBeat = static_cast<int>(sampleRate * 60.0 / defaults.tempo);
         float beatIncr = 1;
@@ -120,7 +126,7 @@ public:
     /**
      * Returns final sample number
      */
-    unsigned long long validateMeasures(std::shared_ptr<BeatIterator> it, int numMeasures, int beatsPerMeasure, float beatIncr, int startMeasure, unsigned long long startSample, int expectedSamplesPerBeat, float expectedTempo) {
+    double validateMeasures(std::shared_ptr<BeatIterator> it, int numMeasures, int beatsPerMeasure, float beatIncr, int startMeasure, double startSample, double expectedSamplesPerBeat, float expectedTempo) {
         return validateMeasures(it, numMeasures, beatsPerMeasure, beatsPerMeasure, beatIncr, startMeasure, startSample, expectedSamplesPerBeat, expectedTempo);
     }
     
@@ -129,13 +135,14 @@ public:
      * nominalBeatsPerMeasure - reported beats per measure in iterator
      * effectiveBeatsPerMeasure - actual beats per measure - will be shorter if measure is truncated due to a time signature change
      */
-    unsigned long long validateMeasures(std::shared_ptr<BeatIterator> it, int numMeasures, int nominalBeatsPerMeasure, int effectiveBeatsPerMeasure, float beatIncr, int startMeasure, unsigned long long startSample, int expectedSamplesPerBeat, float expectedTempo) {
-        unsigned long long currentSample = startSample;
+    double validateMeasures(std::shared_ptr<BeatIterator> it, int numMeasures, int nominalBeatsPerMeasure, int effectiveBeatsPerMeasure, float beatIncr, int startMeasure, double startSample, double expectedSamplesPerBeat, float expectedTempo) {
+        double currentSample = startSample;
         int currentMeasure = startMeasure;
         double currentBeat = 0;
+        effectiveBeatsPerMeasure = effectiveBeatsPerMeasure / beatIncr;
         for(int measure = 0; measure < numMeasures; measure++) {
             for(int beat = 0; beat < effectiveBeatsPerMeasure; beat++) {
-                expectEquals(currentSample, it->getSampleNumber());
+                expectEquals(static_cast<unsigned long long>(currentSample), it->getSampleNumber());
                 expectEquals(currentMeasure, it->getMeasureNumber());
                 expectWithinAbsoluteError(currentMeasure + currentBeat/nominalBeatsPerMeasure, it->getPreciseMeasureNumber(), .00001);
                 expectWithinAbsoluteError(expectedTempo, it->getCurrentPlaybackInfo().tempo, .00001f);

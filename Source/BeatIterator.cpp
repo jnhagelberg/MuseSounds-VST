@@ -14,10 +14,10 @@ void BeatIterator::advance(float nBeats) {
     
     
     //# of samples we would advance in the absense of any tempo events
-    int samplesToAdvance = nBeats * 60.0 * m_sampleRate / m_curPlaybackInfo.tempo;
+    double samplesToAdvance = nBeats * 60.0 * m_sampleRate / m_curPlaybackInfo.tempo;
 
     
-    int endSampleNumber = m_currentSampleNumber + samplesToAdvance;
+    double endSampleNumber = m_currentSampleNumber + samplesToAdvance;
     
     //if there is a time signature event anywhere in this beat, stop
     //the beat at that event.
@@ -35,7 +35,7 @@ void BeatIterator::advance(float nBeats) {
     
     
     m_elapsedBeatsInMeasure += nBeats;
-    if (m_elapsedBeatsInMeasure >=  m_curPlaybackInfo.beatsPerMeasure) {
+    if (m_elapsedBeatsInMeasure >= m_curPlaybackInfo.beatsPerMeasure) {
         m_currentMeasureNumber++;
         m_elapsedBeatsInMeasure = 0;
     }
@@ -104,7 +104,7 @@ double BeatIterator::getPreciseMeasureNumber() {
     return m_currentMeasureNumber + m_elapsedBeatsInMeasure / m_curPlaybackInfo.beatsPerMeasure;
 }
 unsigned long long BeatIterator::getSampleNumber() {
-    return m_currentSampleNumber;
+    return static_cast<unsigned long long>(m_currentSampleNumber);
 }
 
 const PlaybackInfo & BeatIterator::getCurrentPlaybackInfo() {
