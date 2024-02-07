@@ -123,22 +123,29 @@ public:
         EventIterator end = midiEvents.end();
         TimeSignatureEventQueue queue(begin, end);
         
-        for(int i = 0; i < 4; i++) {
-            std::optional<MidiEvent> event = queue.removeIfBefore(i);
+        for(int i = 0; i < 3; i++) {
+            std::optional<MidiEvent> event = queue.removeIfTimestampLessThanOrEqualTo(i);
             expect(! event.has_value());
         }
         
-        std::optional<MidiEvent> event = queue.removeIfBefore(4);
+       
+        std::optional<MidiEvent> event = queue.removeIfTimestampLessThanOrEqualTo(3);
         expect(event.has_value());
         expectEquals(event0, *event);
         
-        for(int i = 5; i < 11; i++) {
-            std::optional<MidiEvent> event = queue.removeIfBefore(i);
+        event = queue.removeIfTimestampLessThanOrEqualTo(3);
+        expect(!event.has_value());
+        
+        for(int i = 4; i < 10; i++) {
+            std::optional<MidiEvent> event = queue.removeIfTimestampLessThanOrEqualTo(i);
             expect(! event.has_value());
         }
-        event = queue.removeIfBefore(11);
+        event = queue.removeIfTimestampLessThanOrEqualTo(50);
         expect(event.has_value());
         expectEquals(event3, *event);
+        
+        event = queue.removeIfTimestampLessThanOrEqualTo(50);
+        expect(!event.has_value());
 
     }
              

@@ -22,13 +22,13 @@ void AbstractEventQueue::advanceIfCurrentElementDoesNotMatch() {
     }
 }
 
-std::optional<MidiEvent> AbstractEventQueue::removeIfBefore(unsigned long long timestamp) {
+std::optional<MidiEvent> AbstractEventQueue::removeIfTimestampLessThanOrEqualTo(unsigned long long timestamp) {
     std::optional<MidiEvent> result = peek();
     if (! result.has_value()) {
         return result;
     }
     MidiEvent event = *result;
-    if (event.positionInSamples >= timestamp) {
+    if (event.positionInSamples > timestamp) {
         std::optional<MidiEvent> empty;
         return empty;
     }

@@ -64,12 +64,9 @@ std::optional<EventIterator> MidiData::findLastEventBefore(unsigned long long po
 }
 
 std::shared_ptr<BeatIterator> MidiData::getBeatIterator(PlaybackInfo & defaults) {
-    //std::optional<EventIterator> prevData = findLastEventBefore(positionInSamples);
-    //std::optional<EventIterator> itCopy = prevData;
-    //PlaybackInfo initialInfo = getPlaybackInfo(prevData, defaults);
     EventIterator begin = m_events.begin();
     const EventIterator end = m_events.end();
-    return std::make_shared<BeatIterator>(defaults, begin, end);
+    return std::make_shared<BeatIterator>(defaults, begin, end, m_sampleRate);
 }
 
 

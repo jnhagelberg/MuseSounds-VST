@@ -16,7 +16,7 @@ public:
     AbstractEventQueue(EventIterator it, const EventIterator end);
     std::optional<MidiEvent> peek();
     std::optional<MidiEvent> remove();
-    std::optional<MidiEvent> removeIfBefore(unsigned long long timestamp);
+    std::optional<MidiEvent> removeIfTimestampLessThanOrEqualTo(unsigned long long timestamp);
 private:
     EventIterator m_it;
     const EventIterator m_end;

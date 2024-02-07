@@ -20,7 +20,7 @@
 
 class BeatIterator {
 public:
-    BeatIterator(PlaybackInfo startPlaybackInfo, EventIterator eventIt, const EventIterator end);
+    BeatIterator(PlaybackInfo startPlaybackInfo, EventIterator eventIt, const EventIterator end, double sampleRate);
     
     //this is used to advance to subsequent beat makers after
     //the first beat marker has been found
@@ -31,7 +31,7 @@ public:
     unsigned long long getSampleNumber();
     const PlaybackInfo & getCurrentPlaybackInfo();
 private:
-    std::optional<MidiEvent> findLastTimeSignatureEventBefore(unsigned long long sampleNumber);
+    std::optional<MidiEvent> findLastTimeSignatureEventWithTimestampLessThanOrEqualTo(unsigned long long sampleNumber);
     void advanceToNextTempoEvent(EventIterator &it);
     double m_sampleRate;
     unsigned long long m_currentSampleNumber;
