@@ -23,7 +23,9 @@ public:
     void runTest() override {
         this->beginTest("testNoTempoChangesAndMeasureLengthChangesAtMeasureBoundaries");
         testNoTempoChangesAndMeasureLengthChangesAtMeasureBoundaries();
-        testNoTempoChangesTimeSignatureChangesOnceWithinMeasure();
+        testNoTempoChangesTimeSignatureChangesOnBeatWithinMeasure();
+        testNoTempoChangesTimeSignatureChangesWithinBeat();
+        testIgnoreZeroLengthMeasures();
     }
     
     void testNoTempoChangesAndMeasureLengthChangesAtMeasureBoundaries() {
@@ -78,7 +80,7 @@ public:
 
     }
 
-    void testNoTempoChangesTimeSignatureChangesOnceWithinMeasure() {
+    void testNoTempoChangesTimeSignatureChangesOnBeatWithinMeasure() {
         MidiData data;
         double sampleRate = 44100;
         data.setSampleRate(sampleRate);
@@ -123,12 +125,112 @@ public:
 
     }
     
+    void testNoTempoChangesTimeSignatureChangesWithinBeat() {
+        MidiData data;
+        double sampleRate = 44100;
+        data.setSampleRate(sampleRate);
+
+
+        MidiEvent event1 = createTimeSignatureEvent(0, 4);
+        data.addEvent(event1);
+
+        MidiEvent event2 = createTimeSignatureEvent(200000, 3); //in the middle of beat 2 of measure 2
+        data.addEvent(event2);
+        
+        MidiEvent event3 = createTimeSignatureEvent(210000, 5); //before beat finishes
+        data.addEvent(event3);
+
+        MidiEvent event4 = createTimeSignatureEvent(220000, 4); //before beat finishes
+        data.addEvent(event4);
+
+        MidiEvent event5 = createTimeSignatureEvent(352300, 6); //start of measure 6
+        data.addEvent(event5);
+
+   
+        PlaybackInfo defaults;
+        defaults.beatsPerMeasure = 18;
+        defaults.tempo = 80;
+        std::shared_ptr<BeatIterator> it = data.getBeatIterator(defaults);
+        double currentSample = 0;
+        int currentMeasure = 1;
+        double expectedSamplesPerBeat = sampleRate * 60.0 / defaults.tempo;
+        float beatIncr = 1;
+        int nMeasures = 1;
+        
+        //validate measures 1 -- should have 4 full beats
+        currentSample = validateMeasures(it, nMeasures, 4, beatIncr, currentMeasure, currentSample, expectedSamplesPerBeat, defaults.tempo);
+        currentMeasure += nMeasures;
+        nMeasures = 1;
+        
+        //validate measure 2 -- should be truncated to 3 beats.  Last beat should be shortened to 1550 samples
+
+        currentSample = validateMeasures(it, nMeasures, 4, 3, beatIncr, currentMeasure, currentSample, expectedSamplesPerBeat, 1550, defaults.tempo);
+        currentMeasure += nMeasures;
+        
+        //validate measure 3 - should be 10000 samples, 1 beat
+        currentSample = validateMeasures(it, nMeasures, 3, 1, beatIncr, currentMeasure, currentSample, 10000, defaults.tempo);
+        currentMeasure += nMeasures;
+
+        //validate measure 4 - should be 10000 samples, 1 beat
+        currentSample = validateMeasures(it, nMeasures, 5, 1, beatIncr, currentMeasure, currentSample, 10000, defaults.tempo);
+        currentMeasure += nMeasures;
+        
+        //validate measure 5 - should be 4 full beats
+        currentSample = validateMeasures(it, nMeasures, 4, beatIncr, currentMeasure, currentSample, expectedSamplesPerBeat, defaults.tempo);
+        currentMeasure += nMeasures;
+        
+        //validate measures 6,7 should be 6 full beats
+        nMeasures = 2;
+        currentSample = validateMeasures(it, nMeasures, 6, beatIncr, currentMeasure, currentSample, expectedSamplesPerBeat, defaults.tempo);
+        currentMeasure += nMeasures;
+    }
+    
+    
+    void testIgnoreZeroLengthMeasures() {
+        
+        MidiData data;
+        double sampleRate = 44100;
+        data.setSampleRate(sampleRate);
+        
+        //zero length measure should be skipped
+        MidiEvent event1a = createTimeSignatureEvent(0, 16);
+        data.addEvent(event1a);
+        
+        MidiEvent event1b = createTimeSignatureEvent(0, 4);
+        data.addEvent(event1b);
+
+        
+        MidiEvent event2a = createTimeSignatureEvent(200000, 17);
+        data.addEvent(event2a);
+        
+        MidiEvent event2b = createTimeSignatureEvent(200000, 3); //in the middle of beat 2 of measure 2
+        data.addEvent(event2b);
+        
+        MidiEvent event3a = createTimeSignatureEvent(210000, 33); //before beat finishes
+        data.addEvent(event3a);
+
+        MidiEvent event3b = createTimeSignatureEvent(210000, 5); //before beat finishes
+        data.addEvent(event3b);
+        
+        MidiEvent event4a = createTimeSignatureEvent(220000, 8); //before beat finishes
+        data.addEvent(event4a);
+
+        MidiEvent event4b = createTimeSignatureEvent(220000, 4); //before beat finishes
+        data.addEvent(event4b);
+        
+        MidiEvent event5a = createTimeSignatureEvent(352300, 16); //start of measure 6
+        data.addEvent(event5a);
+        
+        MidiEvent event5b = createTimeSignatureEvent(352300, 6); //start of measure 6
+        data.addEvent(event5b);
+    }
     /**
      * Returns final sample number
      */
     double validateMeasures(std::shared_ptr<BeatIterator> it, int numMeasures, int beatsPerMeasure, float beatIncr, int startMeasure, double startSample, double expectedSamplesPerBeat, float expectedTempo) {
         return validateMeasures(it, numMeasures, beatsPerMeasure, beatsPerMeasure, beatIncr, startMeasure, startSample, expectedSamplesPerBeat, expectedTempo);
     }
+
     
     /**
      * Returns final sample number
@@ -136,6 +238,15 @@ public:
      * effectiveBeatsPerMeasure - actual beats per measure - will be shorter if measure is truncated due to a time signature change
      */
     double validateMeasures(std::shared_ptr<BeatIterator> it, int numMeasures, int nominalBeatsPerMeasure, int effectiveBeatsPerMeasure, float beatIncr, int startMeasure, double startSample, double expectedSamplesPerBeat, float expectedTempo) {
+        
+        return validateMeasures(it, numMeasures, nominalBeatsPerMeasure, effectiveBeatsPerMeasure, beatIncr, startMeasure, startSample, expectedSamplesPerBeat, expectedSamplesPerBeat, expectedTempo);
+    }
+    /**
+     * Returns final sample number
+     * nominalBeatsPerMeasure - reported beats per measure in iterator
+     * effectiveBeatsPerMeasure - actual beats per measure - will be shorter if measure is truncated due to a time signature change
+     */
+    double validateMeasures(std::shared_ptr<BeatIterator> it, int numMeasures, int nominalBeatsPerMeasure, int effectiveBeatsPerMeasure, float beatIncr, int startMeasure, double startSample, double expectedSamplesPerBeat, double expectedLastBeatSamplesPerBeat, float expectedTempo) {
         double currentSample = startSample;
         int currentMeasure = startMeasure;
         double currentBeat = 0;
@@ -147,8 +258,14 @@ public:
                 expectWithinAbsoluteError(currentMeasure + currentBeat/nominalBeatsPerMeasure, it->getPreciseMeasureNumber(), .00001);
                 expectWithinAbsoluteError(expectedTempo, it->getCurrentPlaybackInfo().tempo, .00001f);
                 expectEquals(nominalBeatsPerMeasure, it->getCurrentPlaybackInfo().beatsPerMeasure);
-                currentSample += expectedSamplesPerBeat;
+                if (currentBeat == effectiveBeatsPerMeasure - 1) {
+                    currentSample += expectedLastBeatSamplesPerBeat;
+                }
+                else {
+                    currentSample += expectedSamplesPerBeat;
+                }
                 currentBeat += beatIncr;
+                
                 it->advance(beatIncr);
             }
             currentBeat=0;
