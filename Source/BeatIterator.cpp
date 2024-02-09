@@ -21,12 +21,12 @@ void BeatIterator::advance(float nBeats) {
     
     //if there is a time signature event anywhere in this beat, stop
     //the beat at that event.
-    std::optional<MidiEvent> nextEvent = m_timeSignatureEventQueue.removeIfTimestampLessThanOrEqualTo(endSampleNumber);
+    std::optional<MidiEvent> nextEvent = m_nonNoteEventQueue.removeIfTimestampLessThanOrEqualTo(endSampleNumber);
     
     if (nextEvent.has_value()) {
         unsigned long long timestamp = (*nextEvent).positionInSamples;
         //if there are multiple time signature events at this timestamp, only use the last one
-        std::optional<MidiEvent> lastEventAtSameTimestamp = findLastTimeSignatureEventWithTimestampLessThanOrEqualTo(timestamp);
+        std::optional<MidiEvent> lastEventAtSameTimestamp = findLastNonNoteEventWithTimestampLessThanOrEqualTo(timestamp);
         if(lastEventAtSameTimestamp.has_value()) {
             nextEvent = lastEventAtSameTimestamp;
         }
@@ -67,10 +67,10 @@ void BeatIterator::advance(float nBeats) {
     
 }
 
-std::optional<MidiEvent> BeatIterator::findLastTimeSignatureEventWithTimestampLessThanOrEqualTo(unsigned long long sampleNumber)  {
+std::optional<MidiEvent> BeatIterator::findLastNonNoteEventWithTimestampLessThanOrEqualTo(unsigned long long sampleNumber)  {
     std::optional<MidiEvent> last;
     while(true) {
-        std::optional<MidiEvent> event = m_timeSignatureEventQueue.removeIfTimestampLessThanOrEqualTo(sampleNumber);
+        std::optional<MidiEvent> event = m_nonNoteEventQueue.removeIfTimestampLessThanOrEqualTo(sampleNumber);
         if (event.has_value()) {
             last = event;
         }
@@ -79,10 +79,6 @@ std::optional<MidiEvent> BeatIterator::findLastTimeSignatureEventWithTimestampLe
         }
     }
     return last;
-}
-
-void BeatIterator::advanceToNextTempoEvent(EventIterator &it) {
-    it++;
 }
 
 BeatIterator::BeatIterator(PlaybackInfo startPlaybackInfo,
@@ -94,10 +90,10 @@ m_curPlaybackInfo(startPlaybackInfo),
 m_currentSampleNumber(0),
 m_currentMeasureNumber(1),
 m_elapsedBeatsInMeasure(0),
-m_timeSignatureEventQueue(eventIt, end),
+m_nonNoteEventQueue(eventIt, end),
 m_sampleRate(sampleRate){
     
-    std::optional<MidiEvent> timeZeroInfo = findLastTimeSignatureEventWithTimestampLessThanOrEqualTo(0); //find last event at "0"
+    std::optional<MidiEvent> timeZeroInfo = findLastNonNoteEventWithTimestampLessThanOrEqualTo(0); //find last event at "0"
     if(timeZeroInfo.has_value()) {
         MidiEvent timeZeroEvent = *timeZeroInfo;
         m_curPlaybackInfo.beatsPerMeasure = *timeZeroEvent.newBeatsPerMeasure;

@@ -11,7 +11,7 @@
 #include <stdio.h>
 #include "MidiEvent.h"
 #include "PlaybackInfo.h"
-#include "TimeSignatureEventQueue.h"
+#include "NonNoteEventEventQueue.h"
 
 //class NoteEventQueue : public AbstractEventQueue {
 //protected:
@@ -31,8 +31,7 @@ public:
     unsigned long long getSampleNumber();
     const PlaybackInfo & getCurrentPlaybackInfo();
 private:
-    std::optional<MidiEvent> findLastTimeSignatureEventWithTimestampLessThanOrEqualTo(unsigned long long sampleNumber);
-    void advanceToNextTempoEvent(EventIterator &it);
+    std::optional<MidiEvent> findLastNonNoteEventWithTimestampLessThanOrEqualTo(unsigned long long sampleNumber);
     double m_sampleRate;
     double m_currentSampleNumber;
     unsigned int m_currentMeasureNumber; //1 is first measure number
@@ -41,7 +40,7 @@ private:
     const EventIterator m_end;
     PlaybackInfo m_curPlaybackInfo;
     inline int getSamplesPerBeat();
-    TimeSignatureEventQueue m_timeSignatureEventQueue;
+    NonNoteEventEventQueue m_nonNoteEventQueue;
 };
 
 

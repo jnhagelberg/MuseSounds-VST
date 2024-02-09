@@ -60,7 +60,7 @@ public:
         
         EventIterator begin = midiEvents.begin();
         EventIterator end = midiEvents.end();
-        TimeSignatureEventQueue queue(begin, end);
+        NonNoteEventEventQueue queue(begin, end);
         
         //test simple iteration
         std::optional<MidiEvent> event = queue.peek();
@@ -121,7 +121,7 @@ public:
         
         EventIterator begin = midiEvents.begin();
         EventIterator end = midiEvents.end();
-        TimeSignatureEventQueue queue(begin, end);
+        NonNoteEventEventQueue queue(begin, end);
         
         for(int i = 0; i < 3; i++) {
             std::optional<MidiEvent> event = queue.removeIfTimestampLessThanOrEqualTo(i);

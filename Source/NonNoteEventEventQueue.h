@@ -11,9 +11,9 @@
 #include "AbstractEventQueue.h"
 #include <stdio.h>
 
-class TimeSignatureEventQueue : public AbstractEventQueue {
+class NonNoteEventEventQueue : public AbstractEventQueue {
 public:
-    TimeSignatureEventQueue(EventIterator &eventIt, const EventIterator &end);
+    NonNoteEventEventQueue(EventIterator &eventIt, const EventIterator &end);
 protected:
     virtual bool includeEvent(const MidiEvent& event) override;
 };

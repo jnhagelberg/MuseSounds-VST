@@ -25,7 +25,9 @@ public:
         testNoTempoChangesAndMeasureLengthChangesAtMeasureBoundaries();
         testNoTempoChangesTimeSignatureChangesOnBeatWithinMeasure();
         testNoTempoChangesTimeSignatureChangesWithinBeat();
-        testIgnoreZeroLengthMeasures();
+        testIgnoreZeroLengthMeasuresWithConstantTempo();
+        
+        testNoTimeSignatureChangesAndTempChangesAtMeasureBoundaries();
     }
     
     void testNoTempoChangesAndMeasureLengthChangesAtMeasureBoundaries() {
@@ -186,7 +188,7 @@ public:
     }
     
     
-    void testIgnoreZeroLengthMeasures() {
+    void testIgnoreZeroLengthMeasuresWithConstantTempo() {
         
         MidiData data;
         double sampleRate = 44100;
@@ -268,6 +270,76 @@ public:
         currentSample = validateMeasures(it, nMeasures, 6, beatIncr, currentMeasure, currentSample, expectedSamplesPerBeat, defaults.tempo);
         currentMeasure += nMeasures;
     }
+    
+    testNoTimeSignatureChangesAndTempChangesAtMeasureBoundaries() {
+        testNoTimeSignatureChangesAndTempChangesAtMeasureBoundaries(1);
+    }
+    
+    void testNoTimeSignatureChangesAndTempChangesAtMeasureBoundaries(float beatIncr) {
+        MidiData data;
+        double sampleRate = 44100;
+        data.setSampleRate(sampleRate);
+
+
+        MidiEvent event1 = createTempoEvent(0, 80);
+        data.addEvent(event1);
+
+        MidiEvent event2 = createTempoEvent(264600, 120); //start of measure 3
+        data.addEvent(event2);
+        
+        MidiEvent event3 = createTempoEvent(485100, 60); //start of measure 5
+        data.addEvent(event3);
+    
+        MidiEvent event4 = createTempoEvent(1190700, 80); //start of measure 9
+        data.addEvent(event4);
+        
+        PlaybackInfo defaults;
+        defaults.beatsPerMeasure = 4;
+        defaults.tempo = 135;
+        std::shared_ptr<BeatIterator> it = data.getBeatIterator(defaults);
+        double currentSample = 0;
+        int currentMeasure = 1;
+        float currentTempo = defaults.tempo;
+        double expectedSamplesPerBeat = calculateSamplesPerBeat(beatIncr, sampleRate, currentTempo);
+
+        
+        int nMeasures = 2;
+        //validate measures 1 and 2
+        currentSample = validateMeasures(it, nMeasures, defaults.beatsPerMeasure, beatIncr, currentMeasure, currentSample, expectedSamplesPerBeat, currentTempo);
+        
+        currentTempo = 120;
+        expectedSamplesPerBeat = calculateSamplesPerBeat(beatIncr, sampleRate, currentTempo);
+        currentMeasure += nMeasures;
+        nMeasures = 2;
+        //validate measures 3 and 4
+        currentSample = validateMeasures(it, nMeasures, defaults.beatsPerMeasure, beatIncr, currentMeasure, currentSample, expectedSamplesPerBeat, currentTempo);
+        currentTempo = 60;
+        expectedSamplesPerBeat = calculateSamplesPerBeat(beatIncr, sampleRate, currentTempo);
+        //validate measures 5, 6, 7, 8
+        currentMeasure += nMeasures;
+        nMeasures = 4;
+        currentSample = validateMeasures(it, nMeasures, defaults.beatsPerMeasure, beatIncr, currentMeasure, currentSample, expectedSamplesPerBeat, currentTempo);
+        currentTempo = 80;
+        expectedSamplesPerBeat = calculateSamplesPerBeat(beatIncr, sampleRate, currentTempo);
+
+        //validate measures 9, 10
+        currentMeasure += nMeasures;
+        nMeasures = 2;
+        currentSample = validateMeasures(it, nMeasures, defaults.beatsPerMeasure, beatIncr, currentMeasure, currentSample, expectedSamplesPerBeat, currentTempo);
+
+    }
+    
+    double calculateSamplesPerBeat(float beatIncr, int sampleRate, float tempo) {
+        return beatIncr * sampleRate * 60.0 / defaults.tempo
+    }
+    
+    
+    
+    
+    
+    
+    
+    
     /**
      * Returns final sample number
      */
