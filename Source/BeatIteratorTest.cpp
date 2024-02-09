@@ -196,8 +196,12 @@ public:
         MidiEvent event1a = createTimeSignatureEvent(0, 16);
         data.addEvent(event1a);
         
-        MidiEvent event1b = createTimeSignatureEvent(0, 4);
+        
+        MidiEvent event1b = createTimeSignatureEvent(0, 12);
         data.addEvent(event1b);
+        
+        MidiEvent event1c = createTimeSignatureEvent(0, 4);
+        data.addEvent(event1c);
 
         
         MidiEvent event2a = createTimeSignatureEvent(200000, 17);
@@ -215,14 +219,54 @@ public:
         MidiEvent event4a = createTimeSignatureEvent(220000, 8); //before beat finishes
         data.addEvent(event4a);
 
-        MidiEvent event4b = createTimeSignatureEvent(220000, 4); //before beat finishes
+        MidiEvent event4b = createTimeSignatureEvent(220000, 16); //before beat finishes
         data.addEvent(event4b);
+        
+        MidiEvent event4c = createTimeSignatureEvent(220000, 4); //before beat finishes
+        data.addEvent(event4c);
         
         MidiEvent event5a = createTimeSignatureEvent(352300, 16); //start of measure 6
         data.addEvent(event5a);
         
         MidiEvent event5b = createTimeSignatureEvent(352300, 6); //start of measure 6
         data.addEvent(event5b);
+        
+        PlaybackInfo defaults;
+        defaults.beatsPerMeasure = 18;
+        defaults.tempo = 80;
+        std::shared_ptr<BeatIterator> it = data.getBeatIterator(defaults);
+        double currentSample = 0;
+        int currentMeasure = 1;
+        double expectedSamplesPerBeat = sampleRate * 60.0 / defaults.tempo;
+        float beatIncr = 1;
+        int nMeasures = 1;
+        
+        //validate measures 1 -- should have 4 full beats
+        currentSample = validateMeasures(it, nMeasures, 4, beatIncr, currentMeasure, currentSample, expectedSamplesPerBeat, defaults.tempo);
+        currentMeasure += nMeasures;
+        nMeasures = 1;
+        
+        //validate measure 2 -- should be truncated to 3 beats.  Last beat should be shortened to 1550 samples
+
+        currentSample = validateMeasures(it, nMeasures, 4, 3, beatIncr, currentMeasure, currentSample, expectedSamplesPerBeat, 1550, defaults.tempo);
+        currentMeasure += nMeasures;
+        
+        //validate measure 3 - should be 10000 samples, 1 beat
+        currentSample = validateMeasures(it, nMeasures, 3, 1, beatIncr, currentMeasure, currentSample, 10000, defaults.tempo);
+        currentMeasure += nMeasures;
+
+        //validate measure 4 - should be 10000 samples, 1 beat
+        currentSample = validateMeasures(it, nMeasures, 5, 1, beatIncr, currentMeasure, currentSample, 10000, defaults.tempo);
+        currentMeasure += nMeasures;
+        
+        //validate measure 5 - should be 4 full beats
+        currentSample = validateMeasures(it, nMeasures, 4, beatIncr, currentMeasure, currentSample, expectedSamplesPerBeat, defaults.tempo);
+        currentMeasure += nMeasures;
+        
+        //validate measures 6,7 should be 6 full beats
+        nMeasures = 2;
+        currentSample = validateMeasures(it, nMeasures, 6, beatIncr, currentMeasure, currentSample, expectedSamplesPerBeat, defaults.tempo);
+        currentMeasure += nMeasures;
     }
     /**
      * Returns final sample number

@@ -22,7 +22,14 @@ void BeatIterator::advance(float nBeats) {
     //if there is a time signature event anywhere in this beat, stop
     //the beat at that event.
     std::optional<MidiEvent> nextEvent = m_timeSignatureEventQueue.removeIfTimestampLessThanOrEqualTo(endSampleNumber);
+    
     if (nextEvent.has_value()) {
+        unsigned long long timestamp = (*nextEvent).positionInSamples;
+        //if there are multiple time signature events at this timestamp, only use the last one
+        std::optional<MidiEvent> lastEventAtSameTimestamp = findLastTimeSignatureEventWithTimestampLessThanOrEqualTo(timestamp);
+        if(lastEventAtSameTimestamp.has_value()) {
+            nextEvent = lastEventAtSameTimestamp;
+        }
         //truncate beat at the time signature event
         MidiEvent event = *nextEvent;
         m_currentSampleNumber = event.positionInSamples;
@@ -89,6 +96,7 @@ m_currentMeasureNumber(1),
 m_elapsedBeatsInMeasure(0),
 m_timeSignatureEventQueue(eventIt, end),
 m_sampleRate(sampleRate){
+    
     std::optional<MidiEvent> timeZeroInfo = findLastTimeSignatureEventWithTimestampLessThanOrEqualTo(0); //find last event at "0"
     if(timeZeroInfo.has_value()) {
         MidiEvent timeZeroEvent = *timeZeroInfo;
