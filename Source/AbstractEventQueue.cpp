@@ -14,27 +14,40 @@ m_end(end) {
   
 }
 
-
-
 void AbstractEventQueue::advanceIfCurrentElementDoesNotMatch() {
     while(m_it != m_end && ! includeEvent(*m_it)) {
         m_it++;
     }
 }
 
-std::optional<MidiEvent> AbstractEventQueue::removeIfTimestampLessThanOrEqualTo(unsigned long long timestamp) {
+std::optional<MidiEvent> AbstractEventQueue::removeIfTimestampLessThanOrEqualTo(const unsigned long long timestamp) {
+    MatchesFunction func = [timestamp](MidiEvent event) {
+        return event.positionInSamples <= timestamp;
+    };
+    return removeIf(func);
+}
+
+std::optional<MidiEvent> AbstractEventQueue::removeIfTimestampEqualTo(const unsigned long long timestamp) {
+    MatchesFunction func = [timestamp](MidiEvent event) {
+        return event.positionInSamples == timestamp;
+    };
+    return removeIf(func);
+}
+
+inline std::optional<MidiEvent> AbstractEventQueue::removeIf(MatchesFunction func) {
     std::optional<MidiEvent> result = peek();
     if (! result.has_value()) {
         return result;
     }
     MidiEvent event = *result;
-    if (event.positionInSamples > timestamp) {
+    if (! func(event)) {
         std::optional<MidiEvent> empty;
         return empty;
     }
     advanceIterator();
     return event;
 }
+
 std::optional<MidiEvent> AbstractEventQueue::peek() {
     if (m_it == m_end) {
         std::optional<MidiEvent> empty;
@@ -47,13 +60,11 @@ void AbstractEventQueue::advanceIterator() {
     m_it++;
     advanceIfCurrentElementDoesNotMatch();
 }
+
 std::optional<MidiEvent> AbstractEventQueue::remove() {
 
-    std::optional<MidiEvent> result = peek();
-    if (! result.has_value()) {
-        return result;
-    }
-    MidiEvent event = *result;
-    advanceIterator();
-    return event;
+    MatchesFunction func = [](MidiEvent event) {
+        return true;
+    };
+    return removeIf(func);
 }

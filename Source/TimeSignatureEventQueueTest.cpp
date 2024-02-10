@@ -25,8 +25,12 @@ public:
         beginTest("testSimpleRemove");
         testSimpleRemove();
         
-        beginTest("testRemoveIfBefore");
-        testRemoveIfBefore();
+        beginTest("testRemoveIfTimstampLessThanOrEqualTo");
+        testRemoveIfTimstampLessThanOrEqualTo();
+        
+        
+        beginTest("testRemoveIfTimestampEqualTo");
+        testRemoveIfTimestampEqualTo();
         
     }
     
@@ -74,6 +78,15 @@ public:
         
         event = queue.peek();
         expect(event.has_value());
+        expectEquals(event1, *event);
+        
+        event = queue.remove();
+        expect(event.has_value());
+        expectEquals(event1, *event);
+        
+        
+        event = queue.peek();
+        expect(event.has_value());
         expectEquals(event3, *event);
         
         event = queue.remove();
@@ -103,24 +116,43 @@ public:
         expect(! event.has_value());
     }
     
-    void testRemoveIfBefore() {
+    void testRemoveIfTimstampLessThanOrEqualTo() {
         std::vector<MidiEvent> midiEvents;
         
         MidiEvent event0 = createTimeSignatureEvent(3, 4);
         midiEvents.push_back(event0);
         
-        MidiEvent event1 = createTempoEvent(3, 120.0);
+        MidiEvent event1 = createNoteEvent(3, Note::C1);
         midiEvents.push_back(event1);
         
-        MidiEvent event2 = createNoteEvent(5, Note::B1);
+        MidiEvent event2 = createTempoEvent(3, 120.0);
         midiEvents.push_back(event2);
         
-        MidiEvent event3 = createTimeSignatureEvent(10, 3);
+        MidiEvent event3 = createNoteEvent(5, Note::C1);
         midiEvents.push_back(event3);
         
+        MidiEvent event4 = createTimeSignatureEvent(10, 3);
+        midiEvents.push_back(event4);
         
+        MidiEvent event5 = createNoteEvent(15, Note::B1);
+        midiEvents.push_back(event5);
+        
+        MidiEvent event6 = createTimeSignatureEvent(20, 3);
+        midiEvents.push_back(event6);
+        
+        
+        //test iterate through all
         EventIterator begin = midiEvents.begin();
         EventIterator end = midiEvents.end();
+        
+        assertEventsFoundWithRemoveIfLessThanOrEqual(NonNoteEventEventQueue(begin, end), 20, {event0, event2, event4, event6});
+        assertEventsFoundWithRemoveIfLessThanOrEqual(NonNoteEventEventQueue(begin, end), 19, {event0, event2, event4});
+        assertEventsFoundWithRemoveIfLessThanOrEqual(NonNoteEventEventQueue(begin, end), 10, {event0, event2, event4});
+        assertEventsFoundWithRemoveIfLessThanOrEqual(NonNoteEventEventQueue(begin, end), 3, {event0, event2});
+        assertEventsFoundWithRemoveIfLessThanOrEqual(NonNoteEventEventQueue(begin, end), 2, {});
+
+        begin = midiEvents.begin();
+        end = midiEvents.end();
         NonNoteEventEventQueue queue(begin, end);
         
         for(int i = 0; i < 3; i++) {
@@ -134,6 +166,10 @@ public:
         expectEquals(event0, *event);
         
         event = queue.removeIfTimestampLessThanOrEqualTo(3);
+        expect(event.has_value());
+        expectEquals(event2, *event);
+        
+        event = queue.removeIfTimestampLessThanOrEqualTo(3);
         expect(!event.has_value());
         
         for(int i = 4; i < 10; i++) {
@@ -142,13 +178,102 @@ public:
         }
         event = queue.removeIfTimestampLessThanOrEqualTo(50);
         expect(event.has_value());
-        expectEquals(event3, *event);
+        expectEquals(event4, *event);
         
         event = queue.removeIfTimestampLessThanOrEqualTo(50);
+        expectEquals(event6, *event);
+
+        event = queue.removeIfTimestampLessThanOrEqualTo(50);
+        expect(!event.has_value());
+        
+    }
+    
+    void testRemoveIfTimestampEqualTo() {
+        std::vector<MidiEvent> midiEvents;
+        
+        MidiEvent event0 = createTimeSignatureEvent(3, 4);
+        midiEvents.push_back(event0);
+        
+        MidiEvent event1 = createNoteEvent(3, Note::C1);
+        midiEvents.push_back(event1);
+        
+        MidiEvent event2 = createTempoEvent(3, 120.0);
+        midiEvents.push_back(event2);
+        
+        MidiEvent event3 = createNoteEvent(5, Note::C1);
+        midiEvents.push_back(event3);
+        
+        MidiEvent event4 = createTimeSignatureEvent(10, 3);
+        midiEvents.push_back(event4);
+        
+        MidiEvent event5 = createNoteEvent(15, Note::B1);
+        midiEvents.push_back(event5);
+        
+        MidiEvent event6 = createTimeSignatureEvent(20, 3);
+        midiEvents.push_back(event6);
+        
+        EventIterator begin = midiEvents.begin();
+        EventIterator end = midiEvents.end();
+        NonNoteEventEventQueue queue(begin, end);
+        
+        std::optional<MidiEvent> event = queue.removeIfTimestampEqualTo(4);
+        expect(!event.has_value());
+        
+        event = queue.removeIfTimestampEqualTo(2);
+        expect(!event.has_value());
+        
+        event = queue.removeIfTimestampEqualTo(3);
+        expect(event.has_value());
+        expectEquals(event0, *event);
+        
+        event = queue.removeIfTimestampEqualTo(3);
+        expect(event.has_value());
+        expectEquals(event2, *event);
+        
+        event = queue.removeIfTimestampEqualTo(8);
         expect(!event.has_value());
 
+        event = queue.removeIfTimestampEqualTo(11);
+        expect(!event.has_value());
+        
+        event = queue.removeIfTimestampEqualTo(20);
+        expect(!event.has_value());
+        
+        event = queue.removeIfTimestampEqualTo(10);
+        expect(event.has_value());
+        expectEquals(event4, *event);
+
+        event = queue.removeIfTimestampEqualTo(20);
+        expect(event.has_value());
+        expectEquals(event6, *event);
     }
-             
+       
+    
+    void assertEventsFoundWithRemoveIfLessThanOrEqual(NonNoteEventEventQueue queue, unsigned long long ts, std::vector<MidiEvent> expected) {
+        for(int i = 0; i < expected.size(); i++) {
+            std::optional<MidiEvent> found = queue.removeIfTimestampLessThanOrEqualTo(ts);
+            MidiEvent expectedEvent = expected[i];
+            expect(found.has_value());
+            expectEquals(*found, expectedEvent);
+            
+        }
+        std::optional<MidiEvent> found = queue.removeIfTimestampLessThanOrEqualTo(ts);
+        expect(!found.has_value());
+    }
+
+    void assertEventsFoundWithRemoveIfEqual(NonNoteEventEventQueue queue, unsigned long long ts, std::vector<MidiEvent> expected) {
+        for(int i = 0; i < expected.size(); i++) {
+            std::optional<MidiEvent> found = queue.removeIfTimestampEqualTo(ts);
+            MidiEvent expectedEvent = expected[i];
+            expect(found.has_value());
+            expectEquals(*found, expectedEvent);
+            
+        }
+        std::optional<MidiEvent> found = queue.removeIfTimestampLessThanOrEqualTo(ts);
+        expect(!found.has_value());
+    }
+
+    
     void expectEq(unsigned long long expected, unsigned long long found) {
         expect(expected == found);
     }

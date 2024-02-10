@@ -13,11 +13,6 @@
 #include "PlaybackInfo.h"
 #include "NonNoteEventEventQueue.h"
 
-//class NoteEventQueue : public AbstractEventQueue {
-//protected:
-//    virtual bool includeEvent(const MidiEvent& event);
-//};
-
 class BeatIterator {
 public:
     BeatIterator(PlaybackInfo startPlaybackInfo, EventIterator eventIt, const EventIterator end, double sampleRate);
@@ -31,7 +26,7 @@ public:
     unsigned long long getSampleNumber();
     const PlaybackInfo & getCurrentPlaybackInfo();
 private:
-    std::optional<MidiEvent> findLastNonNoteEventWithTimestampLessThanOrEqualTo(unsigned long long sampleNumber);
+    MidiEvent findEffectiveLastEventAtTimestamp(unsigned long long sampleNumber);
     double m_sampleRate;
     double m_currentSampleNumber;
     unsigned int m_currentMeasureNumber; //1 is first measure number
