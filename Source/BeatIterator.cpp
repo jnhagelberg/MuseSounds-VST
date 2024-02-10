@@ -59,7 +59,7 @@ void BeatIterator::advance(float nBeats) {
         m_currentMeasureNumber++;
         m_elapsedBeatsInMeasure = 0;
     }
-    m_currentSampleNumber = endSampleNumber;    
+    m_currentSampleNumber = endSampleNumber;
 }
 
 MidiEvent BeatIterator::findEffectiveLastEventAtTimestamp(unsigned long long sampleNumber)  {

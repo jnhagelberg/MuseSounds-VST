@@ -59,27 +59,33 @@ public:
         defaults.beatsPerMeasure = 18;
         defaults.tempo = 80;
         std::shared_ptr<BeatIterator> it = data.getBeatIterator(defaults);
-        double currentSample = 0;
-        int currentMeasure = 1;
-        double expectedSamplesPerBeat = beatIncr * sampleRate * 60.0 / defaults.tempo;
+   
+        ValidateMeasureOptions options;
+        options.setExpectedTempo(defaults.tempo);
+        options.setNumBeatsToValidate(8);
+        options.setBeatsPerMeasure(4);
+        options.setBeatIncrement(beatIncr);
+        options.setSamplesPerBeatFromSampleRate(sampleRate);
         
-        int nMeasures = 2;
         //validate measures 1 and 2
-        currentSample = validateMeasures(it, nMeasures, 4, beatIncr, currentMeasure, currentSample, expectedSamplesPerBeat, defaults.tempo);
-        currentMeasure += nMeasures;
-        nMeasures = 2;
+        validateMeasures(it, options);
+
+        
         //validate measures 3 and 4
-        currentSample = validateMeasures(it, nMeasures, 3, beatIncr, currentMeasure, currentSample, expectedSamplesPerBeat, defaults.tempo);
+        options.setNumBeatsToValidate(6);
+        options.setBeatsPerMeasure(3);
+        validateMeasures(it, options);
 
         //validate measures 5, 6, 7
-        currentMeasure += nMeasures;
-        nMeasures = 3;
-        currentSample = validateMeasures(it, nMeasures, 6, beatIncr, currentMeasure, currentSample, expectedSamplesPerBeat, defaults.tempo);
+        options.setNumBeatsToValidate(18);
+        options.setBeatsPerMeasure(6);
+        validateMeasures(it, options);
 
         //validate measures 8, 9, 10
-        currentMeasure += nMeasures;
-        nMeasures = 3;
-        currentSample = validateMeasures(it, nMeasures, 4, beatIncr, currentMeasure, currentSample, expectedSamplesPerBeat, defaults.tempo);
+
+        options.setNumBeatsToValidate(12);
+        options.setBeatsPerMeasure(4);
+        validateMeasures(it, options);
 
     }
 
@@ -103,27 +109,35 @@ public:
         defaults.beatsPerMeasure = 18;
         defaults.tempo = 80;
         std::shared_ptr<BeatIterator> it = data.getBeatIterator(defaults);
-        double currentSample = 0;
-        int currentMeasure = 1;
-        int expectedSamplesPerBeat = static_cast<int>(sampleRate * 60.0 / defaults.tempo);
-        float beatIncr = 1;
-        int nMeasures = 2;
-        //validate measures 1 and 2
-        currentSample = validateMeasures(it, nMeasures, 4, beatIncr, currentMeasure, currentSample, expectedSamplesPerBeat, defaults.tempo);
-        currentMeasure += nMeasures;
-        nMeasures = 1;
-        //validate measure 3 -- should be a full 3 beat measure
+             int expectedSamplesPerBeat = static_cast<int>(sampleRate * 60.0 / defaults.tempo);
 
-        currentSample = validateMeasures(it, nMeasures, 3, beatIncr, currentMeasure, currentSample, expectedSamplesPerBeat, defaults.tempo);
-        currentMeasure += nMeasures;
+        ValidateMeasureOptions options;
+        options.setNumBeatsToValidate(8);
+        options.setBeatsPerMeasure(4);
+        options.setExpectedTempo(defaults.tempo);
+        options.setExpectedSamplesPerBeat(expectedSamplesPerBeat);
+        options.setBeatIncrement(1.0f);
         
+        
+        //validate measures 1 and 2
+        validateMeasures(it, options);
+
+        //validate measure 3 -- should be a full 3 beat measure
         //validate measure 4 -- should only have 2 beats since it was truncated
-        currentSample = validateMeasures(it, nMeasures, 3, 2, beatIncr, currentMeasure, currentSample, expectedSamplesPerBeat, defaults.tempo);
-        currentMeasure += nMeasures;
+        options.setNumBeatsToValidate(5);
+        options.setBeatsPerMeasure(3);
+        
+        validateMeasures(it, options);
+
         
         //validate measures 5, 6
-        nMeasures = 2;
-        currentSample = validateMeasures(it, nMeasures, 6, beatIncr, currentMeasure, currentSample, expectedSamplesPerBeat, defaults.tempo);
+
+        //explicitly reset measure number since last measure was truncated
+        options.setStartMeasure(5);
+        options.setInitialBeatInStartMeasure(0);
+        options.setBeatsPerMeasure(6);
+        options.setNumBeatsToValidate(12);
+        validateMeasures(it, options);
 
 
     }
@@ -154,49 +168,67 @@ public:
         defaults.beatsPerMeasure = 18;
         defaults.tempo = 80;
         std::shared_ptr<BeatIterator> it = data.getBeatIterator(defaults);
-        double currentSample = 0;
-        int currentMeasure = 1;
+
         double expectedSamplesPerBeat = sampleRate * 60.0 / defaults.tempo;
-        float beatIncr = 1;
-        int nMeasures = 1;
+  
         
         ValidateMeasureOptions options;
-        options.setStartMeasure(currentMeasure);
         options.setExpectedSamplesPerBeat(expectedSamplesPerBeat);
         options.setExpectedTempo(defaults.tempo);
-        options.setNumMeasures(nMeasures);
         options.setBeatsPerMeasure(4);
-        options.setBeatIncrement(beatIncr);
-        
+        options.setBeatIncrement(1.0f);
+        options.setNumBeatsToValidate(4);
         //validate measures 1 -- should have 4 full beats
-        currentSample = validateMeasures(it, options);
+        validateMeasures(it, options);
         
-        options.advanceAndSetNewNumMeasures(1);
-        options.setEffectiveBeatsPerMeasure(3);
-        options.setExpectedSamplesInLastBeat(1550);
-        options.setStartSample(currentSample);
-        currentMeasure += nMeasures;
+        options.setNumBeatsToValidate(2);
+        
+       // options.setEffectiveBeatsPerMeasure(3);
+    
         //validate measure 2 -- should be truncated to 3 beats.  Last beat should be shortened to 1550 samples
 
-        currentSample = validateMeasures(it, options);
-        currentMeasure += nMeasures;
+        validateMeasures(it, options);
+        
+        options.setNumBeatsToValidate(1);
+        options.setExpectedSamplesPerBeat(1550);
+        validateMeasures(it, options);
+        
+        options.setBeatsPerMeasure(3);
+        options.setNumBeatsToValidate(1);
+        options.setExpectedSamplesPerBeat(10000);
+        
+        //reset measure position since last measure was truncated
+        options.setStartMeasure(3);
+        options.setInitialBeatInStartMeasure(0);
         
         //validate measure 3 - should be 10000 samples, 1 beat
-        currentSample = validateMeasures(it, nMeasures, 3, 1, beatIncr, currentMeasure, currentSample, 10000, defaults.tempo);
-        currentMeasure += nMeasures;
+        validateMeasures(it, options);
 
+        
+        //rest measure position since last measure was truncated
+        options.setStartMeasure(4);
+        options.setInitialBeatInStartMeasure(0);
+        options.setBeatsPerMeasure(5);
+        options.setNumBeatsToValidate(1);
+        options.setExpectedSamplesPerBeat(10000);
+        
         //validate measure 4 - should be 10000 samples, 1 beat
-        currentSample = validateMeasures(it, nMeasures, 5, 1, beatIncr, currentMeasure, currentSample, 10000, defaults.tempo);
-        currentMeasure += nMeasures;
+        validateMeasures(it, options);
+  
+        options.setBeatsPerMeasure(4);
+        options.setNumBeatsToValidate(4);
+        options.setExpectedSamplesPerBeat(expectedSamplesPerBeat);
+        //rest measure position since last measure was truncated
+        options.setStartMeasure(5);
+        options.setInitialBeatInStartMeasure(0);
         
         //validate measure 5 - should be 4 full beats
-        currentSample = validateMeasures(it, nMeasures, 4, beatIncr, currentMeasure, currentSample, expectedSamplesPerBeat, defaults.tempo);
-        currentMeasure += nMeasures;
+        validateMeasures(it, options);
         
+        options.setNumBeatsToValidate(12);
+        options.setBeatsPerMeasure(6);
         //validate measures 6,7 should be 6 full beats
-        nMeasures = 2;
-        currentSample = validateMeasures(it, nMeasures, 6, beatIncr, currentMeasure, currentSample, expectedSamplesPerBeat, defaults.tempo);
-        currentMeasure += nMeasures;
+        validateMeasures(it, options);
     }
     
     
@@ -249,48 +281,58 @@ public:
         defaults.beatsPerMeasure = 18;
         defaults.tempo = 80;
         std::shared_ptr<BeatIterator> it = data.getBeatIterator(defaults);
-        double currentSample = 0;
-        int currentMeasure = 1;
-        double expectedSamplesPerBeat = sampleRate * 60.0 / defaults.tempo;
-        float beatIncr = 1;
-        int nMeasures = 1;
-        
-        //validate measures 1 -- should have 4 full beats
-        currentSample = validateMeasures(it, nMeasures, 4, beatIncr, currentMeasure, currentSample, expectedSamplesPerBeat, defaults.tempo);
-        currentMeasure += nMeasures;
-        nMeasures = 1;
-        
-        //validate measure 2 -- should be truncated to 3 beats.  Last beat should be shortened to 1550 samples
 
+        double expectedSamplesPerBeat = sampleRate * 60.0 / defaults.tempo;
+        
+        //validate measures 1 and the 2 first beats of measure 2
+        
         ValidateMeasureOptions options;
-        options.setEffectiveBeatsPerMeasure(3);
-        options.setStartMeasure(currentMeasure);
-        options.setStartSample(currentSample);
+        options.setNumBeatsToValidate(6);
         options.setExpectedSamplesPerBeat(expectedSamplesPerBeat);
-        options.setExpectedSamplesInLastBeat(1550);
         options.setExpectedTempo(defaults.tempo);
-        options.setNumMeasures(nMeasures);
         options.setBeatsPerMeasure(4);
-        options.setBeatIncrement(beatIncr);
-        currentSample = validateMeasures(it, options);
-        currentMeasure += nMeasures;
+        options.setBeatIncrement(1.0f);
+        validateMeasures(it, options);
+        
+        options.setNumBeatsToValidate(1);
+        options.setExpectedSamplesPerBeat(1550);
+        
+        validateMeasures(it, options);
+        
+        options.setNumBeatsToValidate(1);
+        options.setBeatsPerMeasure(3);
+        options.setExpectedSamplesPerBeat(10000);
         
         //validate measure 3 - should be 10000 samples, 1 beat
-        currentSample = validateMeasures(it, nMeasures, 3, 1, beatIncr, currentMeasure, currentSample, 10000, defaults.tempo);
-        currentMeasure += nMeasures;
+        validateMeasures(it, options);
+
+        options.setNumBeatsToValidate(1);
+        options.setBeatsPerMeasure(5);
+        options.setExpectedSamplesPerBeat(10000);
+        //previous measure was truncated
+        options.setStartMeasure(4);
+        options.setInitialBeatInStartMeasure(0);
+
 
         //validate measure 4 - should be 10000 samples, 1 beat
-        currentSample = validateMeasures(it, nMeasures, 5, 1, beatIncr, currentMeasure, currentSample, 10000, defaults.tempo);
-        currentMeasure += nMeasures;
+        validateMeasures(it, options);
+
+        
+        options.setNumBeatsToValidate(4);
+        options.setBeatsPerMeasure(4);
+        //previous measure was truncated
+        options.setStartMeasure(5);
+        options.setInitialBeatInStartMeasure(0);
+        options.setExpectedSamplesPerBeat(expectedSamplesPerBeat);
         
         //validate measure 5 - should be 4 full beats
-        currentSample = validateMeasures(it, nMeasures, 4, beatIncr, currentMeasure, currentSample, expectedSamplesPerBeat, defaults.tempo);
-        currentMeasure += nMeasures;
+        validateMeasures(it, options);
         
         //validate measures 6,7 should be 6 full beats
-        nMeasures = 2;
-        currentSample = validateMeasures(it, nMeasures, 6, beatIncr, currentMeasure, currentSample, expectedSamplesPerBeat, defaults.tempo);
-        currentMeasure += nMeasures;
+        options.setNumBeatsToValidate(12);
+        options.setBeatsPerMeasure(6);
+        validateMeasures(it, options);
+ 
     }
     
     void testNoTimeSignatureChangesAndTempChangesAtMeasureBoundaries() {
@@ -321,35 +363,34 @@ public:
         defaults.beatsPerMeasure = 4;
         defaults.tempo = 135;
         std::shared_ptr<BeatIterator> it = data.getBeatIterator(defaults);
-        double currentSample = 0;
-        int currentMeasure = 1;
-        float currentTempo = 80.0;
-        double expectedSamplesPerBeat = calculateSamplesPerBeat(beatIncr, sampleRate, currentTempo);
 
-        
-        int nMeasures = 2;
+        ValidateMeasureOptions options;
+        options.setBeatIncrement(beatIncr);
+        options.setBeatsPerMeasure(defaults.beatsPerMeasure);
+        options.setNumBeatsToValidate(8);
+        options.setExpectedTempo(80.0);
+        options.setSamplesPerBeatFromSampleRate(sampleRate);
+
         //validate measures 1 and 2
-        currentSample = validateMeasures(it, nMeasures, defaults.beatsPerMeasure, beatIncr, currentMeasure, currentSample, expectedSamplesPerBeat, currentTempo);
+        validateMeasures(it, options);
         
-        currentTempo = 120;
-        expectedSamplesPerBeat = calculateSamplesPerBeat(beatIncr, sampleRate, currentTempo);
-        currentMeasure += nMeasures;
-        nMeasures = 2;
         //validate measures 3 and 4
-        currentSample = validateMeasures(it, nMeasures, defaults.beatsPerMeasure, beatIncr, currentMeasure, currentSample, expectedSamplesPerBeat, currentTempo);
-        currentTempo = 60;
-        expectedSamplesPerBeat = calculateSamplesPerBeat(beatIncr, sampleRate, currentTempo);
+        options.setExpectedTempo(120);
+        options.setSamplesPerBeatFromSampleRate(sampleRate);
+        options.setNumBeatsToValidate(8);
+        validateMeasures(it, options);
+        
         //validate measures 5, 6, 7, 8
-        currentMeasure += nMeasures;
-        nMeasures = 4;
-        currentSample = validateMeasures(it, nMeasures, defaults.beatsPerMeasure, beatIncr, currentMeasure, currentSample, expectedSamplesPerBeat, currentTempo);
-        currentTempo = 80;
-        expectedSamplesPerBeat = calculateSamplesPerBeat(beatIncr, sampleRate, currentTempo);
-
+        options.setExpectedTempo(60);
+        options.setNumBeatsToValidate(16);
+        options.setSamplesPerBeatFromSampleRate(sampleRate);
+        validateMeasures(it, options);
+       
         //validate measures 9, 10
-        currentMeasure += nMeasures;
-        nMeasures = 2;
-        currentSample = validateMeasures(it, nMeasures, defaults.beatsPerMeasure, beatIncr, currentMeasure, currentSample, expectedSamplesPerBeat, currentTempo);
+        options.setNumBeatsToValidate(8);
+        options.setExpectedTempo(80);
+        options.setSamplesPerBeatFromSampleRate(sampleRate);
+        validateMeasures(it, options);
 
     }
     
@@ -377,44 +418,33 @@ public:
         defaults.beatsPerMeasure = 4;
         defaults.tempo = 135;
         std::shared_ptr<BeatIterator> it = data.getBeatIterator(defaults);
-        double currentSample = 0;
-        int currentMeasure = 1;
         float currentTempo = 80.0;
-        double expectedSamplesPerBeat = calculateSamplesPerBeat(beatIncr, sampleRate, currentTempo);
 
         ValidateMeasureOptions options;
         options.setNumBeatsToValidate(6);
         options.setBeatsPerMeasure(defaults.beatsPerMeasure);
         options.setBeatIncrement(beatIncr);
-        options.setStartMeasure(currentMeasure);
-        options.setStartSample(currentSample);
-        options.setExpectedSamplesPerBeat(expectedSamplesPerBeat);
-        options.setExpectedTempo(currentTempo);
-        
+        options.setExpectedTempo(80);
+        options.setSamplesPerBeatFromSampleRate(sampleRate);
+
         //validate measures 1 and 2
         validateMeasures(it, options);
         
         options.setNumBeatsToValidate(7);
-        options.setStartMeasure(2);
-        options.setInitialBeatInStartMeasure(2);
         options.setExpectedTempo(120);
         options.setSamplesPerBeatFromSampleRate(sampleRate);
 
 
-        currentSample = validateMeasures(it, options);
+        validateMeasures(it, options);
         
         options.setExpectedTempo(60);
         options.setNumBeatsToValidate(18);
-        options.setStartMeasure(4);
-        options.setInitialBeatInStartMeasure(1);
         options.setSamplesPerBeatFromSampleRate(sampleRate);
         
-        currentSample = validateMeasures(it, options);
+        validateMeasures(it, options);
         
         options.setExpectedTempo(80);
         options.setNumBeatsToValidate(9);
-        options.setStartMeasure(8);
-        options.setInitialBeatInStartMeasure(3);
         options.setSamplesPerBeatFromSampleRate(sampleRate);
 
     }
@@ -427,21 +457,9 @@ public:
      * Returns final sample number
      */
     double validateMeasures(std::shared_ptr<BeatIterator> it, int numMeasures, int beatsPerMeasure, float beatIncr, int startMeasure, double startSample, double expectedSamplesPerBeat, float expectedTempo) {
-        return validateMeasures(it, numMeasures, beatsPerMeasure, beatsPerMeasure, beatIncr, startMeasure, startSample, expectedSamplesPerBeat, expectedTempo);
-    }
-
-    
-    /**
-     * Returns final sample number
-     * nominalBeatsPerMeasure - reported beats per measure in iterator
-     * effectiveBeatsPerMeasure - actual beats per measure - will be shorter if measure is truncated due to a time signature change
-     */
-    double validateMeasures(std::shared_ptr<BeatIterator> it, int numMeasures, int nominalBeatsPerMeasure, int effectiveBeatsPerMeasure, float beatIncr, int startMeasure, double startSample, double expectedSamplesPerBeat, float expectedTempo) {
-        
         ValidateMeasureOptions options;
-        options.setNumMeasures(numMeasures);
-        options.setBeatsPerMeasure(nominalBeatsPerMeasure);
-        options.setEffectiveBeatsPerMeasure(effectiveBeatsPerMeasure);
+        options.setNumBeatsToValidate(numMeasures * beatsPerMeasure);
+        options.setBeatsPerMeasure(beatsPerMeasure);
         options.setBeatIncrement(beatIncr);
         options.setStartMeasure(startMeasure);
         options.setStartSample(startSample);
@@ -452,29 +470,17 @@ public:
 
     class ValidateMeasureOptions {
     private:
-        int numMeasures;
-        std::optional<int> effectiveBeatsPerMeasure;
         int nominalBeatsPerMeasure;
-        int startMeasure;
+        int startMeasure = 1;
         double beatInStartMeasure = 0;
-        double startSample;
+        double startSample = 0;
         double expectedSamplesPerBeat;
-        std::optional<double> expectedLastBeatSamplesPerBeat;
         float expectedTempo;
         float beatIncr;
-        std::optional<double> numBeatsToValidate;
-
+        double numBeatsToValidate;
 
     public:
-        void advanceAndSetNewNumMeasures(int newNumMeasures) {
-            startMeasure += numMeasures;
-            numMeasures = newNumMeasures;
-        }
 
-        void setNumMeasures(int measures) {
-            this->numMeasures = measures;
-        }
-        
         void setNumBeatsToValidate(int n) {
             this->numBeatsToValidate = n;
         }
@@ -487,19 +493,14 @@ public:
         }
         
         int getNumBeatsToValidate() {
-            if (numBeatsToValidate.has_value()) {
-                return *numBeatsToValidate;
-            }
-            return numMeasures * getEffectiveBeatsPerMeasure();
+          
+            return numBeatsToValidate;
         }
         
         void setBeatsPerMeasure(int beatsPerMeasure) {
             this->nominalBeatsPerMeasure = beatsPerMeasure;
         }
         
-        void setEffectiveBeatsPerMeasure(int beatsPerMeasure) {
-            this->effectiveBeatsPerMeasure = beatsPerMeasure;
-        }
         
        void setInitialBeatInStartMeasure(double beat) {
             this->beatInStartMeasure = beat;
@@ -517,9 +518,6 @@ public:
             this->startMeasure = startMeasure;
         }
         
-        void setExpectedSamplesInLastBeat(double expectedSamplesInLastBeat) {
-            this->expectedLastBeatSamplesPerBeat = expectedSamplesInLastBeat;
-        }
         
        void setExpectedTempo(float expectedTempo) {
             this->expectedTempo = expectedTempo;
@@ -537,29 +535,13 @@ public:
             return beatInStartMeasure;
         }
         
-        int getNumMeasures() {
-            return numMeasures;
-        }
-        
         int getNominalBeatsPerMeasure() {
             return nominalBeatsPerMeasure;
         }
-        double getExpectedSamplesInLastBeat() {
-            if(expectedLastBeatSamplesPerBeat.has_value()) {
-                return *expectedLastBeatSamplesPerBeat;
-            }
-            return expectedSamplesPerBeat;
-        }
+        
         
         double getExpectedSamplesPerBeat() {
             return expectedSamplesPerBeat;
-        }
-        
-        int getEffectiveBeatsPerMeasure() {
-            if (effectiveBeatsPerMeasure.has_value()) {
-                return *effectiveBeatsPerMeasure;
-            }
-            return nominalBeatsPerMeasure;
         }
         
         int getStartMeasure() {
@@ -582,23 +564,19 @@ public:
         int currentMeasure = options.getStartMeasure();
         double currentBeat = options.getInitialBeatInStartMeasure();
         double beatsProcessed = 0;
-        //int effectiveBeatsPerMeasure = options.getEffectiveBeatsPerMeasure() / options.getBeatIncrement();
+
         bool done = false;
         double beatsToProcess = options.getNumBeatsToValidate();
         while(!done) {
-            while(currentBeat < options.getEffectiveBeatsPerMeasure()) {
+            while(currentBeat < options.getNominalBeatsPerMeasure()) {
                 
                 expectEquals(static_cast<unsigned long long>(currentSample), it->getSampleNumber());
                 expectEquals(currentMeasure, it->getMeasureNumber());
                 expectWithinAbsoluteError(currentMeasure + currentBeat/options.getNominalBeatsPerMeasure(), it->getPreciseMeasureNumber(), .00001);
                 expectWithinAbsoluteError(options.getExpectedTempo(), it->getCurrentPlaybackInfo().tempo, .00001f);
                 expectEquals(options.getNominalBeatsPerMeasure(), it->getCurrentPlaybackInfo().beatsPerMeasure);
-                if (currentBeat == options.getEffectiveBeatsPerMeasure() - 1) {
-                    currentSample += options.getExpectedSamplesInLastBeat();
-                }
-                else {
-                    currentSample += options.getExpectedSamplesPerBeat();
-                }
+
+                currentSample += options.getExpectedSamplesPerBeat();
                 currentBeat += options.getBeatIncrement();
                 beatsProcessed += options.getBeatIncrement();
                 it->advance(options.getBeatIncrement());
@@ -607,8 +585,12 @@ public:
                     break;
                 }
             }
-            currentBeat=0;
-            currentMeasure++;
+            if (currentBeat >= options.getNominalBeatsPerMeasure()) {
+                currentBeat=0;
+                currentMeasure++;
+            }
+            options.setStartMeasure(currentMeasure);
+            options.setInitialBeatInStartMeasure(currentBeat);
         }
         options.setStartSample(currentSample);
         return currentSample;
