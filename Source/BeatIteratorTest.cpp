@@ -456,76 +456,92 @@ public:
         double sampleRate = 44100;
         data.setSampleRate(sampleRate);
 
-        return;
-        MidiEvent event1 = createTempoEvent(0, 80);
+        
+        MidiEvent event1 = createTempoEvent(0, 60);
         data.addEvent(event1);
 
-        MidiEvent event2 = createTempoEvent(100000, 90); //measure 1, beat 3.25
+        MidiEvent event2 = createTempoEvent(143325, 90); //measure 1, beat 3.25
         data.addEvent(event2);
         
-        MidiEvent event3 = createTempoEvent(107350, 100); //measure 1, beat 3.5
+        MidiEvent event3 = createTempoEvent(150675, 100); //measure 1, beat 3.5
         data.addEvent(event3);
         
-        MidiEvent event4 = createTempoEvent(113965, 150); //measure 1, beat 3.75
+        MidiEvent event4 = createTempoEvent(157290, 150); //measure 1, beat 3.75
         data.addEvent(event4);
         
-        MidiEvent event5 = createTempoEvent(153655, 120); //measure 2, beat 2
+        MidiEvent event5 = createTempoEvent(196980, 120); //measure 2, beat 2
         data.addEvent(event5);
 
-        MidiEvent event6 = createTempoEvent(308005, 60); //measure 4, beat 1
+        MidiEvent event6 = createTempoEvent(351330, 60); //measure 4, beat 1
         data.addEvent(event6);
 
-        MidiEvent event7 = createTempoEvent(308005, 60); //measure 4, beat 1
+        MidiEvent event7 = createTempoEvent(549780, 70); //measure 4, beat 1
         data.addEvent(event7);
 
-        MidiEvent event8 = createTempoEvent(506455, 70); //measure 5, beat 1.5
+        MidiEvent event8 = createTempoEvent(1060080, 100); //measure 8, beat 3
         data.addEvent(event8);
-        
-        MidiEvent event9 = createTempoEvent(1016755, 100); //measure 8, beat 3
-        data.addEvent(event9);
 
-        MidiEvent event10 = createTempoEvent(1109365, 90); //measure 9, beat 2.5
-        data.addEvent(event10);
+        MidiEvent event9 = createTempoEvent(1152690, 90); //measure 9, beat 2.5
+        data.addEvent(event9);
         
         
         PlaybackInfo defaults;
         defaults.beatsPerMeasure = 4;
         defaults.tempo = 135;
         std::shared_ptr<BeatIterator> it = data.getBeatIterator(defaults);
-        float currentTempo = 80.0;
+
 
         ValidateMeasureOptions options;
         options.setNumBeatsToValidate(4);
         options.setBeatsPerMeasure(defaults.beatsPerMeasure);
         options.setBeatIncrement(beatIncr);
-        options.setExpectedTempo(80);
+        options.setExpectedTempo(60.0);
         options.setSamplesPerBeatFromSampleRate(sampleRate);
 
-        
-        
         //validate measure 1
         validateMeasures(it, options);
         
+        
+        //validate measure 2 beats 0 and 1
         options.setExpectedTempo(150);
-        options.setExpectedSamplesPerBeat(19150);
+        //expected start sample needs to be updated due to the tempo changes
+        options.setStartSample(161700);
+        options.setSamplesPerBeatFromSampleRate(sampleRate);
+        options.setNumBeatsToValidate(2);
         validateMeasures(it, options);
         
-//        options.setNumBeatsToValidate(7);
-//        options.setExpectedTempo(120);
-//        options.setSamplesPerBeatFromSampleRate(sampleRate);
-//
-//
-//        validateMeasures(it, options);
-//        
-//        options.setExpectedTempo(60);
-//        options.setNumBeatsToValidate(18);
-//        options.setSamplesPerBeatFromSampleRate(sampleRate);
-//        
-//        validateMeasures(it, options);
-//        
-//        options.setExpectedTempo(80);
-//        options.setNumBeatsToValidate(9);
-//        options.setSamplesPerBeatFromSampleRate(sampleRate);
+        //validate measure 2 beat 2 to measure 4 beat 0
+        options.setNumBeatsToValidate(7);
+        options.setExpectedTempo(120);
+        options.setSamplesPerBeatFromSampleRate(sampleRate);
+        validateMeasures(it, options);
+        
+        //validate measure 4 beat 1 to measure 5 beat 1
+        options.setNumBeatsToValidate(5);
+        options.setExpectedTempo(60);
+        options.setSamplesPerBeatFromSampleRate(sampleRate);
+        validateMeasures(it, options);
+        
+        //validate measure 5 beat 2 to measure 8 beat 2
+        options.setNumBeatsToValidate(13);
+        options.setExpectedTempo(70);
+        options.setSamplesPerBeatFromSampleRate(sampleRate);
+        //need to adjust expected start sample due to tempo change at sample 549780
+        options.setStartSample(568680);
+        validateMeasures(it, options);
+        
+        //validate measure 8 beat 3 to measure 9 beat 2
+        options.setNumBeatsToValidate(4);
+        options.setExpectedTempo(100);
+        options.setSamplesPerBeatFromSampleRate(sampleRate);
+        validateMeasures(it, options);
+
+        //validate measure 9 beat 3 to measure 10 beat 3
+        //need to update expected start sample due to tempo change at sample 1152690
+        options.setStartSample(1167390);
+        options.setExpectedTempo(90);
+        options.setSamplesPerBeatFromSampleRate(sampleRate);
+        validateMeasures(it, options);
     }
     
     double calculateSamplesPerBeat(float beatIncr, int sampleRate, float tempo) {

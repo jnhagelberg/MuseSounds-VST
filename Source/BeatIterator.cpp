@@ -51,7 +51,8 @@ void BeatIterator::advance(double nBeats) {
             //same sample position
             if (newTempo.has_value()) {
                 double elapsedSamples = timestamp - m_currentSampleNumber;
-                remainingBeats -= samplesToBeats(elapsedSamples);
+                double elapsedBeats = samplesToBeats(elapsedSamples);
+                remainingBeats -= elapsedBeats;
                 m_currentSampleNumber = timestamp;
                 m_curPlaybackInfo.tempo = *newTempo;
             }
