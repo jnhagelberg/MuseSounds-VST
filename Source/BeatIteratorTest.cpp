@@ -30,6 +30,18 @@ public:
         testNoTimeSignatureChangesAndTempChangesAtMeasureBoundaries();
         testNoTimeSignatureChangesAndTempChangesOnBeatWithinMeasure();
         testNoTimeSignatureChangesAndTempChangesAtWithinBeat();
+        
+        //Additional Tests to Write:
+        
+        //edge case tests:
+        //tempo change on 1st sample of beat
+        //tempo change on last sample of beat
+        //tempo change on last sample of beat - 1
+        //beat incr crosses measure boundary (eg from beat 3.5 to beat 0.5)
+        //beat advance crossses multiple measure boundaries (advance multiple beats)
+        
+        //constant time signature with multiple tempo events at same timestamp
+        //combination of tempo changes and time signature changes without zero length measures
     }
     
     void testNoTempoChangesAndMeasureLengthChangesAtMeasureBoundaries() {
