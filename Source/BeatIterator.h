@@ -19,13 +19,15 @@ public:
     
     //this is used to advance to subsequent beat makers after
     //the first beat marker has been found
-    void advance(float nBeats);
+    void advance(double nBeats);
     
     int getMeasureNumber();
     double getPreciseMeasureNumber(); // the percentage of the way we are through the current measure
     unsigned long long getSampleNumber();
     const PlaybackInfo & getCurrentPlaybackInfo();
 private:
+    double samplesToBeats(double nSamples);
+    double beatsToSamples(double nBeats);
     MidiEvent findEffectiveLastEventAtTimestamp(unsigned long long sampleNumber);
     double m_sampleRate;
     double m_currentSampleNumber;

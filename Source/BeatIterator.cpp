@@ -7,50 +7,68 @@
 
 #include "BeatIterator.h"
 
+double BeatIterator::samplesToBeats(double nSamples) {
+    return nSamples * m_curPlaybackInfo.tempo / (60.0 * m_sampleRate);
+    
+}
+double BeatIterator::beatsToSamples(double nBeats) {
+    return nBeats * 60.0 * m_sampleRate / m_curPlaybackInfo.tempo;
+}
 
-void BeatIterator::advance(float nBeats) {
+void BeatIterator::advance(double nBeats) {
     
-    //# of samples we would advance in the absense of any tempo events
-    double samplesToAdvance = nBeats * 60.0 * m_sampleRate / m_curPlaybackInfo.tempo;
-
+    double remainingBeats = nBeats;
     
-    double endSampleNumber = m_currentSampleNumber + samplesToAdvance;
-    
-    //if there is a time signature event anywhere in this beat, stop
-    //the beat at that event.
-    std::optional<MidiEvent> nextEvent = m_nonNoteEventQueue.removeIfTimestampLessThanOrEqualTo(endSampleNumber);
-    
-    if (nextEvent.has_value()) {
-      
-        unsigned long long timestamp = (*nextEvent).positionInSamples;
-        std::optional<int> newBeatsPerMeasure = nextEvent->newBeatsPerMeasure;
-        std::optional<float> newTempo = nextEvent->newTempo;
+    while(true) {
+        //# of samples we would advance in the absense of any tempo events
+        double samplesToAdvance = beatsToSamples(remainingBeats);
         
-        //if there are multiple events at this timestamp, only use the last one
-        MidiEvent lastEventAtSameTimestamp = findEffectiveLastEventAtTimestamp(timestamp);
+        double endSampleNumber = m_currentSampleNumber + samplesToAdvance;
         
-        if(lastEventAtSameTimestamp.newBeatsPerMeasure.has_value()) {
-            newBeatsPerMeasure = lastEventAtSameTimestamp.newBeatsPerMeasure;
+        //if there is a time signature event anywhere in this beat, stop
+        //the beat at that event.
+        std::optional<MidiEvent> nextEvent = m_nonNoteEventQueue.removeIfTimestampLessThanOrEqualTo(endSampleNumber);
+        
+        if (nextEvent.has_value()) {
+            
+            unsigned long long timestamp = (*nextEvent).positionInSamples;
+            std::optional<int> newBeatsPerMeasure = nextEvent->newBeatsPerMeasure;
+            std::optional<float> newTempo = nextEvent->newTempo;
+            
+            //if there are multiple events at this timestamp, only use the last one
+            MidiEvent lastEventAtSameTimestamp = findEffectiveLastEventAtTimestamp(timestamp);
+            
+            if(lastEventAtSameTimestamp.newBeatsPerMeasure.has_value()) {
+                newBeatsPerMeasure = lastEventAtSameTimestamp.newBeatsPerMeasure;
+            }
+            
+            if(lastEventAtSameTimestamp.newTempo.has_value()) {
+                newTempo = lastEventAtSameTimestamp.newTempo;
+            }
+            
+            //if there is a new tempo, apply it first.  It needs to be applied
+            //in the event there is both a time signature and a tempo event at the
+            //same sample position
+            if (newTempo.has_value()) {
+                double elapsedSamples = timestamp - m_currentSampleNumber;
+                remainingBeats -= samplesToBeats(elapsedSamples);
+                m_currentSampleNumber = timestamp;
+                m_curPlaybackInfo.tempo = *newTempo;
+            }
+            
+            //truncate beat (and measure) at the time signature event
+            if (newBeatsPerMeasure.has_value()) {
+                m_currentSampleNumber = timestamp;
+                m_currentMeasureNumber++;
+                m_elapsedBeatsInMeasure = 0;
+                m_curPlaybackInfo.beatsPerMeasure = *newBeatsPerMeasure;
+                return;
+            }
         }
-        
-        if(lastEventAtSameTimestamp.newTempo.has_value()) {
-            newTempo = lastEventAtSameTimestamp.newTempo;
-        }
-        
-        //if there is a new tempo, apply it first.  It needs to be applied
-        //in the event there is both a time signature and a tempo event at the
-        //same sample position
-        if (newTempo.has_value()) {
-            m_curPlaybackInfo.tempo = *newTempo;
-        }
-        
-        //truncate beat (and measure) at the time signature event
-        if (newBeatsPerMeasure.has_value()) {
-            m_currentSampleNumber = timestamp;
-            m_currentMeasureNumber++;
-            m_elapsedBeatsInMeasure = 0;
-            m_curPlaybackInfo.beatsPerMeasure = *newBeatsPerMeasure;
-            return;
+        else {
+            //no more events
+            m_currentSampleNumber = endSampleNumber;
+            break;
         }
     }
     
@@ -59,7 +77,7 @@ void BeatIterator::advance(float nBeats) {
         m_currentMeasureNumber++;
         m_elapsedBeatsInMeasure = 0;
     }
-    m_currentSampleNumber = endSampleNumber;
+ 
 }
 
 MidiEvent BeatIterator::findEffectiveLastEventAtTimestamp(unsigned long long sampleNumber)  {

@@ -29,6 +29,7 @@ public:
         
         testNoTimeSignatureChangesAndTempChangesAtMeasureBoundaries();
         testNoTimeSignatureChangesAndTempChangesOnBeatWithinMeasure();
+        testNoTimeSignatureChangesAndTempChangesAtWithinBeat();
     }
     
     void testNoTempoChangesAndMeasureLengthChangesAtMeasureBoundaries() {
@@ -447,6 +448,84 @@ public:
         options.setNumBeatsToValidate(9);
         options.setSamplesPerBeatFromSampleRate(sampleRate);
 
+    }
+    
+    void testNoTimeSignatureChangesAndTempChangesAtWithinBeat() {
+        float beatIncr = 1.0;
+        MidiData data;
+        double sampleRate = 44100;
+        data.setSampleRate(sampleRate);
+
+        return;
+        MidiEvent event1 = createTempoEvent(0, 80);
+        data.addEvent(event1);
+
+        MidiEvent event2 = createTempoEvent(100000, 90); //measure 1, beat 3.25
+        data.addEvent(event2);
+        
+        MidiEvent event3 = createTempoEvent(107350, 100); //measure 1, beat 3.5
+        data.addEvent(event3);
+        
+        MidiEvent event4 = createTempoEvent(113965, 150); //measure 1, beat 3.75
+        data.addEvent(event4);
+        
+        MidiEvent event5 = createTempoEvent(153655, 120); //measure 2, beat 2
+        data.addEvent(event5);
+
+        MidiEvent event6 = createTempoEvent(308005, 60); //measure 4, beat 1
+        data.addEvent(event6);
+
+        MidiEvent event7 = createTempoEvent(308005, 60); //measure 4, beat 1
+        data.addEvent(event7);
+
+        MidiEvent event8 = createTempoEvent(506455, 70); //measure 5, beat 1.5
+        data.addEvent(event8);
+        
+        MidiEvent event9 = createTempoEvent(1016755, 100); //measure 8, beat 3
+        data.addEvent(event9);
+
+        MidiEvent event10 = createTempoEvent(1109365, 90); //measure 9, beat 2.5
+        data.addEvent(event10);
+        
+        
+        PlaybackInfo defaults;
+        defaults.beatsPerMeasure = 4;
+        defaults.tempo = 135;
+        std::shared_ptr<BeatIterator> it = data.getBeatIterator(defaults);
+        float currentTempo = 80.0;
+
+        ValidateMeasureOptions options;
+        options.setNumBeatsToValidate(4);
+        options.setBeatsPerMeasure(defaults.beatsPerMeasure);
+        options.setBeatIncrement(beatIncr);
+        options.setExpectedTempo(80);
+        options.setSamplesPerBeatFromSampleRate(sampleRate);
+
+        
+        
+        //validate measure 1
+        validateMeasures(it, options);
+        
+        options.setExpectedTempo(150);
+        options.setExpectedSamplesPerBeat(19150);
+        validateMeasures(it, options);
+        
+//        options.setNumBeatsToValidate(7);
+//        options.setExpectedTempo(120);
+//        options.setSamplesPerBeatFromSampleRate(sampleRate);
+//
+//
+//        validateMeasures(it, options);
+//        
+//        options.setExpectedTempo(60);
+//        options.setNumBeatsToValidate(18);
+//        options.setSamplesPerBeatFromSampleRate(sampleRate);
+//        
+//        validateMeasures(it, options);
+//        
+//        options.setExpectedTempo(80);
+//        options.setNumBeatsToValidate(9);
+//        options.setSamplesPerBeatFromSampleRate(sampleRate);
     }
     
     double calculateSamplesPerBeat(float beatIncr, int sampleRate, float tempo) {
