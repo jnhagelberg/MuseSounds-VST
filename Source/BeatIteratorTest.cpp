@@ -33,17 +33,15 @@ public:
         
         //Additional Tests to Write:
         
-        //edge case tests:
-        //tempo change on 1st sample of beat
-        //tempo change on last sample of beat
-        //tempo change on last sample of beat - 1
+
         //beat incr crosses measure boundary (eg from beat 3.5 to beat 0.5)
+        testBeatIncrCrossesMeasureBoundary();
         //beat advance crossses multiple measure boundaries (advance multiple beats)
         
         //constant time signature with multiple tempo events at same timestamp
         //combination of tempo changes and time signature changes without zero length measures
     }
-    
+  
     void testNoTempoChangesAndMeasureLengthChangesAtMeasureBoundaries() {
         testNoTempoChangesAndMeasureLengthChangesAtMeasureBoundaries(1);
         testNoTempoChangesAndMeasureLengthChangesAtMeasureBoundaries(.5);
@@ -54,7 +52,6 @@ public:
         MidiData data;
         double sampleRate = 44100;
         data.setSampleRate(sampleRate);
-
 
         MidiEvent event1 = createTimeSignatureEvent(0, 4);
         data.addEvent(event1);
@@ -555,6 +552,29 @@ public:
         options.setSamplesPerBeatFromSampleRate(sampleRate);
         validateMeasures(it, options);
     }
+    
+    
+    
+    void testBeatIncrCrossesMeasureBoundary() {
+        MidiData data;
+        double sampleRate = 44100;
+        data.setSampleRate(sampleRate);
+        
+        
+        PlaybackInfo defaults;
+        defaults.beatsPerMeasure = 4;
+        defaults.tempo = 120;
+        std::shared_ptr<BeatIterator> it = data.getBeatIterator(defaults);
+        
+        it->advance(3);
+        expectEquals(1, it->getMeasureNumber());
+        expectWithinAbsoluteError(it->getPreciseMeasureNumber(), 1.75, .0001);
+        it->advance(2);
+        expectWithinAbsoluteError(it->getPreciseMeasureNumber(), 2.25, .0001);
+ 
+    }
+    
+    
     
     double calculateSamplesPerBeat(float beatIncr, int sampleRate, float tempo) {
         return beatIncr * sampleRate * 60.0 / tempo;
