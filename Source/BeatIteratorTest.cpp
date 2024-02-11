@@ -554,29 +554,29 @@ public:
         bool done = false;
         double beatsToProcess = options.getNumBeatsToValidate();
         while(!done) {
-            while(currentBeat < options.getBeatsPerMeasure()) {
-                
-                expectEquals(static_cast<unsigned long long>(currentSample), it->getSampleNumber());
-                expectEquals(currentMeasure, it->getMeasureNumber());
-                expectWithinAbsoluteError(currentMeasure + currentBeat/options.getBeatsPerMeasure(), it->getPreciseMeasureNumber(), .00001);
-                expectWithinAbsoluteError(options.getExpectedTempo(), it->getCurrentPlaybackInfo().tempo, .00001f);
-                expectEquals(options.getBeatsPerMeasure(), it->getCurrentPlaybackInfo().beatsPerMeasure);
-
-                currentSample += options.getExpectedSamplesPerBeat();
-                currentBeat += options.getBeatIncrement();
-                beatsProcessed += options.getBeatIncrement();
-                it->advance(options.getBeatIncrement());
-                if(beatsProcessed >= beatsToProcess) {
-                    done = true;
-                    break;
-                }
-            }
+            
             if (currentBeat >= options.getBeatsPerMeasure()) {
                 currentBeat=0;
                 currentMeasure++;
             }
-            options.setStartMeasure(currentMeasure);
-            options.setInitialBeatInStartMeasure(currentBeat);
+            
+            if(beatsProcessed >= beatsToProcess) {
+                done = true;
+                options.setStartMeasure(currentMeasure);
+                options.setInitialBeatInStartMeasure(currentBeat);
+                break;
+            }
+            
+            expectEquals(static_cast<unsigned long long>(currentSample), it->getSampleNumber());
+            expectEquals(currentMeasure, it->getMeasureNumber());
+            expectWithinAbsoluteError(currentMeasure + currentBeat/options.getBeatsPerMeasure(), it->getPreciseMeasureNumber(), .00001);
+            expectWithinAbsoluteError(options.getExpectedTempo(), it->getCurrentPlaybackInfo().tempo, .00001f);
+            expectEquals(options.getBeatsPerMeasure(), it->getCurrentPlaybackInfo().beatsPerMeasure);
+
+            currentSample += options.getExpectedSamplesPerBeat();
+            currentBeat += options.getBeatIncrement();
+            beatsProcessed += options.getBeatIncrement();
+            it->advance(options.getBeatIncrement());
         }
         options.setStartSample(currentSample);
     }
