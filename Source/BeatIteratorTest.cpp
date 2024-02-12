@@ -34,8 +34,8 @@ public:
         //Additional Tests to Write:
         
 
-        //beat incr crosses measure boundary (eg from beat 3.5 to beat 0.5)
         testBeatIncrCrossesMeasureBoundary();
+        testBeatIncrCrossesMultipleMeasureBoundaries();
         //beat advance crossses multiple measure boundaries (advance multiple beats)
         
         //constant time signature with multiple tempo events at same timestamp
@@ -553,8 +553,6 @@ public:
         validateMeasures(it, options);
     }
     
-    
-    
     void testBeatIncrCrossesMeasureBoundary() {
         MidiData data;
         double sampleRate = 44100;
@@ -569,10 +567,32 @@ public:
         it->advance(3);
         expectEquals(1, it->getMeasureNumber());
         expectWithinAbsoluteError(it->getPreciseMeasureNumber(), 1.75, .0001);
+        
         it->advance(2);
+        expectEquals(2, it->getMeasureNumber());
         expectWithinAbsoluteError(it->getPreciseMeasureNumber(), 2.25, .0001);
+    }
+    
+    void testBeatIncrCrossesMultipleMeasureBoundaries() {
+        MidiData data;
+        double sampleRate = 44100;
+        data.setSampleRate(sampleRate);
+        
+        
+        PlaybackInfo defaults;
+        defaults.beatsPerMeasure = 4;
+        defaults.tempo = 120;
+        std::shared_ptr<BeatIterator> it = data.getBeatIterator(defaults);
+        
+        it->advance(3);
+        expectEquals(1, it->getMeasureNumber());
+        expectWithinAbsoluteError(it->getPreciseMeasureNumber(), 1.75, .0001);
+        it->advance(8);
+        expectEquals(3, it->getMeasureNumber());
+        expectWithinAbsoluteError(it->getPreciseMeasureNumber(), 3.75, .0001);
  
     }
+
     
     
     

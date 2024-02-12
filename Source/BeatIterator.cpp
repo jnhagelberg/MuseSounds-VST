@@ -74,7 +74,7 @@ void BeatIterator::advance(double nBeats) {
     }
     
     m_elapsedBeatsInMeasure += nBeats;
-    if (m_elapsedBeatsInMeasure >= m_curPlaybackInfo.beatsPerMeasure) {
+    while (m_elapsedBeatsInMeasure >= m_curPlaybackInfo.beatsPerMeasure) {
         m_currentMeasureNumber++;
         m_elapsedBeatsInMeasure -= m_curPlaybackInfo.beatsPerMeasure;
     }
