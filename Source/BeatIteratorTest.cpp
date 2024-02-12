@@ -35,12 +35,12 @@ public:
         testBeatIncrCrossesMeasureBoundary();
         testBeatIncrCrossesMultipleMeasureBoundaries();
 
-        //Additional Tests to Write:
         
         testChangingTempoAndTimeSignature();
+        testChangingTempoAndTimeSignatureWithMultipleEventsAtSameTimestamp();
 
-        //constant time signature with multiple tempo events at same timestamp
-        //combination of tempo changes and time signature changes without zero length measures
+        
+        
     }
   
     void testNoTempoChangesAndMeasureLengthChangesAtMeasureBoundaries() {
@@ -600,6 +600,8 @@ public:
         testChangingTempoAndTimeSignature(0.25);
     }
     
+
+    
     void testChangingTempoAndTimeSignature(float beatIncr) {
         
         MidiData data;
@@ -634,12 +636,16 @@ public:
         event8.newBeatsPerMeasure = 4;
         data.addEvent(event8);
 
+        validateChangingTempoAndTimeSignatureUseCase(beatIncr, data, sampleRate);
+    }
+    
+    void validateChangingTempoAndTimeSignatureUseCase(float beatIncr, MidiData &data, double sampleRate) {
         PlaybackInfo defaults;
         defaults.beatsPerMeasure = 12;
         defaults.tempo = 135;
         std::shared_ptr<BeatIterator> it = data.getBeatIterator(defaults);
-
-
+        
+        
         ValidateMeasureOptions options;
         options.setNumBeatsToValidate(4);
         options.setBeatsPerMeasure(4);
@@ -691,9 +697,117 @@ public:
         options.setBeatsPerMeasure(4);
         options.setSamplesPerBeatFromSampleRate(sampleRate);
         validateMeasures(it, options);
-
-
     }
+    
+    void testChangingTempoAndTimeSignatureWithMultipleEventsAtSameTimestamp() {
+   
+        MidiData data;
+        double sampleRate = 44100;
+        data.setSampleRate(sampleRate);
+
+
+        MidiEvent event8 = createTempoEvent(0, 120);
+        data.addEvent(event8);
+
+        MidiEvent event17 = createTimeSignatureEvent(0, 12);
+        data.addEvent(event17);
+        
+        MidiEvent event9 = createTempoEvent(0, 60);
+        data.addEvent(event9);
+        
+        MidiEvent event18 = createTimeSignatureEvent(0, 6);
+        data.addEvent(event18);
+        
+        MidiEvent event10 = createTempoEvent(0, 80);
+        data.addEvent(event10);
+        
+       
+        MidiEvent event19 = createTimeSignatureEvent(0, 8);
+        data.addEvent(event19);
+       
+        MidiEvent event20 = createTimeSignatureEvent(0, 4);
+        data.addEvent(event20);
+        
+        
+        MidiEvent event28 = createTimeSignatureEvent(132300, 12); //measure 2 beat 0
+        data.addEvent(event28);
+        
+        
+        MidiEvent event29 = createTimeSignatureEvent(132300, 8); //measure 2 beat 0
+        data.addEvent(event29);
+        
+        MidiEvent event30 = createTimeSignatureEvent(132300, 3); //measure 2 beat 0
+        data.addEvent(event30);
+        
+        
+        MidiEvent event38 = createTempoEvent(264600, 60); //measure 3 beat 1
+        data.addEvent(event38);
+        
+        MidiEvent event39 = createTempoEvent(264600, 72); //measure 3 beat 1
+        data.addEvent(event39);
+        
+        MidiEvent event40 = createTempoEvent(264600, 120); //measure 3 beat 1
+        data.addEvent(event40);
+        
+        
+
+        MidiEvent event48 = createTimeSignatureEvent(308700, 12); //measure 4 beat 0
+        data.addEvent(event48);
+        
+        MidiEvent event49 = createTimeSignatureEvent(308700, 6); //measure 4 beat 0
+        data.addEvent(event49);
+        
+        MidiEvent event50 = createTimeSignatureEvent(308700, 4); //measure 4 beat 0
+        data.addEvent(event50);
+        
+        
+        MidiEvent event58 = createTempoEvent(441000, 64); //measure 6, beat 0
+        data.addEvent(event58);
+        
+        MidiEvent event59 = createTempoEvent(441000, 70); //measure 6, beat 0
+        data.addEvent(event59);
+        
+        MidiEvent event60 = createTempoEvent(441000, 60); //measure 6, beat 0
+        data.addEvent(event60);
+
+        
+
+        MidiEvent event68 = createTimeSignatureEvent(441000, 13); //measure 6, beat 0
+        data.addEvent(event68);
+        
+        MidiEvent event69 = createTimeSignatureEvent(441000, 7); //measure 6, beat 0
+        data.addEvent(event69);
+        
+        MidiEvent event70 = createTimeSignatureEvent(441000, 6); //measure 6, beat 0
+        data.addEvent(event70);
+
+        
+        
+        MidiEvent event78 = createTempoEvent(705600, 53); //measure 7, beat 0
+        data.addEvent(event78);
+        
+        MidiEvent event79 = createTempoEvent(705600, 135); //measure 7, beat 0
+        data.addEvent(event79);
+        
+        MidiEvent event80 = createTempoEvent(705600, 120); //measure 7, beat 0
+        data.addEvent(event80);
+
+        
+        MidiEvent event88 = createTempoEvent(926100, 13); //measure 10, beat 0
+        event88.newBeatsPerMeasure = 8;
+        data.addEvent(event88);
+        
+        MidiEvent event89 = createTempoEvent(926100, 56); //measure 10, beat 0
+        event89.newBeatsPerMeasure = 15;
+        data.addEvent(event89);
+        
+        MidiEvent event90 = createTempoEvent(926100, 80); //measure 10, beat 0
+        event90.newBeatsPerMeasure = 4;
+        data.addEvent(event90);
+
+        validateChangingTempoAndTimeSignatureUseCase(1.0, data, sampleRate);
+    }
+
     
     
     double calculateSamplesPerBeat(float beatIncr, int sampleRate, float tempo) {
