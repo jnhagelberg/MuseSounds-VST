@@ -31,13 +31,14 @@ public:
         testNoTimeSignatureChangesAndTempChangesOnBeatWithinMeasure();
         testNoTimeSignatureChangesAndTempChangesAtWithinBeat();
         
-        //Additional Tests to Write:
-        
 
         testBeatIncrCrossesMeasureBoundary();
         testBeatIncrCrossesMultipleMeasureBoundaries();
-        //beat advance crossses multiple measure boundaries (advance multiple beats)
+
+        //Additional Tests to Write:
         
+        testChangingTempoAndTimeSignature();
+
         //constant time signature with multiple tempo events at same timestamp
         //combination of tempo changes and time signature changes without zero length measures
     }
@@ -593,7 +594,106 @@ public:
  
     }
 
+    void testChangingTempoAndTimeSignature() {
+        testChangingTempoAndTimeSignature(1.0);
+        testChangingTempoAndTimeSignature(0.5);
+        testChangingTempoAndTimeSignature(0.25);
+    }
     
+    void testChangingTempoAndTimeSignature(float beatIncr) {
+        
+        MidiData data;
+        double sampleRate = 44100;
+        data.setSampleRate(sampleRate);
+        
+        MidiEvent event0a = createTempoEvent(0, 80);
+        data.addEvent(event0a);
+
+        MidiEvent event0b = createTimeSignatureEvent(0, 4);
+        data.addEvent(event0b);
+        
+        MidiEvent event2 = createTimeSignatureEvent(132300, 3); //measure 2 beat 0
+        data.addEvent(event2);
+        
+        MidiEvent event3 = createTempoEvent(264600, 120); //measure 3 beat 1
+        data.addEvent(event3);
+        
+        MidiEvent event4 = createTimeSignatureEvent(308700, 4); //measure 4 beat 0
+        data.addEvent(event4);
+        
+        MidiEvent event5 = createTempoEvent(441000, 60); //measure 6, beat 0
+        data.addEvent(event5);
+
+        MidiEvent event6 = createTimeSignatureEvent(441000, 6); //measure 6, beat 0
+        data.addEvent(event6);
+
+        MidiEvent event7 = createTempoEvent(705600, 120); //measure 7, beat 0
+        data.addEvent(event7);
+
+        MidiEvent event8 = createTempoEvent(926100, 80); //measure 10, beat 0
+        event8.newBeatsPerMeasure = 4;
+        data.addEvent(event8);
+
+        PlaybackInfo defaults;
+        defaults.beatsPerMeasure = 12;
+        defaults.tempo = 135;
+        std::shared_ptr<BeatIterator> it = data.getBeatIterator(defaults);
+
+
+        ValidateMeasureOptions options;
+        options.setNumBeatsToValidate(4);
+        options.setBeatsPerMeasure(4);
+        options.setBeatIncrement(beatIncr);
+        options.setExpectedTempo(80);
+        options.setSamplesPerBeatFromSampleRate(sampleRate);
+        
+        //validate measure 1
+        validateMeasures(it, options);
+        
+        //validate measure 2 beat 0 to measure 3 beat 0
+        options.setNumBeatsToValidate(4);
+        options.setBeatsPerMeasure(3);
+        validateMeasures(it, options);
+        
+        //validate measure 3 beat 1 to measure 3 beat 2
+        options.setNumBeatsToValidate(2);
+        options.setExpectedTempo(120);
+        options.setSamplesPerBeatFromSampleRate(sampleRate);
+        validateMeasures(it, options);
+        
+        //validate measure 4 beat 0 to measure 5 beat 1
+        
+        options.setNumBeatsToValidate(6);
+        options.setBeatsPerMeasure(4);
+        validateMeasures(it, options);
+        
+        //validate measure 6 (measure 6 beat 0 to measure 6 beat 5)
+        options.setBeatsPerMeasure(6);
+        options.setExpectedTempo(60);
+        options.setNumBeatsToValidate(6);
+        options.setSamplesPerBeatFromSampleRate(sampleRate);
+        //prev measure was truncated.  Reset expected measure position
+        options.setStartMeasure(6);
+        options.setInitialBeatInStartMeasure(0);
+        validateMeasures(it, options);
+        
+        //validate measure 7 beat 0 to measure 9 beat 3 (all of measure 7 to 8.  Measure 9 is truncated)
+        options.setNumBeatsToValidate(10);
+        options.setExpectedTempo(120);
+        options.setSamplesPerBeatFromSampleRate(sampleRate);
+        validateMeasures(it, options);
+        
+        //validate measure 10 beat 0 to measure 11 beat 3 (all of measures 10 an 11)
+        //measure 9 was truncated.  Reset expected measure position
+        options.setStartMeasure(9);
+        options.setInitialBeatInStartMeasure(0);
+        options.setExpectedTempo(80);
+        options.setBeatsPerMeasure(4);
+        options.setSamplesPerBeatFromSampleRate(sampleRate);
+        validateMeasures(it, options);
+
+
+    }
     
     
     double calculateSamplesPerBeat(float beatIncr, int sampleRate, float tempo) {
