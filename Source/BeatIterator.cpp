@@ -28,10 +28,9 @@ void BeatIterator::advance(double nBeats) {
         
         //if there is a time signature event anywhere in this beat, stop
         //the beat at that event.
-        AbstractEventQueue::OptMidiEventPtr optNextEventPtr = m_nonNoteEventQueue.removeIfTimestampLessThanOrEqualTo(endSampleNumber);
+        AbstractEventQueue::MidiEventPtr nextEventPtr = m_nonNoteEventQueue.removeIfTimestampLessThanOrEqualTo(endSampleNumber);
         
-        if (optNextEventPtr.has_value()) {
-            AbstractEventQueue::MidiEventPtr nextEventPtr = *optNextEventPtr;
+        if (nextEventPtr != nullptr) {
             unsigned long long timestamp = nextEventPtr->positionInSamples;
             std::optional<int> newBeatsPerMeasure = nextEventPtr->newBeatsPerMeasure;
             std::optional<float> newTempo = nextEventPtr->newTempo;
@@ -86,9 +85,8 @@ MidiEvent BeatIterator::findEffectiveLastEventAtTimestamp(unsigned long long sam
     MidiEvent result;
     result.positionInSamples = sampleNumber;
     while(true) {
-       AbstractEventQueue::OptMidiEventPtr optEventPtr = m_nonNoteEventQueue.removeIfTimestampEqualTo(sampleNumber);
-        if (optEventPtr.has_value()) {
-            AbstractEventQueue::MidiEventPtr eventPtr = *optEventPtr;
+       AbstractEventQueue::MidiEventPtr eventPtr = m_nonNoteEventQueue.removeIfTimestampEqualTo(sampleNumber);
+        if (eventPtr != nullptr) {
             
             if (eventPtr->newBeatsPerMeasure.has_value()) {
                 result.newBeatsPerMeasure = eventPtr->newBeatsPerMeasure;
@@ -108,13 +106,13 @@ BeatIterator::BeatIterator(PlaybackInfo startPlaybackInfo,
                            EventIterator eventIt,
                            const EventIterator end,
                            double sampleRate) :
-m_it(eventIt),
-m_curPlaybackInfo(startPlaybackInfo),
+m_sampleRate(sampleRate),
 m_currentSampleNumber(0),
 m_currentMeasureNumber(1),
 m_elapsedBeatsInMeasure(0),
-m_nonNoteEventQueue(eventIt, end),
-m_sampleRate(sampleRate){
+m_curPlaybackInfo(startPlaybackInfo),
+m_nonNoteEventQueue(eventIt, end)
+{
     
     MidiEvent timeZeroEvent = findEffectiveLastEventAtTimestamp(0); //find last event at "0"
     if(timeZeroEvent.newBeatsPerMeasure.has_value()) {

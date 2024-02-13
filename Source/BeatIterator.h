@@ -33,8 +33,6 @@ private:
     double m_currentSampleNumber;
     unsigned int m_currentMeasureNumber; //1 is first measure number
     double m_elapsedBeatsInMeasure; //0 at beginning of measure
-    EventIterator m_it;
-    const EventIterator m_end;
     PlaybackInfo m_curPlaybackInfo;
     inline int getSamplesPerBeat();
     NonNoteEventEventQueue m_nonNoteEventQueue;

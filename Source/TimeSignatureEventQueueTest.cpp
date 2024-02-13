@@ -72,53 +72,53 @@ public:
         EventIterator end = midiEvents.end();
         NonNoteEventEventQueue queue(begin, end);
         
-        AbstractEventQueue::OptMidiEventPtr event = queue.peek();
-        expect(event.has_value());
-        expectEquals(event0, *event);
+        AbstractEventQueue::MidiEventPtr event = queue.peek();
+        expect(event != nullptr);
+        expectEquals(event0, event);
         
         event = queue.remove();
-        expect(event.has_value());
-        expectEquals(event0, *event);
+        expect(event != nullptr);
+        expectEquals(event0, event);
         
         
         event = queue.peek();
-        expect(event.has_value());
-        expectEquals(event1, *event);
+        expect(event != nullptr);
+        expectEquals(event1, event);
         
         event = queue.remove();
-        expect(event.has_value());
-        expectEquals(event1, *event);
+        expect(event != nullptr);
+        expectEquals(event1, event);
         
         
         event = queue.peek();
-        expect(event.has_value());
-        expectEquals(event3, *event);
+        expect(event != nullptr);
+        expectEquals(event3, event);
         
         event = queue.remove();
-        expect(event.has_value());
-        expectEquals(event3, *event);
+        expect(event != nullptr);
+        expectEquals(event3, event);
         
         event = queue.peek();
-        expect(event.has_value());
-        expectEquals(event5, *event);
+        expect(event != nullptr);
+        expectEquals(event5, event);
         
         event = queue.remove();
-        expect(event.has_value());
-        expectEquals(event5, *event);
+        expect(event != nullptr);
+        expectEquals(event5, event);
         
         event = queue.peek();
-        expect(event.has_value());
-        expectEquals(event6, *event);
+        expect(event != nullptr);
+        expectEquals(event6, event);
         
         event = queue.remove();
-        expect(event.has_value());
-        expectEquals(event6, *event);
+        expect(event != nullptr);
+        expectEquals(event6, event);
         
         event = queue.remove();
-        expect(! event.has_value());
+        expect(event == nullptr);
         
         event = queue.peek();
-        expect(! event.has_value());
+        expect(event == nullptr);
     }
     
     void testRemoveIfTimstampLessThanOrEqualTo() {
@@ -161,35 +161,35 @@ public:
         NonNoteEventEventQueue queue(begin, end);
         
         for(int i = 0; i < 3; i++) {
-            AbstractEventQueue::OptMidiEventPtr event = queue.removeIfTimestampLessThanOrEqualTo(i);
-            expect(! event.has_value());
+            AbstractEventQueue::MidiEventPtr event = queue.removeIfTimestampLessThanOrEqualTo(i);
+            expect(event == nullptr);
         }
         
        
-        AbstractEventQueue::OptMidiEventPtr event = queue.removeIfTimestampLessThanOrEqualTo(3);
-        expect(event.has_value());
-        expectEquals(event0, *event);
+        AbstractEventQueue::MidiEventPtr event = queue.removeIfTimestampLessThanOrEqualTo(3);
+        expect(event != nullptr);
+        expectEquals(event0, event);
         
         event = queue.removeIfTimestampLessThanOrEqualTo(3);
-        expect(event.has_value());
-        expectEquals(event2, *event);
+        expect(event != nullptr);
+        expectEquals(event2, event);
         
         event = queue.removeIfTimestampLessThanOrEqualTo(3);
-        expect(!event.has_value());
+        expect(event == nullptr);
         
         for(int i = 4; i < 10; i++) {
-            AbstractEventQueue::OptMidiEventPtr event = queue.removeIfTimestampLessThanOrEqualTo(i);
-            expect(! event.has_value());
+            AbstractEventQueue::MidiEventPtr event = queue.removeIfTimestampLessThanOrEqualTo(i);
+            expect(event == nullptr);
         }
         event = queue.removeIfTimestampLessThanOrEqualTo(50);
-        expect(event.has_value());
-        expectEquals(event4, *event);
+        expect(event != nullptr);
+        expectEquals(event4, event);
         
         event = queue.removeIfTimestampLessThanOrEqualTo(50);
-        expectEquals(event6, *event);
+        expectEquals(event6, event);
 
         event = queue.removeIfTimestampLessThanOrEqualTo(50);
-        expect(!event.has_value());
+        expect(event == nullptr);
         
     }
     
@@ -221,63 +221,61 @@ public:
         EventIterator end = midiEvents.end();
         NonNoteEventEventQueue queue(begin, end);
         
-        AbstractEventQueue::OptMidiEventPtr event = queue.removeIfTimestampEqualTo(4);
-        expect(!event.has_value());
+        AbstractEventQueue::MidiEventPtr event = queue.removeIfTimestampEqualTo(4);
+        expect(event == nullptr);
         
         event = queue.removeIfTimestampEqualTo(2);
-        expect(!event.has_value());
+        expect(event == nullptr);
         
         event = queue.removeIfTimestampEqualTo(3);
-        expect(event.has_value());
-        expectEquals(event0, *event);
+        expect(event != nullptr);
+        expectEquals(event0, event);
         
         event = queue.removeIfTimestampEqualTo(3);
-        expect(event.has_value());
-        expectEquals(event2, *event);
+        expect(event != nullptr);
+        expectEquals(event2, event);
         
         event = queue.removeIfTimestampEqualTo(8);
-        expect(!event.has_value());
+        expect(event == nullptr);
 
         event = queue.removeIfTimestampEqualTo(11);
-        expect(!event.has_value());
+        expect(event == nullptr);
         
         event = queue.removeIfTimestampEqualTo(20);
-        expect(!event.has_value());
+        expect(event == nullptr);
         
         event = queue.removeIfTimestampEqualTo(10);
-        expect(event.has_value());
-        expectEquals(event4, *event);
+        expect(event != nullptr);
+        expectEquals(event4, event);
 
         event = queue.removeIfTimestampEqualTo(20);
-        expect(event.has_value());
-        expectEquals(event6, *event);
+        expect(event != nullptr);
+        expectEquals(event6, event);
     }
        
     
     void assertEventsFoundWithRemoveIfLessThanOrEqual(NonNoteEventEventQueue queue, unsigned long long ts, std::vector<std::shared_ptr<MidiEvent>> expected) {
         for(int i = 0; i < expected.size(); i++) {
-            AbstractEventQueue::OptMidiEventPtr optFoundPtr = queue.removeIfTimestampLessThanOrEqualTo(ts);
+            AbstractEventQueue::MidiEventPtr foundPtr = queue.removeIfTimestampLessThanOrEqualTo(ts);
             std::shared_ptr<MidiEvent> expectedEvent = expected[i];
-            expect(optFoundPtr.has_value());
-            AbstractEventQueue::MidiEventPtr foundPtr = *optFoundPtr;
+            expect(foundPtr != nullptr);
             
             juce::UnitTest::expectEquals(*foundPtr, *expectedEvent);
             
         }
-        AbstractEventQueue::OptMidiEventPtr found = queue.removeIfTimestampLessThanOrEqualTo(ts);
-        expect(!found.has_value());
+        AbstractEventQueue::MidiEventPtr found = queue.removeIfTimestampLessThanOrEqualTo(ts);
+        expect(found == nullptr);
     }
 
     void assertEventsFoundWithRemoveIfEqual(NonNoteEventEventQueue queue, unsigned long long ts, std::vector<std::shared_ptr<MidiEvent>> expected) {
         for(int i = 0; i < expected.size(); i++) {
-            AbstractEventQueue::OptMidiEventPtr found = queue.removeIfTimestampEqualTo(ts);
+            AbstractEventQueue::MidiEventPtr found = queue.removeIfTimestampEqualTo(ts);
             std::shared_ptr<MidiEvent> expectedEvent = expected[i];
-            expect(found.has_value());
-            //expectEquals(*found, expectedEvent);
-            expect(false);
+            expect(found != nullptr);
+            juce::UnitTest::expectEquals(*found, *expectedEvent);
         }
-        AbstractEventQueue::OptMidiEventPtr found = queue.removeIfTimestampLessThanOrEqualTo(ts);
-        expect(!found.has_value());
+        AbstractEventQueue::MidiEventPtr found = queue.removeIfTimestampLessThanOrEqualTo(ts);
+        expect(found == nullptr);
     }
 
     

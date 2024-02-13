@@ -20,38 +20,35 @@ void AbstractEventQueue::advanceIfCurrentElementDoesNotMatch() {
     }
 }
 
-AbstractEventQueue::OptMidiEventPtr AbstractEventQueue::removeIfTimestampLessThanOrEqualTo(const unsigned long long timestamp) {
+AbstractEventQueue::MidiEventPtr AbstractEventQueue::removeIfTimestampLessThanOrEqualTo(const unsigned long long timestamp) {
     MatchesFunction func = [timestamp](AbstractEventQueue::MidiEventPtr event) {
         return event->positionInSamples <= timestamp;
     };
     return removeIf(func);
 }
 
-AbstractEventQueue::OptMidiEventPtr AbstractEventQueue::removeIfTimestampEqualTo(const unsigned long long timestamp) {
+AbstractEventQueue::MidiEventPtr AbstractEventQueue::removeIfTimestampEqualTo(const unsigned long long timestamp) {
     MatchesFunction func = [timestamp](MidiEventPtr event) {
         return event->positionInSamples == timestamp;
     };
     return removeIf(func);
 }
 
-inline AbstractEventQueue::OptMidiEventPtr AbstractEventQueue::removeIf(MatchesFunction func) {
-    OptMidiEventPtr result = peek();
-    if (! result.has_value()) {
+inline AbstractEventQueue::MidiEventPtr AbstractEventQueue::removeIf(MatchesFunction func) {
+    MidiEventPtr result = peek();
+    if (result == nullptr) {
         return result;
     }
-    MidiEventPtr event = *result;
-    if (! func(event)) {
-        OptMidiEventPtr empty;
-        return empty;
+    if (! func(result)) {
+        return nullptr;
     }
     advanceIterator();
-    return event;
+    return result;
 }
 
-AbstractEventQueue::OptMidiEventPtr AbstractEventQueue::peek() {
+AbstractEventQueue::MidiEventPtr AbstractEventQueue::peek() {
     if (m_it == m_end) {
-        OptMidiEventPtr empty;
-        return empty;
+        return nullptr;
     }
     return *m_it;
     //return *m_it->second;
@@ -62,9 +59,9 @@ void AbstractEventQueue::advanceIterator() {
     advanceIfCurrentElementDoesNotMatch();
 }
 
-AbstractEventQueue::OptMidiEventPtr AbstractEventQueue::remove() {
+AbstractEventQueue::MidiEventPtr AbstractEventQueue::remove() {
 
-    MatchesFunction func = [](MidiEventPtr event) {
+    MatchesFunction func = [](MidiEventPtr) {
         return true;
     };
     return removeIf(func);
