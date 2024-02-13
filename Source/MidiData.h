@@ -15,7 +15,8 @@
 
 class MidiData {
 public:
-     
+
+    
     //used for drawing ruler marks.  Gets beat iterator starting at time 0
     std::shared_ptr<BeatIterator> getBeatIterator(PlaybackInfo &defaults);
     
@@ -47,7 +48,8 @@ private:
     //unsigned long long m_lengthInSamples;
 
     //events must be in order by position
-    std::vector<MidiEvent> m_events;
+    MidiEventMap m_events;
+
 };
 
 #endif /* MidiData_hpp */

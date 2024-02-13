@@ -84,10 +84,10 @@ public:
         expect(! found.has_value());
         found = data.findLastEventBefore(100);
         expect(found.has_value());
-        expect(**found == event);
+        expect(extractEvent(found) == event);
         found = data.findLastEventBefore(38);
         expect(found.has_value());
-        expect(**found == event);
+        expect(extractEvent(found) == event);
  
         
         MidiData data2;
@@ -98,6 +98,10 @@ public:
         
     }
     
+    const MidiEvent & extractEvent(std::optional<EventIterator> &itOpt) {
+        EventIterator it = *itOpt;
+        return *(it->second);
+    }
 
     void testFindLastEventBeforeWithTwoEvents() {
         MidiData data;
@@ -113,20 +117,20 @@ public:
          
         std::optional<EventIterator> found = data.findLastEventBefore(38);
         expect(found.has_value());
-        expect(**found == event1);
+        expect(extractEvent(found) == event1);
         
         found = data.findLastEventBefore(49);
         expect(found.has_value());
-        expect(**found == event1);
+        expect(extractEvent(found) == event1);
                       
         found = data.findLastEventBefore(50);
         expect(found.has_value());
-        expect(**found == event1);
+        expect(extractEvent(found) == event1);
                 
                       
         found = data.findLastEventBefore(51);
         expect(found.has_value());
-        expect(**found == event2);
+        expect(extractEvent(found) == event2);
     }
     
     void testFindLastEventBeforeWithThreeEvents() {
@@ -146,29 +150,29 @@ public:
         
         std::optional<EventIterator> found = data.findLastEventBefore(49);
         expect(found.has_value());
-        expect(**found == event1);
+        expect(extractEvent(found) == event1);
                       
         found = data.findLastEventBefore(50);
         expect(found.has_value());
-        expect(**found == event1);
+        expect(extractEvent(found) == event1);
                 
                       
         found = data.findLastEventBefore(51);
         expect(found.has_value());
-        expect(**found == event2);
+        expect(extractEvent(found) == event2);
         
         found = data.findLastEventBefore(60);
         expect(found.has_value());
-        expect(**found == event2);
+        expect(extractEvent(found) == event2);
         
         found = data.findLastEventBefore(61);
         expect(found.has_value());
-        expect(**found == event2);
+        expect(extractEvent(found) == event2);
 
         
         found = data.findLastEventBefore(62);
         expect(found.has_value());
-        expect(**found == event3);
+        expect(extractEvent(found) == event3);
 
     }
     

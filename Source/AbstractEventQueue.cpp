@@ -53,7 +53,7 @@ std::optional<MidiEvent> AbstractEventQueue::peek() {
         std::optional<MidiEvent> empty;
         return empty;
     }
-    return *m_it;
+    return *m_it->second;
 }
 
 void AbstractEventQueue::advanceIterator() {
