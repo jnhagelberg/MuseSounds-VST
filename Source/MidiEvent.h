@@ -15,24 +15,25 @@
 
 struct NoteInfo {
     int noteNumber;
-    uint8_t velocity;
+    uint8 velocity;
     int lengthInSamples;
 };
 
 
 struct MidiEvent {
     MidiEvent();
-    MidiEvent(unsigned long long positionInSamples);
-    MidiEvent(unsigned long long positionInSamples, NoteInfo& noteInfo);
-    MidiEvent(unsigned long long positionInSamples, float newTempo);
-    MidiEvent(unsigned long long positionInSamples, int newBeatsPerMeasure);
-    unsigned long long positionInSamples;
+    MidiEvent(uint64_t positionInSamples);
+    MidiEvent(uint64_t positionInSamples, NoteInfo& noteInfo);
+    MidiEvent(uint64_t positionInSamples, float newTempo);
+    MidiEvent(uint64_t positionInSamples, int newBeatsPerMeasure);
+    uint64_t positionInSamples;
     std::optional<NoteInfo> noteInfo;
     std::optional<float> newTempo;
     std::optional<int> newBeatsPerMeasure;
+    int channel;
     bool operator==(const MidiEvent& other) const;
-    bool operator<(const MidiEvent& left) const;
-    
+    bool operator<(const MidiEvent& other) const;
+    bool operator>(const MidiEvent& other) const;
 };
 
 juce::String&  operator<< (juce::String& string, MidiEvent &value);

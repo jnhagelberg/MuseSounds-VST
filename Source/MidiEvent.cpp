@@ -55,6 +55,10 @@ bool MidiEvent::operator<(const MidiEvent& other) const {
     return positionInSamples <  other.positionInSamples;
 }
 
+bool MidiEvent::operator>(const MidiEvent& other) const {
+    return positionInSamples >  other.positionInSamples;
+}
+
 bool MidiEvent::operator==(const MidiEvent& other) const {
     
     if (positionInSamples != other.positionInSamples) {

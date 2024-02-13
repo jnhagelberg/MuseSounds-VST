@@ -15,7 +15,6 @@
 class AbstractEventQueue {
 public:
     using MidiEventPtr = std::shared_ptr<const MidiEvent>;
-    //using OptMidiEventPtr = std::optional<MidiEventPtr>;
     AbstractEventQueue(EventIterator it, const EventIterator end);
     MidiEventPtr peek();
     MidiEventPtr remove();
