@@ -71,5 +71,6 @@ std::shared_ptr<BeatIterator> MidiData::getBeatIterator(PlaybackInfo & defaults)
 
 
 void MidiData::addEvent(MidiEvent &event) {
-    m_events.insert{(event->timestampInSamples, event});
+    //m_events.insert{(event->timestampInSamples, event});
+    m_events.push_back(event);
 }

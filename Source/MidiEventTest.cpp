@@ -100,7 +100,8 @@ public:
     
     const MidiEvent & extractEvent(std::optional<EventIterator> &itOpt) {
         EventIterator it = *itOpt;
-        return *(it->second);
+        return *it;
+        //return *(it->second);
     }
 
     void testFindLastEventBeforeWithTwoEvents() {

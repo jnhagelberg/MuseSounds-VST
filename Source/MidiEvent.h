@@ -38,7 +38,8 @@ struct MidiEvent {
 juce::String&  operator<< (juce::String& string, MidiEvent &value);
 
 using MidiEventMap =  std::multimap<double,std::shared_ptr<const MidiEvent>, std::less<double>>;
-using EventIterator = MidiEventMap::iterator;
+using EventIteratorNew = MidiEventMap::iterator;
+using EventIterator = std::vector<const MidiEvent>::iterator;
 
 
 #endif /* MidiEvent_hpp */

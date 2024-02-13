@@ -48,7 +48,8 @@ private:
     //unsigned long long m_lengthInSamples;
 
     //events must be in order by position
-    MidiEventMap m_events;
+    MidiEventMap m_eventsNew;
+    std::vector<MidiEvent> m_events;
 
 };
 

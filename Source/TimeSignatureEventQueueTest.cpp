@@ -20,8 +20,6 @@ public:
         
     }
     
-    using EventIterator2 = std::vector<MidiEvent>::iterator;
-    
     void runTest() override {
         
         beginTest("testSimpleRemove");
@@ -64,8 +62,8 @@ public:
         MidiEvent event7 = createNoteEvent(12, Note::B0);
         midiEvents.push_back(event7);
         
-        EventIterator2 begin = midiEvents.begin();
-        EventIterator2 end = midiEvents.end();
+        EventIterator begin = midiEvents.begin();
+        EventIterator end = midiEvents.end();
         NonNoteEventEventQueue queue(begin, end);
         
         //test simple iteration
@@ -144,8 +142,8 @@ public:
         
         
         //test iterate through all
-        EventIterator2 begin = midiEvents.begin();
-        EventIterator2 end = midiEvents.end();
+        EventIterator begin = midiEvents.begin();
+        EventIterator end = midiEvents.end();
         
         assertEventsFoundWithRemoveIfLessThanOrEqual(NonNoteEventEventQueue(begin, end), 20, {event0, event2, event4, event6});
         assertEventsFoundWithRemoveIfLessThanOrEqual(NonNoteEventEventQueue(begin, end), 19, {event0, event2, event4});
@@ -214,8 +212,8 @@ public:
         MidiEvent event6 = createTimeSignatureEvent(20, 3);
         midiEvents.push_back(event6);
         
-        EventIterator2 begin = midiEvents.begin();
-        EventIterator2 end = midiEvents.end();
+        EventIterator begin = midiEvents.begin();
+        EventIterator end = midiEvents.end();
         NonNoteEventEventQueue queue(begin, end);
         
         std::optional<MidiEvent> event = queue.removeIfTimestampEqualTo(4);
