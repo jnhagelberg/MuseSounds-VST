@@ -48,9 +48,8 @@ private:
     double m_sampleRate;
     //unsigned long long m_lengthInSamples;
 
-    //events must be in order by position
-    MidiEventMap m_eventsNew;
-    EventVector m_events;
+    //events in order by position
+    MidiEventMap m_events;
 
 };
 

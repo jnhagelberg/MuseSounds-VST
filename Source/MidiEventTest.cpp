@@ -101,7 +101,7 @@ public:
     
     const MidiEvent & extractEvent(std::optional<EventIterator> &itOpt) {
         EventIterator it = *itOpt;
-        std::shared_ptr<const MidiEvent> eventPtr = *it;
+        std::shared_ptr<const MidiEvent> eventPtr = it->second;
         return *eventPtr;
         //return *(it->second);
     }
@@ -216,7 +216,7 @@ public:
     
     void expectEquals(std::optional<EventIterator> optFound, MidiEvent &event) {
         EventIterator found = *optFound;
-        AbstractEventQueue::MidiEventPtr ptr = *found;
+        AbstractEventQueue::MidiEventPtr ptr = found->second;
         expect(*ptr == event);
     }
     void testFindLastEventBeforeWithManyEvents() {

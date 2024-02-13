@@ -15,7 +15,7 @@ m_end(end) {
 }
 
 void AbstractEventQueue::advanceIfCurrentElementDoesNotMatch() {
-    while(m_it != m_end && ! includeEvent(*m_it)) {
+    while(m_it != m_end && ! includeEvent(m_it->second)) {
         m_it++;
     }
 }
@@ -50,8 +50,7 @@ AbstractEventQueue::MidiEventPtr AbstractEventQueue::peek() {
     if (m_it == m_end) {
         return nullptr;
     }
-    return *m_it;
-    //return *m_it->second;
+    return m_it->second;
 }
 
 void AbstractEventQueue::advanceIterator() {

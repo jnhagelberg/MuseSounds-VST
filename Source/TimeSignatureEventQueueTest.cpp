@@ -40,33 +40,36 @@ public:
         juce::UnitTest::expectEquals(event1, event2);
     }
     
+    void addEvent(MidiEventMap &map, std::shared_ptr<MidiEvent> event) {
+        map.insert({event->positionInSamples, event});
+    }
     void testSimpleRemove() {
-        std::vector<std::shared_ptr<const MidiEvent>> midiEvents;
+        MidiEventMap midiEvents;
 
         std::shared_ptr<MidiEvent> event0 = createTimeSignatureEvent(0, 4);
-        midiEvents.push_back(event0);
+        addEvent(midiEvents, event0);
         
         std::shared_ptr<MidiEvent> event1 = createTempoEvent(0, 120.0);
-        midiEvents.push_back(event1);
+        addEvent(midiEvents, event1);
         
         std::shared_ptr<MidiEvent> event2 = createNoteEvent(5, Note::B1);
-        midiEvents.push_back(event2);
+        addEvent(midiEvents, event2);
         
         std::shared_ptr<MidiEvent> event3 = createTimeSignatureEvent(6, 3);
-        midiEvents.push_back(event3);
+        addEvent(midiEvents, event3);
 
         std::shared_ptr<MidiEvent> event4 = createNoteEvent(10, Note::B0);
-        midiEvents.push_back(event4);
+        addEvent(midiEvents, event4);
         
         
         std::shared_ptr<MidiEvent> event5 = createTimeSignatureEvent(11, 4);
-        midiEvents.push_back(event5);
+        addEvent(midiEvents, event5);
         
         std::shared_ptr<MidiEvent> event6 = createTimeSignatureEvent(11, 5);
-        midiEvents.push_back(event6);
+        addEvent(midiEvents, event6);
 
         std::shared_ptr<MidiEvent> event7 = createNoteEvent(12, Note::B0);
-        midiEvents.push_back(event7);
+        addEvent(midiEvents, event7);
         
         EventIterator begin = midiEvents.begin();
         EventIterator end = midiEvents.end();
@@ -122,28 +125,28 @@ public:
     }
     
     void testRemoveIfTimstampLessThanOrEqualTo() {
-        std::vector<std::shared_ptr<const MidiEvent>> midiEvents;
+        MidiEventMap midiEvents;
         
         std::shared_ptr<MidiEvent> event0 = createTimeSignatureEvent(3, 4);
-        midiEvents.push_back(event0);
+        addEvent(midiEvents, event0);
         
         std::shared_ptr<MidiEvent> event1 = createNoteEvent(3, Note::C1);
-        midiEvents.push_back(event1);
+        addEvent(midiEvents, event1);
         
         std::shared_ptr<MidiEvent> event2 = createTempoEvent(3, 120.0);
-        midiEvents.push_back(event2);
+        addEvent(midiEvents, event2);
         
         std::shared_ptr<MidiEvent> event3 = createNoteEvent(5, Note::C1);
-        midiEvents.push_back(event3);
+        addEvent(midiEvents, event3);
         
         std::shared_ptr<MidiEvent> event4 = createTimeSignatureEvent(10, 3);
-        midiEvents.push_back(event4);
+        addEvent(midiEvents, event4);
         
         std::shared_ptr<MidiEvent> event5 = createNoteEvent(15, Note::B1);
-        midiEvents.push_back(event5);
+        addEvent(midiEvents, event5);
         
         std::shared_ptr<MidiEvent> event6 = createTimeSignatureEvent(20, 3);
-        midiEvents.push_back(event6);
+        addEvent(midiEvents, event6);
         
         
         //test iterate through all
@@ -194,28 +197,28 @@ public:
     }
     
     void testRemoveIfTimestampEqualTo() {
-        std::vector<std::shared_ptr<const MidiEvent>> midiEvents;
+        MidiEventMap midiEvents;
         
         std::shared_ptr<MidiEvent> event0 = createTimeSignatureEvent(3, 4);
-        midiEvents.push_back(event0);
+        addEvent(midiEvents, event0);
         
         std::shared_ptr<MidiEvent> event1 = createNoteEvent(3, Note::C1);
-        midiEvents.push_back(event1);
+        addEvent(midiEvents, event1);
         
         std::shared_ptr<MidiEvent> event2 = createTempoEvent(3, 120.0);
-        midiEvents.push_back(event2);
+        addEvent(midiEvents, event2);
         
         std::shared_ptr<MidiEvent> event3 = createNoteEvent(5, Note::C1);
-        midiEvents.push_back(event3);
+        addEvent(midiEvents, event3);
         
         std::shared_ptr<MidiEvent> event4 = createTimeSignatureEvent(10, 3);
-        midiEvents.push_back(event4);
+        addEvent(midiEvents, event4);
         
         std::shared_ptr<MidiEvent> event5 = createNoteEvent(15, Note::B1);
-        midiEvents.push_back(event5);
+        addEvent(midiEvents, event5);
         
         std::shared_ptr<MidiEvent> event6 = createTimeSignatureEvent(20, 3);
-        midiEvents.push_back(event6);
+        addEvent(midiEvents, event6);
         
         EventIterator begin = midiEvents.begin();
         EventIterator end = midiEvents.end();

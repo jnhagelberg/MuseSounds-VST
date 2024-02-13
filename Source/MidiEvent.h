@@ -40,7 +40,7 @@ juce::String&  operator<< (juce::String& string, MidiEvent &value);
 using MidiEventMap =  std::multimap<double,std::shared_ptr<const MidiEvent>, std::less<double>>;
 using EventIteratorNew = MidiEventMap::iterator;
 using EventVector = std::vector<std::shared_ptr<const MidiEvent>>;
-using EventIterator = EventVector::iterator;
+using EventIterator = MidiEventMap::iterator;
 
 
 #endif /* MidiEvent_hpp */
