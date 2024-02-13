@@ -18,7 +18,7 @@ public:
 
     
     //used for drawing ruler marks.  Gets beat iterator starting at time 0
-    std::shared_ptr<BeatIterator> getBeatIterator(PlaybackInfo &defaults);
+    std::shared_ptr<BeatIterator> getBeatIterator(const PlaybackInfo &defaults);
     
     //used to determine tempo and time signature at a given position
     std::optional<MidiEventIterator> findLastEventBefore(unsigned long long positionInSamples);
@@ -31,6 +31,8 @@ public:
     void addEvent(std::shared_ptr<MuseSoundsEvent> event);
    // void setLengthInSamples(unsigned long long);
     void setSampleRate(double sampleRate);
+    
+    uint64_t getLastEventTimestamp();
     
     /**
         Expected flow:

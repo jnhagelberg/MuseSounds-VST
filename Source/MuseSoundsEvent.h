@@ -41,7 +41,7 @@ struct MuseSoundsEvent {
 juce::String&  operator<< (juce::String& string, MuseSoundsEvent &value);
 
 using MidiEventPtr = std::shared_ptr<const MuseSoundsEvent>;
-using MidiEventMap = std::multimap<double, MidiEventPtr, std::less<double>>;
+using MidiEventMap = std::multimap<uint64_t, MidiEventPtr, std::less<uint64_t>>;
 using MidiEventIterator = MidiEventMap::iterator;
 
 

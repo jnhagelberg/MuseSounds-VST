@@ -44,6 +44,16 @@ PlaybackInfo MidiData::getPlaybackInfo(std::optional<EventIterator> &optIt, Play
     return info;
 }
 */
+
+uint64_t MidiData::getLastEventTimestamp() {
+    MidiEventIterator last = m_events.end();
+    if (last == m_events.begin()) {
+        return 0;
+    }
+    last--;
+    return last->second->positionInSamples;
+}
+
 std::optional<MidiEventIterator> MidiData::findLastEventBefore(unsigned long long positionInSamples) {
     
     MidiEventIterator it = m_events.lower_bound(positionInSamples);
@@ -57,7 +67,7 @@ std::optional<MidiEventIterator> MidiData::findLastEventBefore(unsigned long lon
 
 }
 
-std::shared_ptr<BeatIterator> MidiData::getBeatIterator(PlaybackInfo & defaults) {
+std::shared_ptr<BeatIterator> MidiData::getBeatIterator(const PlaybackInfo & defaults) {
     MidiEventIterator begin = m_events.begin();
     const MidiEventIterator end = m_events.end();
     return std::make_shared<BeatIterator>(defaults, begin, end, m_sampleRate);

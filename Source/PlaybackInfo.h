@@ -13,6 +13,8 @@
 #include <JuceHeader.h>
 
 struct PlaybackInfo {
+    PlaybackInfo();
+    PlaybackInfo(float tempo, int beatsPerMeasure);
     float tempo;
     int beatsPerMeasure;
     bool operator==(const PlaybackInfo& other) const;

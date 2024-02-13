@@ -931,6 +931,8 @@ public:
             expectEquals(static_cast<unsigned long long>(currentSample), it->getSampleNumber());
             expectEquals(currentMeasure, it->getMeasureNumber());
             expectWithinAbsoluteError(currentMeasure + currentBeat/options.getBeatsPerMeasure(), it->getPreciseMeasureNumber(), .00001);
+            expectWithinAbsoluteError(currentBeat, it->getElapsedBeatsInMeasure(), .00001);
+
             expectWithinAbsoluteError(options.getExpectedTempo(), it->getCurrentPlaybackInfo().tempo, .00001f);
             expectEquals(options.getBeatsPerMeasure(), it->getCurrentPlaybackInfo().beatsPerMeasure);
 

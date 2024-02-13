@@ -135,31 +135,7 @@ inline CodeEditorComponent::ColourScheme getLightCodeEditorColourScheme()
 }
 #endif
 
-//==============================================================================
-// This is basically a sawtooth wave generator - maps a value that bounces between
-// 0.0 and 1.0 at a random speed
-struct BouncingNumber
-{
-    virtual ~BouncingNumber() = default;
-    
-    float getValue() const
-    {
-        double v = fmod (phase + speed * Time::getMillisecondCounterHiRes(), 2.0);
-        return (float) (v >= 1.0 ? (2.0 - v) : v);
-    }
-    
-protected:
-    double speed = 0.0004 + 0.0007 * Random::getSystemRandom().nextDouble(),
-    phase = Random::getSystemRandom().nextDouble();
-};
 
-struct SlowerBouncingNumber final : public BouncingNumber
-{
-    SlowerBouncingNumber()
-    {
-        speed *= 0.3;
-    }
-};
 
 inline std::unique_ptr<InputSource> makeInputSource (const URL& url)
 {

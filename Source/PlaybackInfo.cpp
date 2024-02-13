@@ -8,6 +8,15 @@
 #include "PlaybackInfo.h"
 #include "Utilities.h"
 
+PlaybackInfo::PlaybackInfo() {
+    
+}
+
+PlaybackInfo::PlaybackInfo(float tempo, int beatsPerMeasure) :
+    tempo(tempo),
+    beatsPerMeasure(beatsPerMeasure) {
+    
+}
 bool PlaybackInfo::operator==(const PlaybackInfo& other) const {
     return beatsPerMeasure == other.beatsPerMeasure &&
     mse::approx_equal(tempo, other.tempo);

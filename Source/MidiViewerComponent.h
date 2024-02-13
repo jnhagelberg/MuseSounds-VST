@@ -41,25 +41,48 @@ public:
     void resized() override;
 
 private:
-
+    
+    struct ColorScheme {
+    
+        Colour rulerBottomLineColor;
+        Colour rulerBackgroundColor;
+        Colour measureNumberColor;
+        Colour wholeBeatLineColur;
+        Colour measureLineColour;
+        Colour measureRowBackgroundColor;
+        Colour measureRowAltBackgroundColour;
+        Colour noteRectangleBorderColor;
+        Colour pitchSeparatorLineColor;
+    };
+    
+    inline std::shared_ptr<MuseSoundsEvent> createTimeSignatureEvent(unsigned long long time, int beatsPerMeasure);
+    inline std::shared_ptr<MuseSoundsEvent> createTempoEvent(unsigned long long time, double tempo);
     inline unsigned int getRowHeightInPixels();
     inline unsigned int getSamplesPerPixel();
-
+    void paintRulerAndGrid(juce::Graphics &g);
     //the will be configurable in some way (probably as a scale factor)
     unsigned int m_rowHeight = 20;
-    unsigned int m_measureWidth = 20;
+    unsigned int m_measureWidth = 2500;
     
     const unsigned int rulerHeight = 20;
     const unsigned int subBeatTickHeight = 10;
+    
     double m_sampleRate;
     const float DEFAULT_BEATS_PER_MINUTE = 80;
     const int DEFAULT_BEATS_PER_MEASURE = 4;
     MidiData midiData;
     std::shared_ptr<Viewport> m_containingViewPort;
+    static const PlaybackInfo DEFAULT_PLAYBACK_INFO;
     //time signature changes
     //rendering: process iterator of events from left to right
     //events include: note, time signature change, tempo change
-    
+    const ColorScheme & getCurrentColorScheme();
+    static const ColorScheme DARK_SCHEME;
+    static const ColorScheme LIGHT_SCHEME;
+    static const ColorScheme getDarkColorScheme();
+    static const ColorScheme getLightColorScheme();
+
+
 };
 
 
