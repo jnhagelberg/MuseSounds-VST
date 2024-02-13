@@ -20,21 +20,21 @@ void AbstractEventQueue::advanceIfCurrentElementDoesNotMatch() {
     }
 }
 
-AbstractEventQueue::MidiEventPtr AbstractEventQueue::removeIfTimestampLessThanOrEqualTo(const unsigned long long timestamp) {
-    MatchesFunction func = [timestamp](AbstractEventQueue::MidiEventPtr event) {
+MidiEventPtr AbstractEventQueue::removeIfTimestampLessThanOrEqualTo(const unsigned long long timestamp) {
+    MatchesFunction func = [timestamp](MidiEventPtr event) {
         return event->positionInSamples <= timestamp;
     };
     return removeIf(func);
 }
 
-AbstractEventQueue::MidiEventPtr AbstractEventQueue::removeIfTimestampEqualTo(const unsigned long long timestamp) {
+MidiEventPtr AbstractEventQueue::removeIfTimestampEqualTo(const unsigned long long timestamp) {
     MatchesFunction func = [timestamp](MidiEventPtr event) {
         return event->positionInSamples == timestamp;
     };
     return removeIf(func);
 }
 
-inline AbstractEventQueue::MidiEventPtr AbstractEventQueue::removeIf(MatchesFunction func) {
+inline MidiEventPtr AbstractEventQueue::removeIf(MatchesFunction func) {
     MidiEventPtr result = peek();
     if (result == nullptr) {
         return result;
@@ -46,7 +46,7 @@ inline AbstractEventQueue::MidiEventPtr AbstractEventQueue::removeIf(MatchesFunc
     return result;
 }
 
-AbstractEventQueue::MidiEventPtr AbstractEventQueue::peek() {
+MidiEventPtr AbstractEventQueue::peek() {
     if (m_it == m_end) {
         return nullptr;
     }
@@ -58,7 +58,7 @@ void AbstractEventQueue::advanceIterator() {
     advanceIfCurrentElementDoesNotMatch();
 }
 
-AbstractEventQueue::MidiEventPtr AbstractEventQueue::remove() {
+MidiEventPtr AbstractEventQueue::remove() {
 
     MatchesFunction func = [](MidiEventPtr) {
         return true;

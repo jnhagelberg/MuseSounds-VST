@@ -10,13 +10,10 @@
 #define MuseSoundsEventBuffer_h
 
 #include <JuceHeader.h>
-#include "MuseSoundsEvent.h"
+#include "MidiEvent.h"
 class MuseSoundsEventBuffer {
     
 public:
-    
-    typedef std::multimap<double,std::shared_ptr<const MuseSoundsEvent>, std::less<double>> event_map;
-    typedef event_map::iterator event_map_it;
     
     class Iterator {
     public:
@@ -25,24 +22,24 @@ public:
         /**
          * Gets the next event and removes it from the underlying buffer
          */
-        std::shared_ptr<const MuseSoundsEvent> getAndRemoveNext();
+        MidiEventPtr getAndRemoveNext();
         
         /**
          * Gets the net event
          */
-        std::shared_ptr<const MuseSoundsEvent> getNext();
+        MidiEventPtr getNext();
     private:
         friend class MuseSoundsEventBuffer;
-        Iterator(event_map *values, event_map_it &start, const event_map_it &end);
-        event_map* m_values;
-        event_map_it m_start;
-        const event_map_it m_end;
+        Iterator(MidiEventMap *values, EventIterator &start, const EventIterator &end);
+        MidiEventMap* m_values;
+        EventIterator m_start;
+        const EventIterator m_end;
     };
     
     /**
      * Adds sn event to the buffer
      */
-    void addEvent(std::shared_ptr<const MuseSoundsEvent> event);
+    void addEvent(MidiEventPtr event);
     
     /**
      * Allows iteration of events between two timestamps.
@@ -62,7 +59,7 @@ public:
     
 private:
     //event list, sorted ascending by event time
-    event_map m_values;
+    MidiEventMap m_values;
 };
 
 #endif /* MuseSoundsEventBuffer_h */

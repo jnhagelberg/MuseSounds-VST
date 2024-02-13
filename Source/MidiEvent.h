@@ -14,6 +14,8 @@
 #include <vector>
 
 struct NoteInfo {
+    NoteInfo();
+    NoteInfo(int notNumber, uint8 velo, int lengthInSamples);
     int noteNumber;
     uint8 velocity;
     int lengthInSamples;
@@ -26,6 +28,7 @@ struct MidiEvent {
     MidiEvent(uint64_t positionInSamples, NoteInfo& noteInfo);
     MidiEvent(uint64_t positionInSamples, float newTempo);
     MidiEvent(uint64_t positionInSamples, int newBeatsPerMeasure);
+    MidiEvent(uint64_t ts, int duration, int midiChannel, int midiNoteNumber, uint8 velo);
     uint64_t positionInSamples;
     std::optional<NoteInfo> noteInfo;
     std::optional<float> newTempo;
@@ -38,7 +41,8 @@ struct MidiEvent {
 
 juce::String&  operator<< (juce::String& string, MidiEvent &value);
 
-using MidiEventMap =  std::multimap<double,std::shared_ptr<const MidiEvent>, std::less<double>>;
+using MidiEventPtr = std::shared_ptr<const MidiEvent>;
+using MidiEventMap =  std::multimap<double, MidiEventPtr, std::less<double>>;
 using EventIterator = MidiEventMap::iterator;
 
 

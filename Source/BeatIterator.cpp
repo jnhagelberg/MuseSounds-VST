@@ -28,7 +28,7 @@ void BeatIterator::advance(double nBeats) {
         
         //if there is a time signature event anywhere in this beat, stop
         //the beat at that event.
-        AbstractEventQueue::MidiEventPtr nextEventPtr = m_nonNoteEventQueue.removeIfTimestampLessThanOrEqualTo(endSampleNumber);
+        MidiEventPtr nextEventPtr = m_nonNoteEventQueue.removeIfTimestampLessThanOrEqualTo(endSampleNumber);
         
         if (nextEventPtr != nullptr) {
             unsigned long long timestamp = nextEventPtr->positionInSamples;
@@ -85,7 +85,7 @@ MidiEvent BeatIterator::findEffectiveLastEventAtTimestamp(unsigned long long sam
     MidiEvent result;
     result.positionInSamples = sampleNumber;
     while(true) {
-       AbstractEventQueue::MidiEventPtr eventPtr = m_nonNoteEventQueue.removeIfTimestampEqualTo(sampleNumber);
+       MidiEventPtr eventPtr = m_nonNoteEventQueue.removeIfTimestampEqualTo(sampleNumber);
         if (eventPtr != nullptr) {
             
             if (eventPtr->newBeatsPerMeasure.has_value()) {

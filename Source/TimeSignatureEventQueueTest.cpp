@@ -75,7 +75,7 @@ public:
         EventIterator end = midiEvents.end();
         NonNoteEventEventQueue queue(begin, end);
         
-        AbstractEventQueue::MidiEventPtr event = queue.peek();
+        MidiEventPtr event = queue.peek();
         expect(event != nullptr);
         expectEquals(event0, event);
         
@@ -164,12 +164,12 @@ public:
         NonNoteEventEventQueue queue(begin, end);
         
         for(int i = 0; i < 3; i++) {
-            AbstractEventQueue::MidiEventPtr event = queue.removeIfTimestampLessThanOrEqualTo(i);
+            MidiEventPtr event = queue.removeIfTimestampLessThanOrEqualTo(i);
             expect(event == nullptr);
         }
         
        
-        AbstractEventQueue::MidiEventPtr event = queue.removeIfTimestampLessThanOrEqualTo(3);
+        MidiEventPtr event = queue.removeIfTimestampLessThanOrEqualTo(3);
         expect(event != nullptr);
         expectEquals(event0, event);
         
@@ -181,7 +181,7 @@ public:
         expect(event == nullptr);
         
         for(int i = 4; i < 10; i++) {
-            AbstractEventQueue::MidiEventPtr event = queue.removeIfTimestampLessThanOrEqualTo(i);
+            MidiEventPtr event = queue.removeIfTimestampLessThanOrEqualTo(i);
             expect(event == nullptr);
         }
         event = queue.removeIfTimestampLessThanOrEqualTo(50);
@@ -224,7 +224,7 @@ public:
         EventIterator end = midiEvents.end();
         NonNoteEventEventQueue queue(begin, end);
         
-        AbstractEventQueue::MidiEventPtr event = queue.removeIfTimestampEqualTo(4);
+        MidiEventPtr event = queue.removeIfTimestampEqualTo(4);
         expect(event == nullptr);
         
         event = queue.removeIfTimestampEqualTo(2);
@@ -259,25 +259,25 @@ public:
     
     void assertEventsFoundWithRemoveIfLessThanOrEqual(NonNoteEventEventQueue queue, unsigned long long ts, std::vector<std::shared_ptr<MidiEvent>> expected) {
         for(int i = 0; i < expected.size(); i++) {
-            AbstractEventQueue::MidiEventPtr foundPtr = queue.removeIfTimestampLessThanOrEqualTo(ts);
+            MidiEventPtr foundPtr = queue.removeIfTimestampLessThanOrEqualTo(ts);
             std::shared_ptr<MidiEvent> expectedEvent = expected[i];
             expect(foundPtr != nullptr);
             
             juce::UnitTest::expectEquals(*foundPtr, *expectedEvent);
             
         }
-        AbstractEventQueue::MidiEventPtr found = queue.removeIfTimestampLessThanOrEqualTo(ts);
+        MidiEventPtr found = queue.removeIfTimestampLessThanOrEqualTo(ts);
         expect(found == nullptr);
     }
 
     void assertEventsFoundWithRemoveIfEqual(NonNoteEventEventQueue queue, unsigned long long ts, std::vector<std::shared_ptr<MidiEvent>> expected) {
         for(int i = 0; i < expected.size(); i++) {
-            AbstractEventQueue::MidiEventPtr found = queue.removeIfTimestampEqualTo(ts);
+            MidiEventPtr found = queue.removeIfTimestampEqualTo(ts);
             std::shared_ptr<MidiEvent> expectedEvent = expected[i];
             expect(found != nullptr);
             juce::UnitTest::expectEquals(*found, *expectedEvent);
         }
-        AbstractEventQueue::MidiEventPtr found = queue.removeIfTimestampLessThanOrEqualTo(ts);
+        MidiEventPtr found = queue.removeIfTimestampLessThanOrEqualTo(ts);
         expect(found == nullptr);
     }
 

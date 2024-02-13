@@ -216,7 +216,7 @@ public:
     
     void expectEquals(std::optional<EventIterator> optFound, MidiEvent &event) {
         EventIterator found = *optFound;
-        AbstractEventQueue::MidiEventPtr ptr = found->second;
+        MidiEventPtr ptr = found->second;
         expect(*ptr == event);
     }
     void testFindLastEventBeforeWithManyEvents() {

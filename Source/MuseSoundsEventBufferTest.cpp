@@ -38,22 +38,22 @@ public:
 
     void testAddEventsInOrder() {
         MuseSoundsEventBuffer buffer;
-        std::shared_ptr<MuseSoundsEvent> event1Ptr =
-            std::make_shared<MuseSoundsEvent>(0.0 /* time */,
+        std::shared_ptr<MidiEvent> event1Ptr =
+            std::make_shared<MidiEvent>(0.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               15 /* note number*/,
                                               12.0 /* velo*/);
             
-        std::shared_ptr<MuseSoundsEvent> event2Ptr =
-            std::make_shared<MuseSoundsEvent>(3.0 /* time */,
+        std::shared_ptr<MidiEvent> event2Ptr =
+            std::make_shared<MidiEvent>(3.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               16 /* note number*/,
                                               12.0 /* velo*/);
         
-        std::shared_ptr<MuseSoundsEvent> event3Ptr =
-            std::make_shared<MuseSoundsEvent>(27.0 /* time */,
+        std::shared_ptr<MidiEvent> event3Ptr =
+            std::make_shared<MidiEvent>(27.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               36 /* note number*/,
@@ -68,7 +68,7 @@ public:
         buffer.addEvent(event3Ptr);
         this->expectEquals(buffer.size(), 3);
         
-        std::vector<std::shared_ptr<const MuseSoundsEvent>> expectedOrder = {event1Ptr, event2Ptr, event3Ptr};
+        std::vector<MidiEventPtr> expectedOrder = {event1Ptr, event2Ptr, event3Ptr};
         validateEventOrder(buffer, expectedOrder, false);
     }
     
@@ -76,22 +76,22 @@ public:
     void testAddEventsOutOfOrder() {
         MuseSoundsEventBuffer buffer;
         
-        std::shared_ptr<MuseSoundsEvent> event1Ptr =
-            std::make_shared<MuseSoundsEvent>(0.0 /* time */,
+        std::shared_ptr<MidiEvent> event1Ptr =
+            std::make_shared<MidiEvent>(0.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               15 /* note number*/,
                                               12.0 /* velo*/);
             
-        std::shared_ptr<MuseSoundsEvent> event2Ptr =
-            std::make_shared<MuseSoundsEvent>(3.0 /* time */,
+        std::shared_ptr<MidiEvent> event2Ptr =
+            std::make_shared<MidiEvent>(3.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               16 /* note number*/,
                                               12.0 /* velo*/);
         
-        std::shared_ptr<MuseSoundsEvent> event3Ptr =
-            std::make_shared<MuseSoundsEvent>(27.0 /* time */,
+        std::shared_ptr<MidiEvent> event3Ptr =
+            std::make_shared<MidiEvent>(27.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               36 /* note number*/,
@@ -106,14 +106,14 @@ public:
         buffer.addEvent(event2Ptr);
         this->expectEquals(buffer.size(), 3);
         
-        std::vector<std::shared_ptr<const MuseSoundsEvent>> expectedOrder = {event1Ptr, event2Ptr, event3Ptr};
+        std::vector<MidiEventPtr> expectedOrder = {event1Ptr, event2Ptr, event3Ptr};
         validateEventOrder(buffer, expectedOrder, false);
     }
 
-    void validateEventOrder(MuseSoundsEventBuffer::Iterator &it, std::vector<std::shared_ptr<const MuseSoundsEvent>> &expectedOrder, bool removeEvents) {
+    void validateEventOrder(MuseSoundsEventBuffer::Iterator &it, std::vector<MidiEventPtr> &expectedOrder, bool removeEvents) {
         for(auto i = 0; i < expectedOrder.size(); i++) {
             this->expect(it.hasNext());
-            std::shared_ptr<const MuseSoundsEvent> found = nullptr;
+            MidiEventPtr found = nullptr;
 
             if (removeEvents) {
                found = it.getAndRemoveNext();
@@ -121,13 +121,13 @@ public:
             else {
                 found = it.getNext();
             }
-            std::shared_ptr<const MuseSoundsEvent> expected = expectedOrder.at(i);
+            MidiEventPtr expected = expectedOrder.at(i);
             this->expectEquals(*found, *expected);
         }
         this->expect(! it.hasNext());
     }
     
-    void validateEventOrder(MuseSoundsEventBuffer &buffer, std::vector<std::shared_ptr<const MuseSoundsEvent>> &expectedOrder, bool removeEvents) {
+    void validateEventOrder(MuseSoundsEventBuffer &buffer, std::vector<MidiEventPtr> &expectedOrder, bool removeEvents) {
         
         MuseSoundsEventBuffer::Iterator it = buffer.iterator();
         validateEventOrder(it, expectedOrder, removeEvents);
@@ -136,15 +136,15 @@ public:
     void testHandlingOfDuplicateEvents() {
         MuseSoundsEventBuffer buffer;
         
-        std::shared_ptr<MuseSoundsEvent> event1Ptr =
-            std::make_shared<MuseSoundsEvent>(0.0 /* time */,
+        std::shared_ptr<MidiEvent> event1Ptr =
+            std::make_shared<MidiEvent>(0.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               15 /* note number*/,
                                               12.0 /* velo*/);
         
-        std::shared_ptr<MuseSoundsEvent> event2Ptr =
-            std::make_shared<MuseSoundsEvent>(0.0 /* time */,
+        std::shared_ptr<MidiEvent> event2Ptr =
+            std::make_shared<MidiEvent>(0.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               15 /* note number*/,
@@ -155,7 +155,7 @@ public:
         
         this->expectEquals(buffer.size(), 2);
      
-        std::vector<std::shared_ptr<const MuseSoundsEvent>> expectedOrder = {event1Ptr, event2Ptr};
+        std::vector<MidiEventPtr> expectedOrder = {event1Ptr, event2Ptr};
         
         validateEventOrder(buffer, expectedOrder, false);
     }
@@ -164,43 +164,43 @@ public:
         
         MuseSoundsEventBuffer buffer;
         
-        std::shared_ptr<MuseSoundsEvent> event1Ptr =
-            std::make_shared<MuseSoundsEvent>(0.0 /* time */,
+        std::shared_ptr<MidiEvent> event1Ptr =
+            std::make_shared<MidiEvent>(0.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               15 /* note number*/,
                                               12.0 /* velo*/);
         
-        std::shared_ptr<MuseSoundsEvent> event2Ptr =
-            std::make_shared<MuseSoundsEvent>(0.0 /* time */,
+        std::shared_ptr<MidiEvent> event2Ptr =
+            std::make_shared<MidiEvent>(0.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               16 /* note number*/,
                                               12.0 /* velo*/);
         
-        std::shared_ptr<MuseSoundsEvent> event3Ptr =
-            std::make_shared<MuseSoundsEvent>(1.0 /* time */,
+        std::shared_ptr<MidiEvent> event3Ptr =
+            std::make_shared<MidiEvent>(1.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               36 /* note number*/,
                                               12.0 /* velo*/);
             
-        std::shared_ptr<MuseSoundsEvent> event4Ptr =
-            std::make_shared<MuseSoundsEvent>(1.0 /* time */,
+        std::shared_ptr<MidiEvent> event4Ptr =
+            std::make_shared<MidiEvent>(1.0 /* time */,
                                               16.0 /* duration */,
                                               6 /* channel */,
                                               36 /* note number*/,
                                               12.0 /* velo*/);
         
-        std::shared_ptr<MuseSoundsEvent> event5Ptr =
-            std::make_shared<MuseSoundsEvent>(2.0 /* time */,
+        std::shared_ptr<MidiEvent> event5Ptr =
+            std::make_shared<MidiEvent>(2.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               36 /* note number*/,
                                               12.0 /* velo*/);
 
-        std::shared_ptr<MuseSoundsEvent> event6Ptr =
-            std::make_shared<MuseSoundsEvent>(2.0 /* time */,
+        std::shared_ptr<MidiEvent> event6Ptr =
+            std::make_shared<MidiEvent>(2.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               37 /* note number*/,
@@ -214,12 +214,12 @@ public:
         buffer.addEvent(event6Ptr);
         
         int expectedEvents = 6;
-        std::vector<std::shared_ptr<const MuseSoundsEvent>> expectedOrder = {event1Ptr, event2Ptr, event3Ptr, event4Ptr, event5Ptr, event6Ptr};
+        std::vector<MidiEventPtr> expectedOrder = {event1Ptr, event2Ptr, event3Ptr, event4Ptr, event5Ptr, event6Ptr};
         validateEventOrder(buffer, expectedOrder, false);
    
         this->expectEquals(buffer.size(), expectedEvents);
         MuseSoundsEventBuffer::Iterator it = buffer.getEvents(0.0, 2.0);
-        std::vector<std::shared_ptr<const MuseSoundsEvent>> expectedFound = {event1Ptr, event2Ptr, event3Ptr, event4Ptr};
+        std::vector<MidiEventPtr> expectedFound = {event1Ptr, event2Ptr, event3Ptr, event4Ptr};
         validateEventOrder(it, expectedFound, false);
         
         MuseSoundsEventBuffer::Iterator it2 = buffer.getEvents(0.0, 2.0);
@@ -237,43 +237,43 @@ public:
     void testRemoveRange() {
         MuseSoundsEventBuffer buffer;
         
-        std::shared_ptr<MuseSoundsEvent> event1Ptr =
-            std::make_shared<MuseSoundsEvent>(0.0 /* time */,
+        std::shared_ptr<MidiEvent> event1Ptr =
+            std::make_shared<MidiEvent>(0.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               15 /* note number*/,
                                               12.0 /* velo*/);
         
-        std::shared_ptr<MuseSoundsEvent> event2Ptr =
-            std::make_shared<MuseSoundsEvent>(1.0 /* time */,
+        std::shared_ptr<MidiEvent> event2Ptr =
+            std::make_shared<MidiEvent>(1.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               16 /* note number*/,
                                               12.0 /* velo*/);
         
-        std::shared_ptr<MuseSoundsEvent> event3Ptr =
-            std::make_shared<MuseSoundsEvent>(2.0 /* time */,
+        std::shared_ptr<MidiEvent> event3Ptr =
+            std::make_shared<MidiEvent>(2.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               36 /* note number*/,
                                               12.0 /* velo*/);
         
-        std::shared_ptr<MuseSoundsEvent> event4Ptr =
-            std::make_shared<MuseSoundsEvent>(3.0 /* time */,
+        std::shared_ptr<MidiEvent> event4Ptr =
+            std::make_shared<MidiEvent>(3.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               36 /* note number*/,
                                               12.0 /* velo*/);
         
-        std::shared_ptr<MuseSoundsEvent> event5Ptr =
-            std::make_shared<MuseSoundsEvent>(4.0 /* time */,
+        std::shared_ptr<MidiEvent> event5Ptr =
+            std::make_shared<MidiEvent>(4.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               36 /* note number*/,
                                               12.0 /* velo*/);
         
-        std::shared_ptr<MuseSoundsEvent> event6Ptr =
-            std::make_shared<MuseSoundsEvent>(5.0 /* time */,
+        std::shared_ptr<MidiEvent> event6Ptr =
+            std::make_shared<MidiEvent>(5.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               36 /* note number*/,
@@ -308,10 +308,10 @@ public:
             this->expect(!removed4.hasNext());
             this->expectEquals(buffer.size(), expectedEvents);
         }
-        std::vector<std::shared_ptr<const MuseSoundsEvent>> expectedOrder = {event1Ptr, event2Ptr, event3Ptr, event4Ptr, event5Ptr, event6Ptr};
+        std::vector<MidiEventPtr> expectedOrder = {event1Ptr, event2Ptr, event3Ptr, event4Ptr, event5Ptr, event6Ptr};
         validateEventOrder(buffer, expectedOrder, false);
         
-        std::vector<std::shared_ptr<const MuseSoundsEvent>> expectedRemoved = {event5Ptr};
+        std::vector<MidiEventPtr> expectedRemoved = {event5Ptr};
         //straddle an event
         {
             MuseSoundsEventBuffer::Iterator removed5 = buffer.getEvents(3.5, 4.5);
@@ -386,36 +386,36 @@ public:
     void testRemoveThenAddEvents() {
         MuseSoundsEventBuffer buffer;
         
-        std::shared_ptr<MuseSoundsEvent> event1aPtr =
-            std::make_shared<MuseSoundsEvent>(0.0 /* time */,
+        std::shared_ptr<MidiEvent> event1aPtr =
+            std::make_shared<MidiEvent>(0.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               15 /* note number*/,
                                               12.0 /* velo*/);
         
-        std::shared_ptr<MuseSoundsEvent> event1bPtr =
-            std::make_shared<MuseSoundsEvent>(0.0 /* time */,
+        std::shared_ptr<MidiEvent> event1bPtr =
+            std::make_shared<MidiEvent>(0.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               16 /* note number*/,
                                               12.0 /* velo*/);
             
-        std::shared_ptr<MuseSoundsEvent> event2aPtr =
-            std::make_shared<MuseSoundsEvent>(1.0 /* time */,
+        std::shared_ptr<MidiEvent> event2aPtr =
+            std::make_shared<MidiEvent>(1.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               16 /* note number*/,
                                               12.0 /* velo*/);
         
-        std::shared_ptr<MuseSoundsEvent> event2bPtr =
-            std::make_shared<MuseSoundsEvent>(1.0 /* time */,
+        std::shared_ptr<MidiEvent> event2bPtr =
+            std::make_shared<MidiEvent>(1.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               17 /* note number*/,
                                               12.0 /* velo*/);
         
-        std::shared_ptr<MuseSoundsEvent> event3Ptr =
-            std::make_shared<MuseSoundsEvent>(3.0 /* time */,
+        std::shared_ptr<MidiEvent> event3Ptr =
+            std::make_shared<MidiEvent>(3.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               17 /* note number*/,
@@ -428,18 +428,18 @@ public:
         expectEquals(buffer.size(), 3);
         MuseSoundsEventBuffer::Iterator it = buffer.getEvents(0, 1.01);
         
-        std::vector<std::shared_ptr<const MuseSoundsEvent>> expectedRemoved = {event1aPtr, event2aPtr};
+        std::vector<MidiEventPtr> expectedRemoved = {event1aPtr, event2aPtr};
         validateEventOrder(it, expectedRemoved, true);
-        std::vector<std::shared_ptr<const MuseSoundsEvent>> expectedRemaining = {event3Ptr};
+        std::vector<MidiEventPtr> expectedRemaining = {event3Ptr};
         validateEventOrder(buffer, expectedRemaining, false);
         
         buffer.addEvent(event1bPtr);
         buffer.addEvent(event2bPtr);
         MuseSoundsEventBuffer::Iterator it2 = buffer.getEvents(0, 1.01);
-        std::vector<std::shared_ptr<const MuseSoundsEvent>> expectedRemoved2 = {event1bPtr, event2bPtr};
+        std::vector<MidiEventPtr> expectedRemoved2 = {event1bPtr, event2bPtr};
     
         validateEventOrder(it2, expectedRemoved2, true);
-        std::vector<std::shared_ptr<const MuseSoundsEvent>> expectedRemaining2 = {event3Ptr};
+        std::vector<MidiEventPtr> expectedRemaining2 = {event3Ptr};
         validateEventOrder(buffer, expectedRemaining2, false);
         
 

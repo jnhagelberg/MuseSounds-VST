@@ -12,6 +12,25 @@ MidiEvent::MidiEvent() {
     
 }
 
+NoteInfo::NoteInfo(int note, uint8 velo, int length) :
+    noteNumber(note),
+    velocity(velo),
+lengthInSamples(length) {
+    
+}
+
+NoteInfo::NoteInfo() {
+    
+}
+
+
+MidiEvent::MidiEvent(uint64_t ts, int duration, int midiChannel, int midiNoteNumber, uint8 velo) :
+    positionInSamples(ts),
+    noteInfo(NoteInfo(midiNoteNumber, velo, duration)),
+    channel(midiChannel) {
+    
+}
+
 MidiEvent::MidiEvent(unsigned long long positionInSamples) :
     positionInSamples(positionInSamples) {
     
