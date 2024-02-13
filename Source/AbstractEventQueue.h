@@ -14,20 +14,26 @@
 
 class AbstractEventQueue {
 public:
-   
+    using MidiEventPtr = std::shared_ptr<const MidiEvent>;
+    using OptMidiEventPtr = std::optional<MidiEventPtr>;
     AbstractEventQueue(EventIterator it, const EventIterator end);
-    std::optional<MidiEvent> peek();
-    std::optional<MidiEvent> remove();
-    std::optional<MidiEvent> removeIfTimestampLessThanOrEqualTo(const unsigned long long timestamp);
-    std::optional<MidiEvent> removeIfTimestampEqualTo(const unsigned long long timestamp);
+    OptMidiEventPtr peek();
+    OptMidiEventPtr remove();
+    OptMidiEventPtr removeIfTimestampLessThanOrEqualTo(const unsigned long long timestamp);
+    OptMidiEventPtr removeIfTimestampEqualTo(const unsigned long long timestamp);
 private:
-    using MatchesFunction = std::function<bool(MidiEvent)>;
-    inline std::optional<MidiEvent> removeIf(MatchesFunction func);
+    
+    using MatchesFunction = std::function<bool(MidiEventPtr)>;
+    inline OptMidiEventPtr removeIf(MatchesFunction func);
     EventIterator m_it;
     const EventIterator m_end;
+    
+    EventIteratorNew m_itNew;
+    const EventIterator m_endNew;
+
     void advanceIterator();
 protected:
-    virtual bool includeEvent(const MidiEvent& event) = 0;
+    virtual bool includeEvent(MidiEventPtr &event) = 0;
     void advanceIfCurrentElementDoesNotMatch();
 };
 

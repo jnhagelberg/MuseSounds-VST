@@ -28,6 +28,7 @@ public:
     //float getMeasureNumber(unsigned long long positionInSamples);
     //unsigned long long getSamples(float measureNumber); //should use sparingly, get sample numbers incrementally
     void addEvent(MidiEvent &event);
+    void addEvent(std::shared_ptr<MidiEvent> event);
    // void setLengthInSamples(unsigned long long);
     void setSampleRate(double sampleRate);
     
@@ -49,7 +50,7 @@ private:
 
     //events must be in order by position
     MidiEventMap m_eventsNew;
-    std::vector<MidiEvent> m_events;
+    EventVector m_events;
 
 };
 

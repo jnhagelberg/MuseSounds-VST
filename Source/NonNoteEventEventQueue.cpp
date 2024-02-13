@@ -13,7 +13,7 @@ AbstractEventQueue(eventIt, end) {
 }
 
 
-bool NonNoteEventEventQueue::includeEvent(const MidiEvent& event) {
-    return event.newBeatsPerMeasure.has_value() ||
-    event.newTempo.has_value();
+bool NonNoteEventEventQueue::includeEvent(MidiEventPtr& event) {
+    return event->newBeatsPerMeasure.has_value() ||
+           event->newTempo.has_value();
 }

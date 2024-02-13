@@ -6,6 +6,7 @@
 //
 
 #include "BeatIterator.h"
+#include "AbstractEventQueue.h"
 
 double BeatIterator::samplesToBeats(double nSamples) {
     return nSamples * m_curPlaybackInfo.tempo / (60.0 * m_sampleRate);
@@ -27,13 +28,13 @@ void BeatIterator::advance(double nBeats) {
         
         //if there is a time signature event anywhere in this beat, stop
         //the beat at that event.
-        std::optional<MidiEvent> nextEvent = m_nonNoteEventQueue.removeIfTimestampLessThanOrEqualTo(endSampleNumber);
+        AbstractEventQueue::OptMidiEventPtr optNextEventPtr = m_nonNoteEventQueue.removeIfTimestampLessThanOrEqualTo(endSampleNumber);
         
-        if (nextEvent.has_value()) {
-            
-            unsigned long long timestamp = (*nextEvent).positionInSamples;
-            std::optional<int> newBeatsPerMeasure = nextEvent->newBeatsPerMeasure;
-            std::optional<float> newTempo = nextEvent->newTempo;
+        if (optNextEventPtr.has_value()) {
+            AbstractEventQueue::MidiEventPtr nextEventPtr = *optNextEventPtr;
+            unsigned long long timestamp = nextEventPtr->positionInSamples;
+            std::optional<int> newBeatsPerMeasure = nextEventPtr->newBeatsPerMeasure;
+            std::optional<float> newTempo = nextEventPtr->newTempo;
             
             //if there are multiple events at this timestamp, only use the last one
             MidiEvent lastEventAtSameTimestamp = findEffectiveLastEventAtTimestamp(timestamp);
@@ -85,13 +86,15 @@ MidiEvent BeatIterator::findEffectiveLastEventAtTimestamp(unsigned long long sam
     MidiEvent result;
     result.positionInSamples = sampleNumber;
     while(true) {
-        std::optional<MidiEvent> event = m_nonNoteEventQueue.removeIfTimestampEqualTo(sampleNumber);
-        if (event.has_value()) {
-            if (event->newBeatsPerMeasure.has_value()) {
-                result.newBeatsPerMeasure = event->newBeatsPerMeasure;
+       AbstractEventQueue::OptMidiEventPtr optEventPtr = m_nonNoteEventQueue.removeIfTimestampEqualTo(sampleNumber);
+        if (optEventPtr.has_value()) {
+            AbstractEventQueue::MidiEventPtr eventPtr = *optEventPtr;
+            
+            if (eventPtr->newBeatsPerMeasure.has_value()) {
+                result.newBeatsPerMeasure = eventPtr->newBeatsPerMeasure;
             }
-            if  (event->newTempo.has_value()) {
-                result.newTempo = event->newTempo;
+            if  (eventPtr->newTempo.has_value()) {
+                result.newTempo = eventPtr->newTempo;
             }
         }
         else {

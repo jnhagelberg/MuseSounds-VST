@@ -44,28 +44,28 @@ enum MidiChennel {
     TWELVE = 12
 };
 
-inline MidiEvent createNoteEvent(unsigned long long time, Note note) {
-    MidiEvent event;
+inline std::shared_ptr<MidiEvent> createNoteEvent(unsigned long long time, Note note) {
+    std::shared_ptr<MidiEvent> event = std::make_shared<MidiEvent>();
     NoteInfo noteInfo;
     noteInfo.noteNumber = note;
     noteInfo.velocity = 60;
     noteInfo.lengthInSamples = 5000;
-    event.positionInSamples = time;
-    event.noteInfo = noteInfo;
+    event->positionInSamples = time;
+    event->noteInfo = noteInfo;
     return event;
 }
 
-inline MidiEvent createTimeSignatureEvent(unsigned long long time, int beatsPerMeasure) {
-    MidiEvent event;
-    event.positionInSamples = time;
-    event.newBeatsPerMeasure = beatsPerMeasure;
+inline std::shared_ptr<MidiEvent> createTimeSignatureEvent(unsigned long long time, int beatsPerMeasure) {
+    std::shared_ptr<MidiEvent> event = std::make_shared<MidiEvent>();
+    event->positionInSamples = time;
+    event->newBeatsPerMeasure = beatsPerMeasure;
     return event;
 }
 
-inline MidiEvent createTempoEvent(unsigned long long time, double tempo) {
-    MidiEvent event;
-    event.positionInSamples = time;
-    event.newTempo = tempo;
+inline std::shared_ptr<MidiEvent> createTempoEvent(unsigned long long time, double tempo) {
+    std::shared_ptr<MidiEvent> event = std::make_shared<MidiEvent>();
+    event->positionInSamples = time;
+    event->newTempo = tempo;
     return event;
 }
 

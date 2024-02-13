@@ -54,16 +54,16 @@ public:
         double sampleRate = 44100;
         data.setSampleRate(sampleRate);
 
-        MidiEvent event1 = createTimeSignatureEvent(0, 4);
+        std::shared_ptr<MidiEvent> event1 = createTimeSignatureEvent(0, 4);
         data.addEvent(event1);
 
-        MidiEvent event2 = createTimeSignatureEvent(264600, 3); //start of measure 3
+        std::shared_ptr<MidiEvent> event2 = createTimeSignatureEvent(264600, 3); //start of measure 3
         data.addEvent(event2);
         
-        MidiEvent event3 = createTimeSignatureEvent(463050, 6); //start of measure 5
+        std::shared_ptr<MidiEvent> event3 = createTimeSignatureEvent(463050, 6); //start of measure 5
         data.addEvent(event3);
     
-        MidiEvent event4 = createTimeSignatureEvent(1058400, 4); //start of measure 8
+        std::shared_ptr<MidiEvent> event4 = createTimeSignatureEvent(1058400, 4); //start of measure 8
         data.addEvent(event4);
         
         PlaybackInfo defaults;
@@ -106,13 +106,13 @@ public:
         data.setSampleRate(sampleRate);
 
 
-        MidiEvent event1 = createTimeSignatureEvent(0, 4);
+        std::shared_ptr<MidiEvent> event1 = createTimeSignatureEvent(0, 4);
         data.addEvent(event1);
 
-        MidiEvent event2 = createTimeSignatureEvent(264600, 3); //start of measure 3
+        std::shared_ptr<MidiEvent> event2 = createTimeSignatureEvent(264600, 3); //start of measure 3
         data.addEvent(event2);
         
-        MidiEvent event3 = createTimeSignatureEvent(429975, 6); //start of beat 4 of measure 3
+        std::shared_ptr<MidiEvent> event3 = createTimeSignatureEvent(429975, 6); //start of beat 4 of measure 3
         data.addEvent(event3);
     
    
@@ -159,19 +159,19 @@ public:
         data.setSampleRate(sampleRate);
 
 
-        MidiEvent event1 = createTimeSignatureEvent(0, 4);
+        std::shared_ptr<MidiEvent> event1 = createTimeSignatureEvent(0, 4);
         data.addEvent(event1);
 
-        MidiEvent event2 = createTimeSignatureEvent(200000, 3); //in the middle of beat 2 of measure 2
+        std::shared_ptr<MidiEvent> event2 = createTimeSignatureEvent(200000, 3); //in the middle of beat 2 of measure 2
         data.addEvent(event2);
         
-        MidiEvent event3 = createTimeSignatureEvent(210000, 5); //before beat finishes
+        std::shared_ptr<MidiEvent> event3 = createTimeSignatureEvent(210000, 5); //before beat finishes
         data.addEvent(event3);
 
-        MidiEvent event4 = createTimeSignatureEvent(220000, 4); //before beat finishes
+        std::shared_ptr<MidiEvent> event4 = createTimeSignatureEvent(220000, 4); //before beat finishes
         data.addEvent(event4);
 
-        MidiEvent event5 = createTimeSignatureEvent(352300, 6); //start of measure 6
+        std::shared_ptr<MidiEvent> event5 = createTimeSignatureEvent(352300, 6); //start of measure 6
         data.addEvent(event5);
 
    
@@ -250,42 +250,42 @@ public:
         data.setSampleRate(sampleRate);
         
         //zero length measure should be skipped
-        MidiEvent event1a = createTimeSignatureEvent(0, 16);
+        std::shared_ptr<MidiEvent> event1a = createTimeSignatureEvent(0, 16);
         data.addEvent(event1a);
         
         
-        MidiEvent event1b = createTimeSignatureEvent(0, 12);
+        std::shared_ptr<MidiEvent> event1b = createTimeSignatureEvent(0, 12);
         data.addEvent(event1b);
         
-        MidiEvent event1c = createTimeSignatureEvent(0, 4);
+        std::shared_ptr<MidiEvent> event1c = createTimeSignatureEvent(0, 4);
         data.addEvent(event1c);
 
         
-        MidiEvent event2a = createTimeSignatureEvent(200000, 17);
+        std::shared_ptr<MidiEvent> event2a = createTimeSignatureEvent(200000, 17);
         data.addEvent(event2a);
         
-        MidiEvent event2b = createTimeSignatureEvent(200000, 3); //in the middle of beat 2 of measure 2
+        std::shared_ptr<MidiEvent> event2b = createTimeSignatureEvent(200000, 3); //in the middle of beat 2 of measure 2
         data.addEvent(event2b);
         
-        MidiEvent event3a = createTimeSignatureEvent(210000, 33); //before beat finishes
+        std::shared_ptr<MidiEvent> event3a = createTimeSignatureEvent(210000, 33); //before beat finishes
         data.addEvent(event3a);
 
-        MidiEvent event3b = createTimeSignatureEvent(210000, 5); //before beat finishes
+        std::shared_ptr<MidiEvent> event3b = createTimeSignatureEvent(210000, 5); //before beat finishes
         data.addEvent(event3b);
         
-        MidiEvent event4a = createTimeSignatureEvent(220000, 8); //before beat finishes
+        std::shared_ptr<MidiEvent> event4a = createTimeSignatureEvent(220000, 8); //before beat finishes
         data.addEvent(event4a);
 
-        MidiEvent event4b = createTimeSignatureEvent(220000, 16); //before beat finishes
+        std::shared_ptr<MidiEvent> event4b = createTimeSignatureEvent(220000, 16); //before beat finishes
         data.addEvent(event4b);
         
-        MidiEvent event4c = createTimeSignatureEvent(220000, 4); //before beat finishes
+        std::shared_ptr<MidiEvent> event4c = createTimeSignatureEvent(220000, 4); //before beat finishes
         data.addEvent(event4c);
         
-        MidiEvent event5a = createTimeSignatureEvent(352300, 16); //start of measure 6
+        std::shared_ptr<MidiEvent> event5a = createTimeSignatureEvent(352300, 16); //start of measure 6
         data.addEvent(event5a);
         
-        MidiEvent event5b = createTimeSignatureEvent(352300, 6); //start of measure 6
+        std::shared_ptr<MidiEvent> event5b = createTimeSignatureEvent(352300, 6); //start of measure 6
         data.addEvent(event5b);
         
         PlaybackInfo defaults;
@@ -358,16 +358,16 @@ public:
         data.setSampleRate(sampleRate);
 
 
-        MidiEvent event1 = createTempoEvent(0, 80);
+        std::shared_ptr<MidiEvent> event1 = createTempoEvent(0, 80);
         data.addEvent(event1);
 
-        MidiEvent event2 = createTempoEvent(264600, 120); //start of measure 3
+        std::shared_ptr<MidiEvent> event2 = createTempoEvent(264600, 120); //start of measure 3
         data.addEvent(event2);
         
-        MidiEvent event3 = createTempoEvent(441000, 60); //start of measure 5
+        std::shared_ptr<MidiEvent> event3 = createTempoEvent(441000, 60); //start of measure 5
         data.addEvent(event3);
     
-        MidiEvent event4 = createTempoEvent(1146600, 80); //start of measure 9
+        std::shared_ptr<MidiEvent> event4 = createTempoEvent(1146600, 80); //start of measure 9
         data.addEvent(event4);
         
         PlaybackInfo defaults;
@@ -413,16 +413,16 @@ public:
         data.setSampleRate(sampleRate);
 
 
-        MidiEvent event1 = createTempoEvent(0, 80);
+        std::shared_ptr<MidiEvent> event1 = createTempoEvent(0, 80);
         data.addEvent(event1);
 
-        MidiEvent event2 = createTempoEvent(198450, 120); //start of measure 2 beat 1
+        std::shared_ptr<MidiEvent> event2 = createTempoEvent(198450, 120); //start of measure 2 beat 1
         data.addEvent(event2);
         
-        MidiEvent event3 = createTempoEvent(352800, 60); //start of measure 4 beat 2
+        std::shared_ptr<MidiEvent> event3 = createTempoEvent(352800, 60); //start of measure 4 beat 2
         data.addEvent(event3);
     
-        MidiEvent event4 = createTempoEvent(1146600, 80); //start of measure 8 beat 4
+        std::shared_ptr<MidiEvent> event4 = createTempoEvent(1146600, 80); //start of measure 8 beat 4
         data.addEvent(event4);
         
         PlaybackInfo defaults;
@@ -467,31 +467,31 @@ public:
         data.setSampleRate(sampleRate);
 
         
-        MidiEvent event1 = createTempoEvent(0, 60);
+        std::shared_ptr<MidiEvent> event1 = createTempoEvent(0, 60);
         data.addEvent(event1);
 
-        MidiEvent event2 = createTempoEvent(143325, 90); //measure 1, beat 3.25
+        std::shared_ptr<MidiEvent> event2 = createTempoEvent(143325, 90); //measure 1, beat 3.25
         data.addEvent(event2);
         
-        MidiEvent event3 = createTempoEvent(150675, 100); //measure 1, beat 3.5
+        std::shared_ptr<MidiEvent> event3 = createTempoEvent(150675, 100); //measure 1, beat 3.5
         data.addEvent(event3);
         
-        MidiEvent event4 = createTempoEvent(157290, 150); //measure 1, beat 3.75
+        std::shared_ptr<MidiEvent> event4 = createTempoEvent(157290, 150); //measure 1, beat 3.75
         data.addEvent(event4);
         
-        MidiEvent event5 = createTempoEvent(196980, 120); //measure 2, beat 2
+        std::shared_ptr<MidiEvent> event5 = createTempoEvent(196980, 120); //measure 2, beat 2
         data.addEvent(event5);
 
-        MidiEvent event6 = createTempoEvent(351330, 60); //measure 4, beat 1
+        std::shared_ptr<MidiEvent> event6 = createTempoEvent(351330, 60); //measure 4, beat 1
         data.addEvent(event6);
 
-        MidiEvent event7 = createTempoEvent(549780, 70); //measure 4, beat 1
+        std::shared_ptr<MidiEvent> event7 = createTempoEvent(549780, 70); //measure 4, beat 1
         data.addEvent(event7);
 
-        MidiEvent event8 = createTempoEvent(1060080, 100); //measure 8, beat 3
+        std::shared_ptr<MidiEvent> event8 = createTempoEvent(1060080, 100); //measure 8, beat 3
         data.addEvent(event8);
 
-        MidiEvent event9 = createTempoEvent(1152690, 90); //measure 9, beat 2.5
+        std::shared_ptr<MidiEvent> event9 = createTempoEvent(1152690, 90); //measure 9, beat 2.5
         data.addEvent(event9);
         
         
@@ -608,32 +608,32 @@ public:
         double sampleRate = 44100;
         data.setSampleRate(sampleRate);
         
-        MidiEvent event0a = createTempoEvent(0, 80);
+        std::shared_ptr<MidiEvent> event0a = createTempoEvent(0, 80);
         data.addEvent(event0a);
 
-        MidiEvent event0b = createTimeSignatureEvent(0, 4);
+        std::shared_ptr<MidiEvent> event0b = createTimeSignatureEvent(0, 4);
         data.addEvent(event0b);
         
-        MidiEvent event2 = createTimeSignatureEvent(132300, 3); //measure 2 beat 0
+        std::shared_ptr<MidiEvent> event2 = createTimeSignatureEvent(132300, 3); //measure 2 beat 0
         data.addEvent(event2);
         
-        MidiEvent event3 = createTempoEvent(264600, 120); //measure 3 beat 1
+        std::shared_ptr<MidiEvent> event3 = createTempoEvent(264600, 120); //measure 3 beat 1
         data.addEvent(event3);
         
-        MidiEvent event4 = createTimeSignatureEvent(308700, 4); //measure 4 beat 0
+        std::shared_ptr<MidiEvent> event4 = createTimeSignatureEvent(308700, 4); //measure 4 beat 0
         data.addEvent(event4);
         
-        MidiEvent event5 = createTempoEvent(441000, 60); //measure 6, beat 0
+        std::shared_ptr<MidiEvent> event5 = createTempoEvent(441000, 60); //measure 6, beat 0
         data.addEvent(event5);
 
-        MidiEvent event6 = createTimeSignatureEvent(441000, 6); //measure 6, beat 0
+        std::shared_ptr<MidiEvent> event6 = createTimeSignatureEvent(441000, 6); //measure 6, beat 0
         data.addEvent(event6);
 
-        MidiEvent event7 = createTempoEvent(705600, 120); //measure 7, beat 0
+        std::shared_ptr<MidiEvent> event7 = createTempoEvent(705600, 120); //measure 7, beat 0
         data.addEvent(event7);
 
-        MidiEvent event8 = createTempoEvent(926100, 80); //measure 10, beat 0
-        event8.newBeatsPerMeasure = 4;
+        std::shared_ptr<MidiEvent> event8 = createTempoEvent(926100, 80); //measure 10, beat 0
+        event8->newBeatsPerMeasure = 4;
         data.addEvent(event8);
 
         validateChangingTempoAndTimeSignatureUseCase(beatIncr, data, sampleRate);
@@ -706,103 +706,103 @@ public:
         data.setSampleRate(sampleRate);
 
 
-        MidiEvent event8 = createTempoEvent(0, 120);
+        std::shared_ptr<MidiEvent> event8 = createTempoEvent(0, 120);
         data.addEvent(event8);
 
-        MidiEvent event17 = createTimeSignatureEvent(0, 12);
+        std::shared_ptr<MidiEvent> event17 = createTimeSignatureEvent(0, 12);
         data.addEvent(event17);
         
-        MidiEvent event9 = createTempoEvent(0, 60);
+        std::shared_ptr<MidiEvent> event9 = createTempoEvent(0, 60);
         data.addEvent(event9);
         
-        MidiEvent event18 = createTimeSignatureEvent(0, 6);
+        std::shared_ptr<MidiEvent> event18 = createTimeSignatureEvent(0, 6);
         data.addEvent(event18);
         
-        MidiEvent event10 = createTempoEvent(0, 80);
+        std::shared_ptr<MidiEvent> event10 = createTempoEvent(0, 80);
         data.addEvent(event10);
         
        
-        MidiEvent event19 = createTimeSignatureEvent(0, 8);
+        std::shared_ptr<MidiEvent> event19 = createTimeSignatureEvent(0, 8);
         data.addEvent(event19);
        
-        MidiEvent event20 = createTimeSignatureEvent(0, 4);
+        std::shared_ptr<MidiEvent> event20 = createTimeSignatureEvent(0, 4);
         data.addEvent(event20);
         
         
-        MidiEvent event28 = createTimeSignatureEvent(132300, 12); //measure 2 beat 0
+        std::shared_ptr<MidiEvent> event28 = createTimeSignatureEvent(132300, 12); //measure 2 beat 0
         data.addEvent(event28);
         
         
-        MidiEvent event29 = createTimeSignatureEvent(132300, 8); //measure 2 beat 0
+        std::shared_ptr<MidiEvent> event29 = createTimeSignatureEvent(132300, 8); //measure 2 beat 0
         data.addEvent(event29);
         
-        MidiEvent event30 = createTimeSignatureEvent(132300, 3); //measure 2 beat 0
+        std::shared_ptr<MidiEvent> event30 = createTimeSignatureEvent(132300, 3); //measure 2 beat 0
         data.addEvent(event30);
         
         
-        MidiEvent event38 = createTempoEvent(264600, 60); //measure 3 beat 1
+        std::shared_ptr<MidiEvent> event38 = createTempoEvent(264600, 60); //measure 3 beat 1
         data.addEvent(event38);
         
-        MidiEvent event39 = createTempoEvent(264600, 72); //measure 3 beat 1
+        std::shared_ptr<MidiEvent> event39 = createTempoEvent(264600, 72); //measure 3 beat 1
         data.addEvent(event39);
         
-        MidiEvent event40 = createTempoEvent(264600, 120); //measure 3 beat 1
+        std::shared_ptr<MidiEvent> event40 = createTempoEvent(264600, 120); //measure 3 beat 1
         data.addEvent(event40);
         
         
 
-        MidiEvent event48 = createTimeSignatureEvent(308700, 12); //measure 4 beat 0
+        std::shared_ptr<MidiEvent> event48 = createTimeSignatureEvent(308700, 12); //measure 4 beat 0
         data.addEvent(event48);
         
-        MidiEvent event49 = createTimeSignatureEvent(308700, 6); //measure 4 beat 0
+        std::shared_ptr<MidiEvent> event49 = createTimeSignatureEvent(308700, 6); //measure 4 beat 0
         data.addEvent(event49);
         
-        MidiEvent event50 = createTimeSignatureEvent(308700, 4); //measure 4 beat 0
+        std::shared_ptr<MidiEvent> event50 = createTimeSignatureEvent(308700, 4); //measure 4 beat 0
         data.addEvent(event50);
         
         
-        MidiEvent event58 = createTempoEvent(441000, 64); //measure 6, beat 0
+        std::shared_ptr<MidiEvent> event58 = createTempoEvent(441000, 64); //measure 6, beat 0
         data.addEvent(event58);
         
-        MidiEvent event59 = createTempoEvent(441000, 70); //measure 6, beat 0
+        std::shared_ptr<MidiEvent> event59 = createTempoEvent(441000, 70); //measure 6, beat 0
         data.addEvent(event59);
         
-        MidiEvent event60 = createTempoEvent(441000, 60); //measure 6, beat 0
+        std::shared_ptr<MidiEvent> event60 = createTempoEvent(441000, 60); //measure 6, beat 0
         data.addEvent(event60);
 
         
 
-        MidiEvent event68 = createTimeSignatureEvent(441000, 13); //measure 6, beat 0
+        std::shared_ptr<MidiEvent> event68 = createTimeSignatureEvent(441000, 13); //measure 6, beat 0
         data.addEvent(event68);
         
-        MidiEvent event69 = createTimeSignatureEvent(441000, 7); //measure 6, beat 0
+        std::shared_ptr<MidiEvent> event69 = createTimeSignatureEvent(441000, 7); //measure 6, beat 0
         data.addEvent(event69);
         
-        MidiEvent event70 = createTimeSignatureEvent(441000, 6); //measure 6, beat 0
+        std::shared_ptr<MidiEvent> event70 = createTimeSignatureEvent(441000, 6); //measure 6, beat 0
         data.addEvent(event70);
 
         
         
-        MidiEvent event78 = createTempoEvent(705600, 53); //measure 7, beat 0
+        std::shared_ptr<MidiEvent> event78 = createTempoEvent(705600, 53); //measure 7, beat 0
         data.addEvent(event78);
         
-        MidiEvent event79 = createTempoEvent(705600, 135); //measure 7, beat 0
+        std::shared_ptr<MidiEvent> event79 = createTempoEvent(705600, 135); //measure 7, beat 0
         data.addEvent(event79);
         
-        MidiEvent event80 = createTempoEvent(705600, 120); //measure 7, beat 0
+        std::shared_ptr<MidiEvent> event80 = createTempoEvent(705600, 120); //measure 7, beat 0
         data.addEvent(event80);
 
         
-        MidiEvent event88 = createTempoEvent(926100, 13); //measure 10, beat 0
-        event88.newBeatsPerMeasure = 8;
+        std::shared_ptr<MidiEvent> event88 = createTempoEvent(926100, 13); //measure 10, beat 0
+        event88->newBeatsPerMeasure = 8;
         data.addEvent(event88);
         
-        MidiEvent event89 = createTempoEvent(926100, 56); //measure 10, beat 0
-        event89.newBeatsPerMeasure = 15;
+        std::shared_ptr<MidiEvent> event89 = createTempoEvent(926100, 56); //measure 10, beat 0
+        event89->newBeatsPerMeasure = 15;
         data.addEvent(event89);
         
-        MidiEvent event90 = createTempoEvent(926100, 80); //measure 10, beat 0
-        event90.newBeatsPerMeasure = 4;
+        std::shared_ptr<MidiEvent> event90 = createTempoEvent(926100, 80); //measure 10, beat 0
+        event90->newBeatsPerMeasure = 4;
         data.addEvent(event90);
 
         validateChangingTempoAndTimeSignatureUseCase(1.0, data, sampleRate);

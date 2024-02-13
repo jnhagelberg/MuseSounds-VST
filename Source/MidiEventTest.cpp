@@ -51,9 +51,10 @@ public:
         defaults.beatsPerMeasure = 4;
         defaults.tempo = 80.0;
         std::shared_ptr<BeatIterator> it = data.getBeatIterator(defaults);
-        expectEquals(it->getCurrentPlaybackInfo(),  defaults);
+        
+        juce::UnitTest::expectEquals(it->getCurrentPlaybackInfo(),  defaults);
         expectEq(0, it->getSampleNumber());
-        expectEquals(1, it->getMeasureNumber());
+        juce::UnitTest::expectEquals(1, it->getMeasureNumber());
         expectWithinAbsoluteError(1.0, it->getPreciseMeasureNumber(), .001);
                                   
     }
@@ -100,7 +101,8 @@ public:
     
     const MidiEvent & extractEvent(std::optional<EventIterator> &itOpt) {
         EventIterator it = *itOpt;
-        return *it;
+        std::shared_ptr<const MidiEvent> eventPtr = *it;
+        return *eventPtr;
         //return *(it->second);
     }
 
@@ -194,23 +196,29 @@ public:
 
         std::optional<EventIterator> found = data.findLastEventBefore(38);
         expect(found.has_value());
-        expect(**found == event2);
+        expectEquals(found, event2);
         
         
         found = data.findLastEventBefore(49);
         expect(found.has_value());
-        expect(**found == event2);
+        expectEquals(found, event2);
             
         found = data.findLastEventBefore(50);
         expect(found.has_value());
-        expect(**found == event2);
+        expectEquals(found, event2);
           
             
         found = data.findLastEventBefore(51);
         expect(found.has_value());
-        expect(**found == event3);
+        expectEquals(found, event3);
     }
     
+    
+    void expectEquals(std::optional<EventIterator> optFound, MidiEvent &event) {
+        EventIterator found = *optFound;
+        AbstractEventQueue::MidiEventPtr ptr = *found;
+        expect(*ptr == event);
+    }
     void testFindLastEventBeforeWithManyEvents() {
         MidiData data;
         MidiEvent event1 = MidiEvent(1, 1);
@@ -256,25 +264,27 @@ public:
         
         std::optional<EventIterator> found = data.findLastEventBefore(10);
         expect(found.has_value());
-        expect(**found == event12);
+        expectEquals(found, event12);
         
         found = data.findLastEventBefore(11);
         expect(found.has_value());
-        expect(**found == event12);
+        expectEquals(found,  event12);
         
         found = data.findLastEventBefore(12);
         expect(found.has_value());
-        expect(**found == event13);
+        expectEquals(found, event13);
         
         found = data.findLastEventBefore(4);
         expect(found.has_value());
-        expect(**found == event6);
+        expectEquals(found, event6);
+        
         found = data.findLastEventBefore(5);
         expect(found.has_value());
-        expect(**found == event6);
+        expectEquals(found, event6);
+        
         found = data.findLastEventBefore(6);
         expect(found.has_value());
-        expect(**found == event9);
+        expectEquals(found, event9);
 
     }
 };

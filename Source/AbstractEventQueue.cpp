@@ -20,37 +20,37 @@ void AbstractEventQueue::advanceIfCurrentElementDoesNotMatch() {
     }
 }
 
-std::optional<MidiEvent> AbstractEventQueue::removeIfTimestampLessThanOrEqualTo(const unsigned long long timestamp) {
-    MatchesFunction func = [timestamp](MidiEvent event) {
-        return event.positionInSamples <= timestamp;
+AbstractEventQueue::OptMidiEventPtr AbstractEventQueue::removeIfTimestampLessThanOrEqualTo(const unsigned long long timestamp) {
+    MatchesFunction func = [timestamp](AbstractEventQueue::MidiEventPtr event) {
+        return event->positionInSamples <= timestamp;
     };
     return removeIf(func);
 }
 
-std::optional<MidiEvent> AbstractEventQueue::removeIfTimestampEqualTo(const unsigned long long timestamp) {
-    MatchesFunction func = [timestamp](MidiEvent event) {
-        return event.positionInSamples == timestamp;
+AbstractEventQueue::OptMidiEventPtr AbstractEventQueue::removeIfTimestampEqualTo(const unsigned long long timestamp) {
+    MatchesFunction func = [timestamp](MidiEventPtr event) {
+        return event->positionInSamples == timestamp;
     };
     return removeIf(func);
 }
 
-inline std::optional<MidiEvent> AbstractEventQueue::removeIf(MatchesFunction func) {
-    std::optional<MidiEvent> result = peek();
+inline AbstractEventQueue::OptMidiEventPtr AbstractEventQueue::removeIf(MatchesFunction func) {
+    OptMidiEventPtr result = peek();
     if (! result.has_value()) {
         return result;
     }
-    MidiEvent event = *result;
+    MidiEventPtr event = *result;
     if (! func(event)) {
-        std::optional<MidiEvent> empty;
+        OptMidiEventPtr empty;
         return empty;
     }
     advanceIterator();
     return event;
 }
 
-std::optional<MidiEvent> AbstractEventQueue::peek() {
+AbstractEventQueue::OptMidiEventPtr AbstractEventQueue::peek() {
     if (m_it == m_end) {
-        std::optional<MidiEvent> empty;
+        OptMidiEventPtr empty;
         return empty;
     }
     return *m_it;
@@ -62,9 +62,9 @@ void AbstractEventQueue::advanceIterator() {
     advanceIfCurrentElementDoesNotMatch();
 }
 
-std::optional<MidiEvent> AbstractEventQueue::remove() {
+AbstractEventQueue::OptMidiEventPtr AbstractEventQueue::remove() {
 
-    MatchesFunction func = [](MidiEvent event) {
+    MatchesFunction func = [](MidiEventPtr event) {
         return true;
     };
     return removeIf(func);
