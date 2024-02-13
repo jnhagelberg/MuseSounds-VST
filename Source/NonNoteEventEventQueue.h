@@ -13,7 +13,7 @@
 
 class NonNoteEventEventQueue : public AbstractEventQueue {
 public:
-    NonNoteEventEventQueue(EventIterator &eventIt, const EventIterator &end);
+    NonNoteEventEventQueue(MidiEventIterator &eventIt, const MidiEventIterator &end);
 protected:
     virtual bool includeEvent(MidiEventPtr& event) override;
 };

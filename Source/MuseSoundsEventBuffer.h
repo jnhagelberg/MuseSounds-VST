@@ -10,7 +10,7 @@
 #define MuseSoundsEventBuffer_h
 
 #include <JuceHeader.h>
-#include "MidiEvent.h"
+#include "MuseSoundsEvent.h"
 class MuseSoundsEventBuffer {
     
 public:
@@ -30,10 +30,10 @@ public:
         MidiEventPtr getNext();
     private:
         friend class MuseSoundsEventBuffer;
-        Iterator(MidiEventMap *values, EventIterator &start, const EventIterator &end);
+        Iterator(MidiEventMap *values, MidiEventIterator &start, const MidiEventIterator &end);
         MidiEventMap* m_values;
-        EventIterator m_start;
-        const EventIterator m_end;
+        MidiEventIterator m_start;
+        const MidiEventIterator m_end;
     };
     
     /**

@@ -7,7 +7,7 @@
 
 #include "MidiData.h"
 
-EventIterator MidiData::cend() {
+MidiEventIterator MidiData::cend() {
     return m_events.end();
 }
 
@@ -44,11 +44,11 @@ PlaybackInfo MidiData::getPlaybackInfo(std::optional<EventIterator> &optIt, Play
     return info;
 }
 */
-std::optional<EventIterator> MidiData::findLastEventBefore(unsigned long long positionInSamples) {
+std::optional<MidiEventIterator> MidiData::findLastEventBefore(unsigned long long positionInSamples) {
     
-    EventIterator it = m_events.lower_bound(positionInSamples);
+    MidiEventIterator it = m_events.lower_bound(positionInSamples);
     if (it == m_events.begin()) {
-        return std::optional<EventIterator>();
+        return std::optional<MidiEventIterator>();
     }
     //iterator is pointing to the item at the position, if there is one
     //decrease the iterator to get the item before it;
@@ -58,15 +58,15 @@ std::optional<EventIterator> MidiData::findLastEventBefore(unsigned long long po
 }
 
 std::shared_ptr<BeatIterator> MidiData::getBeatIterator(PlaybackInfo & defaults) {
-    EventIterator begin = m_events.begin();
-    const EventIterator end = m_events.end();
+    MidiEventIterator begin = m_events.begin();
+    const MidiEventIterator end = m_events.end();
     return std::make_shared<BeatIterator>(defaults, begin, end, m_sampleRate);
 }
 
-void MidiData::addEvent(std::shared_ptr<MidiEvent> event) {
+void MidiData::addEvent(std::shared_ptr<MuseSoundsEvent> event) {
     m_events.insert({event->positionInSamples, event});
 }
 
-void MidiData::addEvent(MidiEvent &event) {
-    addEvent(std::make_shared<MidiEvent>(event));
+void MidiData::addEvent(MuseSoundsEvent &event) {
+    addEvent(std::make_shared<MuseSoundsEvent>(event));
 }

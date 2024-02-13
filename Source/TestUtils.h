@@ -8,7 +8,7 @@
 #ifndef TestUtils_h
 #define TestUtils_h
 
-#include "MidiEvent.h"
+#include "MuseSoundsEvent.h"
 
 enum Note : int {
     A0 = 21,
@@ -44,8 +44,8 @@ enum MidiChennel {
     TWELVE = 12
 };
 
-inline std::shared_ptr<MidiEvent> createNoteEvent(unsigned long long time, Note note) {
-    std::shared_ptr<MidiEvent> event = std::make_shared<MidiEvent>();
+inline std::shared_ptr<MuseSoundsEvent> createNoteEvent(unsigned long long time, Note note) {
+    std::shared_ptr<MuseSoundsEvent> event = std::make_shared<MuseSoundsEvent>();
     NoteInfo noteInfo;
     noteInfo.noteNumber = note;
     noteInfo.velocity = 60;
@@ -55,15 +55,15 @@ inline std::shared_ptr<MidiEvent> createNoteEvent(unsigned long long time, Note 
     return event;
 }
 
-inline std::shared_ptr<MidiEvent> createTimeSignatureEvent(unsigned long long time, int beatsPerMeasure) {
-    std::shared_ptr<MidiEvent> event = std::make_shared<MidiEvent>();
+inline std::shared_ptr<MuseSoundsEvent> createTimeSignatureEvent(unsigned long long time, int beatsPerMeasure) {
+    std::shared_ptr<MuseSoundsEvent> event = std::make_shared<MuseSoundsEvent>();
     event->positionInSamples = time;
     event->newBeatsPerMeasure = beatsPerMeasure;
     return event;
 }
 
-inline std::shared_ptr<MidiEvent> createTempoEvent(unsigned long long time, double tempo) {
-    std::shared_ptr<MidiEvent> event = std::make_shared<MidiEvent>();
+inline std::shared_ptr<MuseSoundsEvent> createTempoEvent(unsigned long long time, double tempo) {
+    std::shared_ptr<MuseSoundsEvent> event = std::make_shared<MuseSoundsEvent>();
     event->positionInSamples = time;
     event->newTempo = tempo;
     return event;

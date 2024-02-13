@@ -10,11 +10,11 @@
 
 #include <stdio.h>
 #include <functional>
-#include "MidiEvent.h"
+#include "MuseSoundsEvent.h"
 
 class AbstractEventQueue {
 public:
-    AbstractEventQueue(EventIterator it, const EventIterator end);
+    AbstractEventQueue(MidiEventIterator it, const MidiEventIterator end);
     MidiEventPtr peek();
     MidiEventPtr remove();
     MidiEventPtr removeIfTimestampLessThanOrEqualTo(const unsigned long long timestamp);
@@ -23,8 +23,8 @@ private:
     
     using MatchesFunction = std::function<bool(MidiEventPtr)>;
     inline MidiEventPtr removeIf(MatchesFunction func);
-    EventIterator m_it;
-    const EventIterator m_end;
+    MidiEventIterator m_it;
+    const MidiEventIterator m_end;
 
     void advanceIterator();
 protected:

@@ -9,13 +9,13 @@
 #define BeatIterator_h
 
 #include <stdio.h>
-#include "MidiEvent.h"
+#include "MuseSoundsEvent.h"
 #include "PlaybackInfo.h"
 #include "NonNoteEventEventQueue.h"
 
 class BeatIterator {
 public:
-    BeatIterator(PlaybackInfo startPlaybackInfo, EventIterator eventIt, const EventIterator end, double sampleRate);
+    BeatIterator(PlaybackInfo startPlaybackInfo, MidiEventIterator eventIt, const MidiEventIterator end, double sampleRate);
     
     //this is used to advance to subsequent beat makers after
     //the first beat marker has been found
@@ -28,7 +28,7 @@ public:
 private:
     double samplesToBeats(double nSamples);
     double beatsToSamples(double nBeats);
-    MidiEvent findEffectiveLastEventAtTimestamp(unsigned long long sampleNumber);
+    MuseSoundsEvent findEffectiveLastEventAtTimestamp(unsigned long long sampleNumber);
     double m_sampleRate;
     double m_currentSampleNumber;
     unsigned int m_currentMeasureNumber; //1 is first measure number

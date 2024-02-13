@@ -9,7 +9,7 @@
 #define MidiViewerComponent_h
 
 #include <JuceHeader.h>
-#include "MidiEvent.h"
+#include "MuseSoundsEvent.h"
 #include "MidiData.h"
 /*
  * Ruler:

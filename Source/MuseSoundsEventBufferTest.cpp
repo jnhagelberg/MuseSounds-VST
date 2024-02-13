@@ -38,22 +38,22 @@ public:
 
     void testAddEventsInOrder() {
         MuseSoundsEventBuffer buffer;
-        std::shared_ptr<MidiEvent> event1Ptr =
-            std::make_shared<MidiEvent>(0.0 /* time */,
+        std::shared_ptr<MuseSoundsEvent> event1Ptr =
+            std::make_shared<MuseSoundsEvent>(0.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               15 /* note number*/,
                                               12.0 /* velo*/);
             
-        std::shared_ptr<MidiEvent> event2Ptr =
-            std::make_shared<MidiEvent>(3.0 /* time */,
+        std::shared_ptr<MuseSoundsEvent> event2Ptr =
+            std::make_shared<MuseSoundsEvent>(3.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               16 /* note number*/,
                                               12.0 /* velo*/);
         
-        std::shared_ptr<MidiEvent> event3Ptr =
-            std::make_shared<MidiEvent>(27.0 /* time */,
+        std::shared_ptr<MuseSoundsEvent> event3Ptr =
+            std::make_shared<MuseSoundsEvent>(27.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               36 /* note number*/,
@@ -76,22 +76,22 @@ public:
     void testAddEventsOutOfOrder() {
         MuseSoundsEventBuffer buffer;
         
-        std::shared_ptr<MidiEvent> event1Ptr =
-            std::make_shared<MidiEvent>(0.0 /* time */,
+        std::shared_ptr<MuseSoundsEvent> event1Ptr =
+            std::make_shared<MuseSoundsEvent>(0.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               15 /* note number*/,
                                               12.0 /* velo*/);
             
-        std::shared_ptr<MidiEvent> event2Ptr =
-            std::make_shared<MidiEvent>(3.0 /* time */,
+        std::shared_ptr<MuseSoundsEvent> event2Ptr =
+            std::make_shared<MuseSoundsEvent>(3.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               16 /* note number*/,
                                               12.0 /* velo*/);
         
-        std::shared_ptr<MidiEvent> event3Ptr =
-            std::make_shared<MidiEvent>(27.0 /* time */,
+        std::shared_ptr<MuseSoundsEvent> event3Ptr =
+            std::make_shared<MuseSoundsEvent>(27.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               36 /* note number*/,
@@ -136,15 +136,15 @@ public:
     void testHandlingOfDuplicateEvents() {
         MuseSoundsEventBuffer buffer;
         
-        std::shared_ptr<MidiEvent> event1Ptr =
-            std::make_shared<MidiEvent>(0.0 /* time */,
+        std::shared_ptr<MuseSoundsEvent> event1Ptr =
+            std::make_shared<MuseSoundsEvent>(0.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               15 /* note number*/,
                                               12.0 /* velo*/);
         
-        std::shared_ptr<MidiEvent> event2Ptr =
-            std::make_shared<MidiEvent>(0.0 /* time */,
+        std::shared_ptr<MuseSoundsEvent> event2Ptr =
+            std::make_shared<MuseSoundsEvent>(0.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               15 /* note number*/,
@@ -164,43 +164,43 @@ public:
         
         MuseSoundsEventBuffer buffer;
         
-        std::shared_ptr<MidiEvent> event1Ptr =
-            std::make_shared<MidiEvent>(0.0 /* time */,
+        std::shared_ptr<MuseSoundsEvent> event1Ptr =
+            std::make_shared<MuseSoundsEvent>(0.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               15 /* note number*/,
                                               12.0 /* velo*/);
         
-        std::shared_ptr<MidiEvent> event2Ptr =
-            std::make_shared<MidiEvent>(0.0 /* time */,
+        std::shared_ptr<MuseSoundsEvent> event2Ptr =
+            std::make_shared<MuseSoundsEvent>(0.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               16 /* note number*/,
                                               12.0 /* velo*/);
         
-        std::shared_ptr<MidiEvent> event3Ptr =
-            std::make_shared<MidiEvent>(1.0 /* time */,
+        std::shared_ptr<MuseSoundsEvent> event3Ptr =
+            std::make_shared<MuseSoundsEvent>(1.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               36 /* note number*/,
                                               12.0 /* velo*/);
             
-        std::shared_ptr<MidiEvent> event4Ptr =
-            std::make_shared<MidiEvent>(1.0 /* time */,
+        std::shared_ptr<MuseSoundsEvent> event4Ptr =
+            std::make_shared<MuseSoundsEvent>(1.0 /* time */,
                                               16.0 /* duration */,
                                               6 /* channel */,
                                               36 /* note number*/,
                                               12.0 /* velo*/);
         
-        std::shared_ptr<MidiEvent> event5Ptr =
-            std::make_shared<MidiEvent>(2.0 /* time */,
+        std::shared_ptr<MuseSoundsEvent> event5Ptr =
+            std::make_shared<MuseSoundsEvent>(2.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               36 /* note number*/,
                                               12.0 /* velo*/);
 
-        std::shared_ptr<MidiEvent> event6Ptr =
-            std::make_shared<MidiEvent>(2.0 /* time */,
+        std::shared_ptr<MuseSoundsEvent> event6Ptr =
+            std::make_shared<MuseSoundsEvent>(2.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               37 /* note number*/,
@@ -237,43 +237,43 @@ public:
     void testRemoveRange() {
         MuseSoundsEventBuffer buffer;
         
-        std::shared_ptr<MidiEvent> event1Ptr =
-            std::make_shared<MidiEvent>(0.0 /* time */,
+        std::shared_ptr<MuseSoundsEvent> event1Ptr =
+            std::make_shared<MuseSoundsEvent>(0.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               15 /* note number*/,
                                               12.0 /* velo*/);
         
-        std::shared_ptr<MidiEvent> event2Ptr =
-            std::make_shared<MidiEvent>(1.0 /* time */,
+        std::shared_ptr<MuseSoundsEvent> event2Ptr =
+            std::make_shared<MuseSoundsEvent>(1.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               16 /* note number*/,
                                               12.0 /* velo*/);
         
-        std::shared_ptr<MidiEvent> event3Ptr =
-            std::make_shared<MidiEvent>(2.0 /* time */,
+        std::shared_ptr<MuseSoundsEvent> event3Ptr =
+            std::make_shared<MuseSoundsEvent>(2.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               36 /* note number*/,
                                               12.0 /* velo*/);
         
-        std::shared_ptr<MidiEvent> event4Ptr =
-            std::make_shared<MidiEvent>(3.0 /* time */,
+        std::shared_ptr<MuseSoundsEvent> event4Ptr =
+            std::make_shared<MuseSoundsEvent>(3.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               36 /* note number*/,
                                               12.0 /* velo*/);
         
-        std::shared_ptr<MidiEvent> event5Ptr =
-            std::make_shared<MidiEvent>(4.0 /* time */,
+        std::shared_ptr<MuseSoundsEvent> event5Ptr =
+            std::make_shared<MuseSoundsEvent>(4.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               36 /* note number*/,
                                               12.0 /* velo*/);
         
-        std::shared_ptr<MidiEvent> event6Ptr =
-            std::make_shared<MidiEvent>(5.0 /* time */,
+        std::shared_ptr<MuseSoundsEvent> event6Ptr =
+            std::make_shared<MuseSoundsEvent>(5.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               36 /* note number*/,
@@ -386,36 +386,36 @@ public:
     void testRemoveThenAddEvents() {
         MuseSoundsEventBuffer buffer;
         
-        std::shared_ptr<MidiEvent> event1aPtr =
-            std::make_shared<MidiEvent>(0.0 /* time */,
+        std::shared_ptr<MuseSoundsEvent> event1aPtr =
+            std::make_shared<MuseSoundsEvent>(0.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               15 /* note number*/,
                                               12.0 /* velo*/);
         
-        std::shared_ptr<MidiEvent> event1bPtr =
-            std::make_shared<MidiEvent>(0.0 /* time */,
+        std::shared_ptr<MuseSoundsEvent> event1bPtr =
+            std::make_shared<MuseSoundsEvent>(0.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               16 /* note number*/,
                                               12.0 /* velo*/);
             
-        std::shared_ptr<MidiEvent> event2aPtr =
-            std::make_shared<MidiEvent>(1.0 /* time */,
+        std::shared_ptr<MuseSoundsEvent> event2aPtr =
+            std::make_shared<MuseSoundsEvent>(1.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               16 /* note number*/,
                                               12.0 /* velo*/);
         
-        std::shared_ptr<MidiEvent> event2bPtr =
-            std::make_shared<MidiEvent>(1.0 /* time */,
+        std::shared_ptr<MuseSoundsEvent> event2bPtr =
+            std::make_shared<MuseSoundsEvent>(1.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               17 /* note number*/,
                                               12.0 /* velo*/);
         
-        std::shared_ptr<MidiEvent> event3Ptr =
-            std::make_shared<MidiEvent>(3.0 /* time */,
+        std::shared_ptr<MuseSoundsEvent> event3Ptr =
+            std::make_shared<MuseSoundsEvent>(3.0 /* time */,
                                               15.0 /* duration */,
                                               6 /* channel */,
                                               17 /* note number*/,

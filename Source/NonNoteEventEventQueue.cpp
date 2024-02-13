@@ -7,7 +7,7 @@
 
 #include "NonNoteEventEventQueue.h"
 
-NonNoteEventEventQueue::NonNoteEventEventQueue(EventIterator &eventIt, const EventIterator &end) :
+NonNoteEventEventQueue::NonNoteEventEventQueue(MidiEventIterator &eventIt, const MidiEventIterator &end) :
 AbstractEventQueue(eventIt, end) {
     advanceIfCurrentElementDoesNotMatch();
 }

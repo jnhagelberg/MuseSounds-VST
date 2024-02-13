@@ -34,45 +34,45 @@ public:
         
     }
     
-    void expectEquals(std::shared_ptr<const MidiEvent> event1Ptr, std::shared_ptr<const MidiEvent> event2Ptr) {
-        MidiEvent event1 = *event1Ptr;
-        const MidiEvent event2 = *event2Ptr;
+    void expectEquals(std::shared_ptr<const MuseSoundsEvent> event1Ptr, std::shared_ptr<const MuseSoundsEvent> event2Ptr) {
+        MuseSoundsEvent event1 = *event1Ptr;
+        const MuseSoundsEvent event2 = *event2Ptr;
         juce::UnitTest::expectEquals(event1, event2);
     }
     
-    void addEvent(MidiEventMap &map, std::shared_ptr<MidiEvent> event) {
+    void addEvent(MidiEventMap &map, std::shared_ptr<MuseSoundsEvent> event) {
         map.insert({event->positionInSamples, event});
     }
     void testSimpleRemove() {
         MidiEventMap midiEvents;
 
-        std::shared_ptr<MidiEvent> event0 = createTimeSignatureEvent(0, 4);
+        std::shared_ptr<MuseSoundsEvent> event0 = createTimeSignatureEvent(0, 4);
         addEvent(midiEvents, event0);
         
-        std::shared_ptr<MidiEvent> event1 = createTempoEvent(0, 120.0);
+        std::shared_ptr<MuseSoundsEvent> event1 = createTempoEvent(0, 120.0);
         addEvent(midiEvents, event1);
         
-        std::shared_ptr<MidiEvent> event2 = createNoteEvent(5, Note::B1);
+        std::shared_ptr<MuseSoundsEvent> event2 = createNoteEvent(5, Note::B1);
         addEvent(midiEvents, event2);
         
-        std::shared_ptr<MidiEvent> event3 = createTimeSignatureEvent(6, 3);
+        std::shared_ptr<MuseSoundsEvent> event3 = createTimeSignatureEvent(6, 3);
         addEvent(midiEvents, event3);
 
-        std::shared_ptr<MidiEvent> event4 = createNoteEvent(10, Note::B0);
+        std::shared_ptr<MuseSoundsEvent> event4 = createNoteEvent(10, Note::B0);
         addEvent(midiEvents, event4);
         
         
-        std::shared_ptr<MidiEvent> event5 = createTimeSignatureEvent(11, 4);
+        std::shared_ptr<MuseSoundsEvent> event5 = createTimeSignatureEvent(11, 4);
         addEvent(midiEvents, event5);
         
-        std::shared_ptr<MidiEvent> event6 = createTimeSignatureEvent(11, 5);
+        std::shared_ptr<MuseSoundsEvent> event6 = createTimeSignatureEvent(11, 5);
         addEvent(midiEvents, event6);
 
-        std::shared_ptr<MidiEvent> event7 = createNoteEvent(12, Note::B0);
+        std::shared_ptr<MuseSoundsEvent> event7 = createNoteEvent(12, Note::B0);
         addEvent(midiEvents, event7);
         
-        EventIterator begin = midiEvents.begin();
-        EventIterator end = midiEvents.end();
+        MidiEventIterator begin = midiEvents.begin();
+        MidiEventIterator end = midiEvents.end();
         NonNoteEventEventQueue queue(begin, end);
         
         MidiEventPtr event = queue.peek();
@@ -127,31 +127,31 @@ public:
     void testRemoveIfTimstampLessThanOrEqualTo() {
         MidiEventMap midiEvents;
         
-        std::shared_ptr<MidiEvent> event0 = createTimeSignatureEvent(3, 4);
+        std::shared_ptr<MuseSoundsEvent> event0 = createTimeSignatureEvent(3, 4);
         addEvent(midiEvents, event0);
         
-        std::shared_ptr<MidiEvent> event1 = createNoteEvent(3, Note::C1);
+        std::shared_ptr<MuseSoundsEvent> event1 = createNoteEvent(3, Note::C1);
         addEvent(midiEvents, event1);
         
-        std::shared_ptr<MidiEvent> event2 = createTempoEvent(3, 120.0);
+        std::shared_ptr<MuseSoundsEvent> event2 = createTempoEvent(3, 120.0);
         addEvent(midiEvents, event2);
         
-        std::shared_ptr<MidiEvent> event3 = createNoteEvent(5, Note::C1);
+        std::shared_ptr<MuseSoundsEvent> event3 = createNoteEvent(5, Note::C1);
         addEvent(midiEvents, event3);
         
-        std::shared_ptr<MidiEvent> event4 = createTimeSignatureEvent(10, 3);
+        std::shared_ptr<MuseSoundsEvent> event4 = createTimeSignatureEvent(10, 3);
         addEvent(midiEvents, event4);
         
-        std::shared_ptr<MidiEvent> event5 = createNoteEvent(15, Note::B1);
+        std::shared_ptr<MuseSoundsEvent> event5 = createNoteEvent(15, Note::B1);
         addEvent(midiEvents, event5);
         
-        std::shared_ptr<MidiEvent> event6 = createTimeSignatureEvent(20, 3);
+        std::shared_ptr<MuseSoundsEvent> event6 = createTimeSignatureEvent(20, 3);
         addEvent(midiEvents, event6);
         
         
         //test iterate through all
-        EventIterator begin = midiEvents.begin();
-        EventIterator end = midiEvents.end();
+        MidiEventIterator begin = midiEvents.begin();
+        MidiEventIterator end = midiEvents.end();
         
         assertEventsFoundWithRemoveIfLessThanOrEqual(NonNoteEventEventQueue(begin, end), 20, {event0, event2, event4, event6});
         assertEventsFoundWithRemoveIfLessThanOrEqual(NonNoteEventEventQueue(begin, end), 19, {event0, event2, event4});
@@ -199,29 +199,29 @@ public:
     void testRemoveIfTimestampEqualTo() {
         MidiEventMap midiEvents;
         
-        std::shared_ptr<MidiEvent> event0 = createTimeSignatureEvent(3, 4);
+        std::shared_ptr<MuseSoundsEvent> event0 = createTimeSignatureEvent(3, 4);
         addEvent(midiEvents, event0);
         
-        std::shared_ptr<MidiEvent> event1 = createNoteEvent(3, Note::C1);
+        std::shared_ptr<MuseSoundsEvent> event1 = createNoteEvent(3, Note::C1);
         addEvent(midiEvents, event1);
         
-        std::shared_ptr<MidiEvent> event2 = createTempoEvent(3, 120.0);
+        std::shared_ptr<MuseSoundsEvent> event2 = createTempoEvent(3, 120.0);
         addEvent(midiEvents, event2);
         
-        std::shared_ptr<MidiEvent> event3 = createNoteEvent(5, Note::C1);
+        std::shared_ptr<MuseSoundsEvent> event3 = createNoteEvent(5, Note::C1);
         addEvent(midiEvents, event3);
         
-        std::shared_ptr<MidiEvent> event4 = createTimeSignatureEvent(10, 3);
+        std::shared_ptr<MuseSoundsEvent> event4 = createTimeSignatureEvent(10, 3);
         addEvent(midiEvents, event4);
         
-        std::shared_ptr<MidiEvent> event5 = createNoteEvent(15, Note::B1);
+        std::shared_ptr<MuseSoundsEvent> event5 = createNoteEvent(15, Note::B1);
         addEvent(midiEvents, event5);
         
-        std::shared_ptr<MidiEvent> event6 = createTimeSignatureEvent(20, 3);
+        std::shared_ptr<MuseSoundsEvent> event6 = createTimeSignatureEvent(20, 3);
         addEvent(midiEvents, event6);
         
-        EventIterator begin = midiEvents.begin();
-        EventIterator end = midiEvents.end();
+        MidiEventIterator begin = midiEvents.begin();
+        MidiEventIterator end = midiEvents.end();
         NonNoteEventEventQueue queue(begin, end);
         
         MidiEventPtr event = queue.removeIfTimestampEqualTo(4);
@@ -257,10 +257,10 @@ public:
     }
        
     
-    void assertEventsFoundWithRemoveIfLessThanOrEqual(NonNoteEventEventQueue queue, unsigned long long ts, std::vector<std::shared_ptr<MidiEvent>> expected) {
+    void assertEventsFoundWithRemoveIfLessThanOrEqual(NonNoteEventEventQueue queue, unsigned long long ts, std::vector<std::shared_ptr<MuseSoundsEvent>> expected) {
         for(int i = 0; i < expected.size(); i++) {
             MidiEventPtr foundPtr = queue.removeIfTimestampLessThanOrEqualTo(ts);
-            std::shared_ptr<MidiEvent> expectedEvent = expected[i];
+            std::shared_ptr<MuseSoundsEvent> expectedEvent = expected[i];
             expect(foundPtr != nullptr);
             
             juce::UnitTest::expectEquals(*foundPtr, *expectedEvent);
@@ -270,10 +270,10 @@ public:
         expect(found == nullptr);
     }
 
-    void assertEventsFoundWithRemoveIfEqual(NonNoteEventEventQueue queue, unsigned long long ts, std::vector<std::shared_ptr<MidiEvent>> expected) {
+    void assertEventsFoundWithRemoveIfEqual(NonNoteEventEventQueue queue, unsigned long long ts, std::vector<std::shared_ptr<MuseSoundsEvent>> expected) {
         for(int i = 0; i < expected.size(); i++) {
             MidiEventPtr found = queue.removeIfTimestampEqualTo(ts);
-            std::shared_ptr<MidiEvent> expectedEvent = expected[i];
+            std::shared_ptr<MuseSoundsEvent> expectedEvent = expected[i];
             expect(found != nullptr);
             juce::UnitTest::expectEquals(*found, *expectedEvent);
         }

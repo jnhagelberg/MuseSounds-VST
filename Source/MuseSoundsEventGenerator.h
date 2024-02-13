@@ -10,12 +10,12 @@
 #define MuseSoundsEventGenerator_h
 
 #include <JuceHeader.h>
-#include "MidiEvent.h"
+#include "MuseSoundsEvent.h"
 #include "MuseSoundsEventBuffer.h"
 
 class MuseSoundsEventGenerator {
 public:
-typedef HashMap<int, std::shared_ptr<MidiEvent>> map_type;
+typedef HashMap<int, std::shared_ptr<MuseSoundsEvent>> map_type;
 typedef std::shared_ptr<map_type> map_ptr_type;
 
 MuseSoundsEventGenerator(std::shared_ptr<MuseSoundsEventBuffer> bufferToUpdate);
@@ -32,7 +32,7 @@ private:
     map_ptr_type incompleteEvents[N_MIDI_CHANNELS]; //note number to events by channel
     const std::shared_ptr<MuseSoundsEventBuffer> bufferToUpdate;
     //off time is in number of samples
-    void completeEvent(map_ptr_type mapForChannel, std::shared_ptr<MidiEvent> event, uint64_t offTime);
+    void completeEvent(map_ptr_type mapForChannel, std::shared_ptr<MuseSoundsEvent> event, uint64_t offTime);
 };
 
 #endif /* MuseSoundsEventGenerator_h */

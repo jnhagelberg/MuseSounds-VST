@@ -9,7 +9,7 @@
 #define MidiData_h
 
 #include <stdio.h>
-#include "MidiEvent.h"
+#include "MuseSoundsEvent.h"
 #include "PlaybackInfo.h"
 #include "BeatIterator.h"
 
@@ -21,14 +21,14 @@ public:
     std::shared_ptr<BeatIterator> getBeatIterator(PlaybackInfo &defaults);
     
     //used to determine tempo and time signature at a given position
-    std::optional<EventIterator> findLastEventBefore(unsigned long long positionInSamples);
+    std::optional<MidiEventIterator> findLastEventBefore(unsigned long long positionInSamples);
     
-    EventIterator cend();
+    MidiEventIterator cend();
     //float getSamplesPerBeat(unsigned long long positionInSamples);
     //float getMeasureNumber(unsigned long long positionInSamples);
     //unsigned long long getSamples(float measureNumber); //should use sparingly, get sample numbers incrementally
-    void addEvent(MidiEvent &event);
-    void addEvent(std::shared_ptr<MidiEvent> event);
+    void addEvent(MuseSoundsEvent &event);
+    void addEvent(std::shared_ptr<MuseSoundsEvent> event);
    // void setLengthInSamples(unsigned long long);
     void setSampleRate(double sampleRate);
     

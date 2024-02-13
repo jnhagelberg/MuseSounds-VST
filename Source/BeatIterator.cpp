@@ -36,7 +36,7 @@ void BeatIterator::advance(double nBeats) {
             std::optional<float> newTempo = nextEventPtr->newTempo;
             
             //if there are multiple events at this timestamp, only use the last one
-            MidiEvent lastEventAtSameTimestamp = findEffectiveLastEventAtTimestamp(timestamp);
+            MuseSoundsEvent lastEventAtSameTimestamp = findEffectiveLastEventAtTimestamp(timestamp);
             
             if(lastEventAtSameTimestamp.newBeatsPerMeasure.has_value()) {
                 newBeatsPerMeasure = lastEventAtSameTimestamp.newBeatsPerMeasure;
@@ -81,8 +81,8 @@ void BeatIterator::advance(double nBeats) {
  
 }
 
-MidiEvent BeatIterator::findEffectiveLastEventAtTimestamp(unsigned long long sampleNumber)  {
-    MidiEvent result;
+MuseSoundsEvent BeatIterator::findEffectiveLastEventAtTimestamp(unsigned long long sampleNumber)  {
+    MuseSoundsEvent result;
     result.positionInSamples = sampleNumber;
     while(true) {
        MidiEventPtr eventPtr = m_nonNoteEventQueue.removeIfTimestampEqualTo(sampleNumber);
@@ -103,8 +103,8 @@ MidiEvent BeatIterator::findEffectiveLastEventAtTimestamp(unsigned long long sam
 }
 
 BeatIterator::BeatIterator(PlaybackInfo startPlaybackInfo,
-                           EventIterator eventIt,
-                           const EventIterator end,
+                           MidiEventIterator eventIt,
+                           const MidiEventIterator end,
                            double sampleRate) :
 m_sampleRate(sampleRate),
 m_currentSampleNumber(0),
@@ -114,7 +114,7 @@ m_curPlaybackInfo(startPlaybackInfo),
 m_nonNoteEventQueue(eventIt, end)
 {
     
-    MidiEvent timeZeroEvent = findEffectiveLastEventAtTimestamp(0); //find last event at "0"
+    MuseSoundsEvent timeZeroEvent = findEffectiveLastEventAtTimestamp(0); //find last event at "0"
     if(timeZeroEvent.newBeatsPerMeasure.has_value()) {
         m_curPlaybackInfo.beatsPerMeasure = *timeZeroEvent.newBeatsPerMeasure;
     }

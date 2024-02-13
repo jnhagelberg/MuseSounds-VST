@@ -14,7 +14,7 @@ MidiViewerComponent::MidiViewerComponent() {
     //for now add some test data
     m_sampleRate = 480000;
     
-    MidiEvent event1;
+    MuseSoundsEvent event1;
     event1.newBeatsPerMeasure = 4;
     event1.positionInSamples = 0;
     event1.newTempo = 80;

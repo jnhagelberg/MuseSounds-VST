@@ -46,7 +46,7 @@ public:
         MidiData data;
         double sampleRate = 44100;
         data.setSampleRate(sampleRate);
-        MidiEvent event = MidiEvent(37, 37);
+        MuseSoundsEvent event = MuseSoundsEvent(37, 37);
         PlaybackInfo defaults;
         defaults.beatsPerMeasure = 4;
         defaults.tempo = 80.0;
@@ -76,9 +76,9 @@ public:
     
     void testFindLastEventBeforeWithOneEvent() {
         MidiData data;
-        MidiEvent event = MidiEvent(37, 37);
+        MuseSoundsEvent event = MuseSoundsEvent(37, 37);
         data.addEvent(event);
-        std::optional<EventIterator> found = data.findLastEventBefore(37);
+        std::optional<MidiEventIterator> found = data.findLastEventBefore(37);
         expect(! found.has_value());
         found = data.findLastEventBefore(5);
         
@@ -92,33 +92,33 @@ public:
  
         
         MidiData data2;
-        MidiEvent event2 = MidiEvent(0, 37);
+        MuseSoundsEvent event2 = MuseSoundsEvent(0, 37);
         data2.addEvent(event2);
         expect(!data.findLastEventBefore(0).has_value());
         expect(!data.findLastEventBefore(0).has_value());
         
     }
     
-    const MidiEvent & extractEvent(std::optional<EventIterator> &itOpt) {
-        EventIterator it = *itOpt;
-        std::shared_ptr<const MidiEvent> eventPtr = it->second;
+    const MuseSoundsEvent & extractEvent(std::optional<MidiEventIterator> &itOpt) {
+        MidiEventIterator it = *itOpt;
+        std::shared_ptr<const MuseSoundsEvent> eventPtr = it->second;
         return *eventPtr;
         //return *(it->second);
     }
 
     void testFindLastEventBeforeWithTwoEvents() {
         MidiData data;
-        MidiEvent event1 = MidiEvent(37, 37);
+        MuseSoundsEvent event1 = MuseSoundsEvent(37, 37);
         data.addEvent(event1);
         
-        MidiEvent event2 = MidiEvent(50, 50);
+        MuseSoundsEvent event2 = MuseSoundsEvent(50, 50);
         data.addEvent(event2);
                       
                       
         expect(!data.findLastEventBefore(37).has_value());
         expect(!data.findLastEventBefore(36).has_value());
          
-        std::optional<EventIterator> found = data.findLastEventBefore(38);
+        std::optional<MidiEventIterator> found = data.findLastEventBefore(38);
         expect(found.has_value());
         expect(extractEvent(found) == event1);
         
@@ -139,19 +139,19 @@ public:
     void testFindLastEventBeforeWithThreeEvents() {
         
         MidiData data;
-        MidiEvent event1 = MidiEvent(37, 37);
+        MuseSoundsEvent event1 = MuseSoundsEvent(37, 37);
         data.addEvent(event1);
         
-        MidiEvent event2 = MidiEvent(50, 50);
+        MuseSoundsEvent event2 = MuseSoundsEvent(50, 50);
         data.addEvent(event2);
         
-        MidiEvent event3 = MidiEvent(61, 61);
+        MuseSoundsEvent event3 = MuseSoundsEvent(61, 61);
         data.addEvent(event3);
         
         expect(!data.findLastEventBefore(37).has_value());
         expect(!data.findLastEventBefore(36).has_value());
         
-        std::optional<EventIterator> found = data.findLastEventBefore(49);
+        std::optional<MidiEventIterator> found = data.findLastEventBefore(49);
         expect(found.has_value());
         expect(extractEvent(found) == event1);
                       
@@ -181,20 +181,20 @@ public:
     
     void testFindLastEventBeforeWithMultipleEventsAtSameTimestamp() {
         MidiData data;
-        MidiEvent event1 = MidiEvent(37, 37);
+        MuseSoundsEvent event1 = MuseSoundsEvent(37, 37);
         data.addEvent(event1);
         
-        MidiEvent event2 = MidiEvent(37, 50);
+        MuseSoundsEvent event2 = MuseSoundsEvent(37, 50);
         data.addEvent(event2);
         
-        MidiEvent event3 = MidiEvent(50, 41);
+        MuseSoundsEvent event3 = MuseSoundsEvent(50, 41);
         data.addEvent(event3);
         
         
         expect(!data.findLastEventBefore(37).has_value());
         expect(!data.findLastEventBefore(36).has_value());
 
-        std::optional<EventIterator> found = data.findLastEventBefore(38);
+        std::optional<MidiEventIterator> found = data.findLastEventBefore(38);
         expect(found.has_value());
         expectEquals(found, event2);
         
@@ -214,55 +214,55 @@ public:
     }
     
     
-    void expectEquals(std::optional<EventIterator> optFound, MidiEvent &event) {
-        EventIterator found = *optFound;
+    void expectEquals(std::optional<MidiEventIterator> optFound, MuseSoundsEvent &event) {
+        MidiEventIterator found = *optFound;
         MidiEventPtr ptr = found->second;
         expect(*ptr == event);
     }
     void testFindLastEventBeforeWithManyEvents() {
         MidiData data;
-        MidiEvent event1 = MidiEvent(1, 1);
+        MuseSoundsEvent event1 = MuseSoundsEvent(1, 1);
         data.addEvent(event1);
         
-        MidiEvent event2 = MidiEvent(1, 2);
+        MuseSoundsEvent event2 = MuseSoundsEvent(1, 2);
         data.addEvent(event2);
 
-        MidiEvent event3 = MidiEvent(1, 3);
+        MuseSoundsEvent event3 = MuseSoundsEvent(1, 3);
         data.addEvent(event3);
 
-        MidiEvent event4 = MidiEvent(3, 4);
+        MuseSoundsEvent event4 = MuseSoundsEvent(3, 4);
         data.addEvent(event4);
 
-        MidiEvent event5 = MidiEvent(3, 5);
+        MuseSoundsEvent event5 = MuseSoundsEvent(3, 5);
         data.addEvent(event5);
 
-        MidiEvent event6 = MidiEvent(3, 6);
+        MuseSoundsEvent event6 = MuseSoundsEvent(3, 6);
         data.addEvent(event6);
 
-        MidiEvent event7 = MidiEvent(5, 7);
+        MuseSoundsEvent event7 = MuseSoundsEvent(5, 7);
         data.addEvent(event7);
 
-        MidiEvent event8 = MidiEvent(5, 8);
+        MuseSoundsEvent event8 = MuseSoundsEvent(5, 8);
         data.addEvent(event8);
 
-        MidiEvent event9 = MidiEvent(5, 9);
+        MuseSoundsEvent event9 = MuseSoundsEvent(5, 9);
         data.addEvent(event9);
 
-        MidiEvent event10 = MidiEvent(7, 10);
+        MuseSoundsEvent event10 = MuseSoundsEvent(7, 10);
         data.addEvent(event10);
 
-        MidiEvent event11 = MidiEvent(7, 11);
+        MuseSoundsEvent event11 = MuseSoundsEvent(7, 11);
         data.addEvent(event11);
 
-        MidiEvent event12 = MidiEvent(7, 12);
+        MuseSoundsEvent event12 = MuseSoundsEvent(7, 12);
         data.addEvent(event12);
 
-        MidiEvent event13 = MidiEvent(11, 13);
+        MuseSoundsEvent event13 = MuseSoundsEvent(11, 13);
         data.addEvent(event13);
 
         expect(!data.findLastEventBefore(1).has_value());
         
-        std::optional<EventIterator> found = data.findLastEventBefore(10);
+        std::optional<MidiEventIterator> found = data.findLastEventBefore(10);
         expect(found.has_value());
         expectEquals(found, event12);
         

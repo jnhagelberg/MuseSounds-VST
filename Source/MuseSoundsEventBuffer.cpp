@@ -18,21 +18,21 @@ int MuseSoundsEventBuffer::size() {
     return m_values.size();
 }
 
-MuseSoundsEventBuffer::Iterator::Iterator(MidiEventMap *values,EventIterator &start, const EventIterator &end) : m_values(values), m_start(start), m_end(end) {
+MuseSoundsEventBuffer::Iterator::Iterator(MidiEventMap *values,MidiEventIterator &start, const MidiEventIterator &end) : m_values(values), m_start(start), m_end(end) {
 
 }
 
 MuseSoundsEventBuffer::Iterator MuseSoundsEventBuffer::getEvents(double startTime, double endTime) {
     jassert(startTime < endTime);
-    EventIterator startIt = m_values.lower_bound(startTime);
-    EventIterator endIt = m_values.lower_bound(endTime);
+    MidiEventIterator startIt = m_values.lower_bound(startTime);
+    MidiEventIterator endIt = m_values.lower_bound(endTime);
     MuseSoundsEventBuffer::Iterator result =  MuseSoundsEventBuffer::Iterator(&m_values, startIt, endIt);
     return result;
 }
 
 MuseSoundsEventBuffer::Iterator MuseSoundsEventBuffer::iterator() {
-    EventIterator start = m_values.begin();
-    const EventIterator end = m_values.end();
+    MidiEventIterator start = m_values.begin();
+    const MidiEventIterator end = m_values.end();
     return MuseSoundsEventBuffer::Iterator(&m_values, start, end);
 }
 

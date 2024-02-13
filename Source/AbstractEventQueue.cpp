@@ -8,7 +8,7 @@
 #include "AbstractEventQueue.h"
 
 
-AbstractEventQueue::AbstractEventQueue(EventIterator it, const EventIterator end) :
+AbstractEventQueue::AbstractEventQueue(MidiEventIterator it, const MidiEventIterator end) :
 m_it(it),
 m_end(end) {
   
