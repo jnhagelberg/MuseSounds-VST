@@ -27,9 +27,6 @@ private:
     inline MidiEventPtr removeIf(MatchesFunction func);
     EventIterator m_it;
     const EventIterator m_end;
-    
-    EventIteratorNew m_itNew;
-    const EventIterator m_endNew;
 
     void advanceIterator();
 protected:
@@ -37,4 +34,4 @@ protected:
     void advanceIfCurrentElementDoesNotMatch();
 };
 
-#endif /* AbstractEventQueue_hpp */
+#endif /* AbstractEventQueue_h */
