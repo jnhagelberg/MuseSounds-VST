@@ -25,6 +25,10 @@ void AdvanceUsingBeatsStrategy::recordSamplesProcessed(double samples, double sa
     m_remainingBeats -= samplesToBeats(samples, sampleRate, curPlaybackInfo);
 }
 
+void AdvanceUsingBeatsStrategy::endCurrentBeat() {
+    m_remainingBeats = std::floor(m_remainingBeats);
+}
+
 double AdvanceUsingBeatsStrategy::getRemainingSamples(double sampleRate, PlaybackInfo & curPlaybackInfo) {
     return beatsToSamples(m_remainingBeats, sampleRate, curPlaybackInfo);
 }
@@ -51,4 +55,8 @@ double AdvanceUsingSamplesStrategy::getRemainingSamples(double sampleRate, Playb
 
 double AdvanceUsingSamplesStrategy::getBeatsProcessed() {
     return m_totalBeats;
+}
+
+void AdvanceUsingSamplesStrategy::endCurrentBeat() {
+    //nothign to do
 }

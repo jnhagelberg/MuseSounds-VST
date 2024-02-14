@@ -82,12 +82,20 @@ void BeatIterator::advance(BeatIteratorAdvanceStrategy & strategy) {
             
             //truncate beat (and measure) at the time signature event
             if (newBeatsPerMeasure.has_value()) {
-                //strategy.recordSamplesProcessed(elapsedSamples, m_sampleRate, m_curPlaybackInfo);
+                double elapsedSamples = timestamp - m_currentSampleNumber;
+                double elapsedBeats = samplesToBeats(elapsedSamples-1);
+                strategy.recordSamplesProcessed(elapsedSamples, m_sampleRate, m_curPlaybackInfo);
+                strategy.endCurrentBeat();
+                //process beat advancement prior to the time signature
+                //change to ensure that we are in the right measure prior
+                //to advancing the measure number.
+                advanceBeats(elapsedBeats);
                 m_currentSampleNumber = timestamp;
                 m_currentMeasureNumber++;
                 m_elapsedBeatsInMeasure = 0;
                 m_curPlaybackInfo.beatsPerMeasure = *newBeatsPerMeasure;
-                return;
+          
+                //return;
             }
         }
         else {

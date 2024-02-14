@@ -35,21 +35,12 @@ public:
         testBeatIncrCrossesMeasureBoundary();
         testBeatIncrCrossesMultipleMeasureBoundaries();
 
-        
         testChangingTempoAndTimeSignature();
         testChangingTempoAndTimeSignatureWithMultipleEventsAtSameTimestamp();
-
-        
-        
     }
   
     void testNoTempoChangesAndMeasureLengthChangesAtMeasureBoundaries() {
-        testNoTempoChangesAndMeasureLengthChangesAtMeasureBoundaries(1);
-        testNoTempoChangesAndMeasureLengthChangesAtMeasureBoundaries(.5);
-        testNoTempoChangesAndMeasureLengthChangesAtMeasureBoundaries(.25);
-    }
-    
-    void testNoTempoChangesAndMeasureLengthChangesAtMeasureBoundaries(float beatIncr) {
+        
         MidiData data;
         double sampleRate = 44100;
         data.setSampleRate(sampleRate);
@@ -66,6 +57,39 @@ public:
         std::shared_ptr<MuseSoundsEvent> event4 = createTimeSignatureEvent(1058400, 4); //start of measure 8
         data.addEvent(event4);
         
+        testNoTempoChangesAndMeasureLengthChangesAtMeasureBoundaries(data, 1);
+        testNoTempoChangesAndMeasureLengthChangesAtMeasureBoundaries(data, .5);
+        testNoTempoChangesAndMeasureLengthChangesAtMeasureBoundaries(data, .25);
+        
+        //test advance using samples
+        
+        PlaybackInfo defaults;
+        defaults.beatsPerMeasure = 18;
+        defaults.tempo = 80;
+        
+        std::shared_ptr<BeatIterator> it = data.getBeatIterator(defaults);
+        it->advanceUsingSamples(231525);
+        expectEquals(2, it->getMeasureNumber());
+        expectWithinAbsoluteError(2.75, it->getPreciseMeasureNumber(), .0000001);
+        expectWithinAbsoluteError(3.0, it->getElapsedBeatsInMeasure(), .0000001);
+        expectEquals(static_cast<unsigned long long>(231525), it->getSampleNumber());
+        expectEquals(4, it->getCurrentPlaybackInfo().beatsPerMeasure);
+        expectWithinAbsoluteError(80.0f, it->getCurrentPlaybackInfo().tempo, .0000001f);
+
+        
+        it = data.getBeatIterator(defaults);
+        it->advanceUsingSamples(264600);
+        expectEquals(3, it->getMeasureNumber());
+        expectWithinAbsoluteError(3.00, it->getPreciseMeasureNumber(), .0000001);
+        expectWithinAbsoluteError(0.0, it->getElapsedBeatsInMeasure(), .0000001);
+        expectEquals(static_cast<unsigned long long>(264600), it->getSampleNumber());
+        expectEquals(3, it->getCurrentPlaybackInfo().beatsPerMeasure);
+        expectWithinAbsoluteError(80.0f, it->getCurrentPlaybackInfo().tempo, .0000001f);
+    }
+    
+    void testNoTempoChangesAndMeasureLengthChangesAtMeasureBoundaries(MidiData &data, float beatIncr) {
+        
+        double sampleRate = 44100;
         PlaybackInfo defaults;
         defaults.beatsPerMeasure = 18;
         defaults.tempo = 80;
@@ -97,29 +121,6 @@ public:
         options.setNumBeatsToValidate(12);
         options.setBeatsPerMeasure(4);
         validateMeasures(it, options);
-        
-        
-        //test advance using samples
-        
-        it = data.getBeatIterator(defaults);
-        it->advanceUsingSamples(231525);
-        expectEquals(2, it->getMeasureNumber());
-        expectWithinAbsoluteError(2.75, it->getPreciseMeasureNumber(), .0000001);
-        expectWithinAbsoluteError(3.0, it->getElapsedBeatsInMeasure(), .0000001);
-        expectEquals(static_cast<unsigned long long>(231525), it->getSampleNumber());
-        expectEquals(4, it->getCurrentPlaybackInfo().beatsPerMeasure);
-        expectWithinAbsoluteError(80.0f, it->getCurrentPlaybackInfo().tempo, .0000001f);
-
-        
-//        it = data.getBeatIterator(defaults);
-//        it->advanceUsingSamples(264600);
-//        expectEquals(3, it->getMeasureNumber());
-//        expectWithinAbsoluteError(3.00, it->getPreciseMeasureNumber(), .0000001);
-//        expectWithinAbsoluteError(0.0, it->getElapsedBeatsInMeasure(), .0000001);
-//        expectEquals(static_cast<unsigned long long>(264600), it->getSampleNumber());
-//        expectEquals(3, it->getCurrentPlaybackInfo().beatsPerMeasure);
-//        expectWithinAbsoluteError(80.0f, it->getCurrentPlaybackInfo().tempo, .0000001f);
-        
     }
 
     void testNoTempoChangesTimeSignatureChangesOnBeatWithinMeasure() {
