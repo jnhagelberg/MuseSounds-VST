@@ -733,14 +733,14 @@ public:
         expectEquals(4, it->getCurrentPlaybackInfo().beatsPerMeasure);
         expectWithinAbsoluteError(80.0f, it->getCurrentPlaybackInfo().tempo, .0000001f);
         
-//        it = data.getBeatIterator(defaults);
-//        it->advanceUsingSamples(396900);
-//        expectEquals(5, it->getMeasureNumber());
-//        expectWithinAbsoluteError(5.0, it->getPreciseMeasureNumber(), .0000001);
-//        expectWithinAbsoluteError(0.0, it->getElapsedBeatsInMeasure(), .0000001);
-//        expectEquals(static_cast<unsigned long long>(396900), it->getSampleNumber());
-//        expectEquals(4, it->getCurrentPlaybackInfo().beatsPerMeasure);
-//        expectWithinAbsoluteError(120.0f, it->getCurrentPlaybackInfo().tempo, .0000001f);
+        it = data.getBeatIterator(defaults);
+        it->advanceUsingSamples(396900);
+        expectEquals(5, it->getMeasureNumber());
+        expectWithinAbsoluteError(5.0, it->getPreciseMeasureNumber(), .0000001);
+        expectWithinAbsoluteError(0.0, it->getElapsedBeatsInMeasure(), .0000001);
+        expectEquals(static_cast<unsigned long long>(396900), it->getSampleNumber());
+        expectEquals(4, it->getCurrentPlaybackInfo().beatsPerMeasure);
+        expectWithinAbsoluteError(120.0f, it->getCurrentPlaybackInfo().tempo, .0000001f);
         
     }
     
