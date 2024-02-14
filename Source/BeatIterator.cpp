@@ -8,55 +8,43 @@
 #include "BeatIterator.h"
 #include "AbstractEventQueue.h"
 
-
-BeatBasedPositionTracker::BeatBasedPositionTracker(double beatsToProcess) :
-    m_totalBeats(beatsToProcess),
-    m_remainingBeats(beatsToProcess) {
+BeatIterator::BeatIterator(const PlaybackInfo &startPlaybackInfo,
+                           MidiEventIterator eventIt,
+                           const MidiEventIterator end,
+                           double sampleRate) :
+m_sampleRate(sampleRate),
+m_currentSampleNumber(0),
+m_currentMeasureNumber(1),
+m_elapsedBeatsInMeasure(0),
+m_curPlaybackInfo(startPlaybackInfo),
+m_nonNoteEventQueue(eventIt, end)
+{
     
-}
-double BeatIterator::samplesToBeats(double nSamples) {
-    return nSamples * m_curPlaybackInfo.tempo / (60.0 * m_sampleRate);
-    
-}
-double BeatIterator::beatsToSamples(double nBeats) {
-    return nBeats * 60.0 * m_sampleRate / m_curPlaybackInfo.tempo;
-}
-
-
-void BeatIterator::setCurrentPosition(unsigned long long nSamples) {
-    //reset everything to the beginning
-    
-    //advance to current position
-    unsigned long long remainingSamples = nSamples;
+    MuseSoundsEvent timeZeroEvent = findEffectiveLastEventAtTimestamp(0); //find last event at "0"
+    if(timeZeroEvent.newBeatsPerMeasure.has_value()) {
+        m_curPlaybackInfo.beatsPerMeasure = *timeZeroEvent.newBeatsPerMeasure;
+    }
+    if(timeZeroEvent.newTempo.has_value()) {
+        m_curPlaybackInfo.tempo = *timeZeroEvent.newTempo;
+    }
 }
 
-
-inline double PositionTracker::samplesToBeats(double nSamples, double sampleRate, PlaybackInfo & playbackInfo) const {
-    return nSamples * playbackInfo.tempo / (60.0 * sampleRate);
+void BeatIterator::advanceUsingBeats(double nBeats) {
+    AdvanceUsingBeatsStrategy strategy(nBeats);
+    advance(strategy);
 }
 
-inline double PositionTracker::beatsToSamples(double nBeats, double sampleRate, PlaybackInfo & playbackInfo) const {
-    return nBeats * 60.0 * sampleRate / playbackInfo.tempo;
-}
-
-void BeatBasedPositionTracker::consumeSamples(double samples, double sampleRate, PlaybackInfo & curPlaybackInfo) {
-    m_remainingBeats -= samplesToBeats(samples, sampleRate, curPlaybackInfo);
-}
-
-double BeatBasedPositionTracker::getRemainingSamples(double sampleRate, PlaybackInfo & curPlaybackInfo) {
-    return beatsToSamples(m_remainingBeats, sampleRate, curPlaybackInfo);
-}
-
-double BeatBasedPositionTracker::getBeatsProcessed() {
-    return m_totalBeats;
+void BeatIterator::advanceUsingSamples(unsigned long long samples) {
+    AdvanceUsingSamplesStrategy strategy(samples);
+    advance(strategy);
 }
 
 
-void BeatIterator::advance(PositionTracker & tracker) {
+void BeatIterator::advance(BeatIteratorAdvanceStrategy & strategy) {
     
     while(true) {
         //# of samples we would advance in the absense of any tempo events
-        double samplesToAdvance = tracker.getRemainingSamples(m_sampleRate, m_curPlaybackInfo);
+        double samplesToAdvance = strategy.getRemainingSamples(m_sampleRate, m_curPlaybackInfo);
         
         double endSampleNumber = m_currentSampleNumber + samplesToAdvance;
         
@@ -85,13 +73,16 @@ void BeatIterator::advance(PositionTracker & tracker) {
             //same sample position
             if (newTempo.has_value()) {
                 double elapsedSamples = timestamp - m_currentSampleNumber;
-                tracker.consumeSamples(elapsedSamples, m_sampleRate, m_curPlaybackInfo);
+                double elapsedBeats = samplesToBeats(elapsedSamples);
+                advanceBeats(elapsedBeats);
+                strategy.recordSamplesProcessed(elapsedSamples, m_sampleRate, m_curPlaybackInfo);
                 m_currentSampleNumber = timestamp;
                 m_curPlaybackInfo.tempo = *newTempo;
             }
             
             //truncate beat (and measure) at the time signature event
             if (newBeatsPerMeasure.has_value()) {
+                //strategy.recordSamplesProcessed(elapsedSamples, m_sampleRate, m_curPlaybackInfo);
                 m_currentSampleNumber = timestamp;
                 m_currentMeasureNumber++;
                 m_elapsedBeatsInMeasure = 0;
@@ -101,23 +92,34 @@ void BeatIterator::advance(PositionTracker & tracker) {
         }
         else {
             //no more events
+            double elapsedSamples = endSampleNumber - m_currentSampleNumber;
+            double elapsedBeats = samplesToBeats(elapsedSamples);
+            advanceBeats(elapsedBeats);
+            strategy.recordSamplesProcessed(elapsedSamples, m_sampleRate, m_curPlaybackInfo);
             m_currentSampleNumber = endSampleNumber;
             break;
         }
     }
     
-    m_elapsedBeatsInMeasure += tracker.getBeatsProcessed();
+//    m_elapsedBeatsInMeasure += strategy.getBeatsProcessed();
+//    while (m_elapsedBeatsInMeasure >= m_curPlaybackInfo.beatsPerMeasure) {
+//        m_currentMeasureNumber++;
+//        m_elapsedBeatsInMeasure -= m_curPlaybackInfo.beatsPerMeasure;
+//    }
+ 
+}
+
+inline void BeatIterator::advanceBeats(double nBeats) {
+    m_elapsedBeatsInMeasure += nBeats;
     while (m_elapsedBeatsInMeasure >= m_curPlaybackInfo.beatsPerMeasure) {
         m_currentMeasureNumber++;
         m_elapsedBeatsInMeasure -= m_curPlaybackInfo.beatsPerMeasure;
     }
- 
+}
+inline double BeatIterator::samplesToBeats(double samples) {
+    return samples * m_curPlaybackInfo.tempo / (60.0 * m_sampleRate);
 }
 
-void BeatIterator::advance(double nBeats) {
-    BeatBasedPositionTracker tracker(nBeats);
-    advance(tracker);
-}
 
 MuseSoundsEvent BeatIterator::findEffectiveLastEventAtTimestamp(unsigned long long sampleNumber)  {
     MuseSoundsEvent result;
@@ -140,26 +142,7 @@ MuseSoundsEvent BeatIterator::findEffectiveLastEventAtTimestamp(unsigned long lo
     return result;
 }
 
-BeatIterator::BeatIterator(const PlaybackInfo &startPlaybackInfo,
-                           MidiEventIterator eventIt,
-                           const MidiEventIterator end,
-                           double sampleRate) :
-m_sampleRate(sampleRate),
-m_currentSampleNumber(0),
-m_currentMeasureNumber(1),
-m_elapsedBeatsInMeasure(0),
-m_curPlaybackInfo(startPlaybackInfo),
-m_nonNoteEventQueue(eventIt, end)
-{
-    
-    MuseSoundsEvent timeZeroEvent = findEffectiveLastEventAtTimestamp(0); //find last event at "0"
-    if(timeZeroEvent.newBeatsPerMeasure.has_value()) {
-        m_curPlaybackInfo.beatsPerMeasure = *timeZeroEvent.newBeatsPerMeasure;
-    }
-    if(timeZeroEvent.newTempo.has_value()) {
-        m_curPlaybackInfo.tempo = *timeZeroEvent.newTempo;
-    }
-}
+
 
 int BeatIterator::getMeasureNumber() {
     return std::floor(m_currentMeasureNumber);

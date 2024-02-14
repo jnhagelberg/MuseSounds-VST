@@ -173,7 +173,7 @@ void MidiViewerComponent::paintRulerAndGrid(juce::Graphics &g) {
             g.setColour(scheme.wholeBeatLineColur);
             g.drawLine(pixelForSample, rulerY, pixelForSample, getHeight(), wholeBeatThickness);
         }
-        beatIt->advance(.25);
+        beatIt->advanceUsingBeats(.25);
     }
 }
 

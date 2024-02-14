@@ -97,7 +97,29 @@ public:
         options.setNumBeatsToValidate(12);
         options.setBeatsPerMeasure(4);
         validateMeasures(it, options);
+        
+        
+        //test advance using samples
+        
+        it = data.getBeatIterator(defaults);
+        it->advanceUsingSamples(231525);
+        expectEquals(2, it->getMeasureNumber());
+        expectWithinAbsoluteError(2.75, it->getPreciseMeasureNumber(), .0000001);
+        expectWithinAbsoluteError(3.0, it->getElapsedBeatsInMeasure(), .0000001);
+        expectEquals(static_cast<unsigned long long>(231525), it->getSampleNumber());
+        expectEquals(4, it->getCurrentPlaybackInfo().beatsPerMeasure);
+        expectWithinAbsoluteError(80.0f, it->getCurrentPlaybackInfo().tempo, .0000001f);
 
+        
+//        it = data.getBeatIterator(defaults);
+//        it->advanceUsingSamples(264600);
+//        expectEquals(3, it->getMeasureNumber());
+//        expectWithinAbsoluteError(3.00, it->getPreciseMeasureNumber(), .0000001);
+//        expectWithinAbsoluteError(0.0, it->getElapsedBeatsInMeasure(), .0000001);
+//        expectEquals(static_cast<unsigned long long>(264600), it->getSampleNumber());
+//        expectEquals(3, it->getCurrentPlaybackInfo().beatsPerMeasure);
+//        expectWithinAbsoluteError(80.0f, it->getCurrentPlaybackInfo().tempo, .0000001f);
+        
     }
 
     void testNoTempoChangesTimeSignatureChangesOnBeatWithinMeasure() {
@@ -565,11 +587,11 @@ public:
         defaults.tempo = 120;
         std::shared_ptr<BeatIterator> it = data.getBeatIterator(defaults);
         
-        it->advance(3);
+        it->advanceUsingBeats(3);
         expectEquals(1, it->getMeasureNumber());
         expectWithinAbsoluteError(it->getPreciseMeasureNumber(), 1.75, .0001);
         
-        it->advance(2);
+        it->advanceUsingBeats(2);
         expectEquals(2, it->getMeasureNumber());
         expectWithinAbsoluteError(it->getPreciseMeasureNumber(), 2.25, .0001);
     }
@@ -585,10 +607,10 @@ public:
         defaults.tempo = 120;
         std::shared_ptr<BeatIterator> it = data.getBeatIterator(defaults);
         
-        it->advance(3);
+        it->advanceUsingBeats(3);
         expectEquals(1, it->getMeasureNumber());
         expectWithinAbsoluteError(it->getPreciseMeasureNumber(), 1.75, .0001);
-        it->advance(8);
+        it->advanceUsingBeats(8);
         expectEquals(3, it->getMeasureNumber());
         expectWithinAbsoluteError(it->getPreciseMeasureNumber(), 3.75, .0001);
  
@@ -640,6 +662,7 @@ public:
     }
     
     void validateChangingTempoAndTimeSignatureUseCase(float beatIncr, MidiData &data, double sampleRate) {
+        
         PlaybackInfo defaults;
         defaults.beatsPerMeasure = 12;
         defaults.tempo = 135;
@@ -697,8 +720,30 @@ public:
         options.setBeatsPerMeasure(4);
         options.setSamplesPerBeatFromSampleRate(sampleRate);
         validateMeasures(it, options);
+        
+        //test advance using samples
+        
+        it = data.getBeatIterator(defaults);
+        it->advanceUsingSamples(33075);
+        expectEquals(1, it->getMeasureNumber());
+        expectWithinAbsoluteError(1.25, it->getPreciseMeasureNumber(), .0000001);
+        expectWithinAbsoluteError(1.0, it->getElapsedBeatsInMeasure(), .0000001);
+        expectEquals(static_cast<unsigned long long>(33075), it->getSampleNumber());
+        expectEquals(4, it->getCurrentPlaybackInfo().beatsPerMeasure);
+        expectWithinAbsoluteError(80.0f, it->getCurrentPlaybackInfo().tempo, .0000001f);
+        
+//        it = data.getBeatIterator(defaults);
+//        it->advanceUsingSamples(396900);
+//        expectEquals(5, it->getMeasureNumber());
+//        expectWithinAbsoluteError(5.0, it->getPreciseMeasureNumber(), .0000001);
+//        expectWithinAbsoluteError(0.0, it->getElapsedBeatsInMeasure(), .0000001);
+//        expectEquals(static_cast<unsigned long long>(396900), it->getSampleNumber());
+//        expectEquals(4, it->getCurrentPlaybackInfo().beatsPerMeasure);
+//        expectWithinAbsoluteError(120.0f, it->getCurrentPlaybackInfo().tempo, .0000001f);
+        
     }
     
+
     void testChangingTempoAndTimeSignatureWithMultipleEventsAtSameTimestamp() {
    
         MidiData data;
@@ -939,7 +984,7 @@ public:
             currentSample += options.getExpectedSamplesPerBeat();
             currentBeat += options.getBeatIncrement();
             beatsProcessed += options.getBeatIncrement();
-            it->advance(options.getBeatIncrement());
+            it->advanceUsingBeats(options.getBeatIncrement());
         }
         options.setStartSample(currentSample);
     }
