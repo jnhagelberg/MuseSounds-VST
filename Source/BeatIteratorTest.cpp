@@ -753,6 +753,17 @@ public:
         expectEquals(4, it->getCurrentPlaybackInfo().beatsPerMeasure);
         expectWithinAbsoluteError(120.0f, it->getCurrentPlaybackInfo().tempo, .0000001f);
         
+        //advance to a random time in samples
+        it = data.getBeatIterator(defaults);
+        it->advanceUsingSamples(400000);
+        expectEquals(5, it->getMeasureNumber());
+        expectWithinAbsoluteError(5.0351473922902494, it->getPreciseMeasureNumber(), .0000001);
+        expectWithinAbsoluteError(0.14058956916099774, it->getElapsedBeatsInMeasure(), .0000001);
+        expectEquals(static_cast<unsigned long long>(400000), it->getSampleNumber());
+        expectEquals(4, it->getCurrentPlaybackInfo().beatsPerMeasure);
+        expectWithinAbsoluteError(120.0f, it->getCurrentPlaybackInfo().tempo, .0000001f);
+        
+        
     }
     
 
