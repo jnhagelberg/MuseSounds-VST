@@ -84,6 +84,11 @@ MidiViewerComponent::MidiViewerComponent() {
     std::shared_ptr<MuseSoundsEvent> event8 = createTempoEvent(926100, 80); //measure 10, beat 0
     event8->newBeatsPerMeasure = 4;
     midiData.addEvent(event8);
+    
+    
+    std::shared_ptr<MuseSoundsEvent> event9 = createTempoEvent(100926100, 120); //measure 10, beat 0
+    event9->newBeatsPerMeasure = 4;
+    
 }
 
 inline std::shared_ptr<MuseSoundsEvent> MidiViewerComponent::createTimeSignatureEvent(unsigned long long time, int beatsPerMeasure) {
