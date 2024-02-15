@@ -77,7 +77,7 @@ void BeatIterator::advance(BeatIteratorAdvanceStrategy & strategy) {
             //truncate beat (and measure) at the time signature event
             if (newBeatsPerMeasure.has_value()) {
 
-                //process measures before  event
+                //process measures before event
 
                 double samplesUntilEvent = timestamp - m_currentSampleNumber;
                 double beatsUntilEvent = samplesToBeats(samplesUntilEvent);
@@ -91,8 +91,9 @@ void BeatIterator::advance(BeatIteratorAdvanceStrategy & strategy) {
 
                 
                 if (m_elapsedBeatsInMeasure > 0) {
-                    //advance to beginning of next measure.  The time signature
-                    //event indicates that a new measure should start
+                    //The time signature event occurs in the middle of a measure.
+                    //Advance to the beginning of the next measure.
+
                     if (beatsUntilEvent > wholeBeatsUntilEvent) {
                         //beat was truncated
                         strategy.endCurrentBeat();
