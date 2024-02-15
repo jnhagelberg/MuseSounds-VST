@@ -68,67 +68,42 @@ void BeatIterator::advance(BeatIteratorAdvanceStrategy & strategy) {
                 newTempo = lastEventAtSameTimestamp.newTempo;
             }
             
-            //if there is a new tempo, apply it first.  It needs to be applied
-            //in the event there is both a time signature and a tempo event at the
-            //same sample position
-           
+        
+            //If there is a time signature event, apply it first.  The time signature event
+            //proessing needs to know the current sample number prior to the event
+            //being processed in order to work correctly.  The tempo processing
+            //logic increments the current sample number.
             
             //truncate beat (and measure) at the time signature event
             if (newBeatsPerMeasure.has_value()) {
-                
-                //process things up to the end of the measure that contains the time signature event
-                
-                
-                //process the measure that contains the time signature event
+
+                //process measures before  event
+
                 double samplesUntilEvent = timestamp - m_currentSampleNumber;
                 double beatsUntilEvent = samplesToBeats(samplesUntilEvent);
-                double measuresUntilEvent = beatsUntilEvent / m_curPlaybackInfo.beatsPerMeasure;
-                double wholeMeasuresUntilEvent = std::floor(measuresUntilEvent);
-                double wholeBaeatsUntilEvent = std::floor(beatsUntilEvent);
-                double samplesInWholeMeasuresUntilEvent = beatsToSamples(wholeMeasuresUntilEvent * m_curPlaybackInfo.beatsPerMeasure);
-                strategy.recordSamplesProcessed(samplesInWholeMeasuresUntilEvent, m_sampleRate, m_curPlaybackInfo);
-                
-                //process measures until event
-                //advanceBeats(wholeMeasuresUntilEvent * m_curPlaybackInfo.beatsPerMeasure);
+                double wholeBeatsUntilEvent = std::floor(beatsUntilEvent);
+                strategy.recordSamplesProcessed(samplesUntilEvent, m_sampleRate, m_curPlaybackInfo);
                 advanceBeats(beatsUntilEvent);
-                double remainingSamplesToEvent = samplesUntilEvent - samplesInWholeMeasuresUntilEvent;
-                //the remaining samples represent a measure that will be truncated due to the
-                //time signature event
-                
-                strategy.recordSamplesProcessed(remainingSamplesToEvent, m_sampleRate, m_curPlaybackInfo);
+
                 //process the event itself
                 m_curPlaybackInfo.beatsPerMeasure = *newBeatsPerMeasure;
                 m_currentSampleNumber = timestamp;
+
+                
                 if (m_elapsedBeatsInMeasure > 0) {
-                    //strategy.recordSamplesProcessed(remainingSamplesToEvent, m_sampleRate, m_curPlaybackInfo);
-                    if (beatsUntilEvent > wholeBaeatsUntilEvent) {
+                    //advance to beginning of next measure.  The time signature
+                    //event indicates that a new measure should start
+                    if (beatsUntilEvent > wholeBeatsUntilEvent) {
                         //beat was truncated
                         strategy.endCurrentBeat();
                     }
-                    //truncate measure
+           
                     m_currentMeasureNumber++;
                     m_elapsedBeatsInMeasure = 0;
                 }
-                
-               // double remainingBeatsInMeasure = m_curPlaybackInfo.beatsPerMeasure - m_elapsedBeatsInMeasure;
-               // double expectedMeasureEndLocation = timestamp + beatsToSamples(remainingBeatsInMeasure);
-//                double elapsedSamples = timestamp - m_currentSampleNumber;
-//                double elapsedBeats = samplesToBeats(elapsedSamples);
-//                //strategy.recordSamplesProcessed(elapsedSamples, m_sampleRate, m_curPlaybackInfo);
-//                //strategy.endCurrentBeat();
-//                //process beat advancement prior to the time signature
-//                //change to ensure that we are in the right measure prior
-//                //to advancing the measure number.
-//                double elapsedBeats2 = samplesToBeats(elapsedSamples-1);
-//                advanceBeats(elapsedBeats2);
-//                m_currentSampleNumber = timestamp;
-//                m_currentMeasureNumber++;
-//                m_elapsedBeatsInMeasure = 0;
-//                m_curPlaybackInfo.beatsPerMeasure = *newBeatsPerMeasure;
-          
-                //return;
             }
             
+            //If there is a tempo change at the same time, process it.
             if (newTempo.has_value()) {
                 double elapsedSamples = timestamp - m_currentSampleNumber;
                 double elapsedBeats = samplesToBeats(elapsedSamples);
