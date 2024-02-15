@@ -34,7 +34,7 @@ void BeatIterator::advanceUsingBeats(double nBeats) {
     advance(strategy);
 }
 
-void BeatIterator::advanceUsingSamples(unsigned long long samples) {
+void BeatIterator::advanceUsingSamples(double samples) {
     AdvanceUsingSamplesStrategy strategy(samples);
     advance(strategy);
 }
@@ -71,6 +71,60 @@ void BeatIterator::advance(BeatIteratorAdvanceStrategy & strategy) {
             //if there is a new tempo, apply it first.  It needs to be applied
             //in the event there is both a time signature and a tempo event at the
             //same sample position
+           
+            
+            //truncate beat (and measure) at the time signature event
+            if (newBeatsPerMeasure.has_value()) {
+                
+                //process things up to the end of the measure that contains the time signature event
+                
+                
+                //process the measure that contains the time signature event
+                double samplesUntilEvent = timestamp - m_currentSampleNumber;
+                double beatsUntilEvent = samplesToBeats(samplesUntilEvent);
+                double measuresUntilEvent = beatsUntilEvent / m_curPlaybackInfo.beatsPerMeasure;
+                double wholeMeasuresUntilEvent = std::floor(measuresUntilEvent);
+                double samplesInWholeMeasuresUntilEvent = beatsToSamples(wholeMeasuresUntilEvent * m_curPlaybackInfo.beatsPerMeasure);
+                strategy.recordSamplesProcessed(samplesInWholeMeasuresUntilEvent, m_sampleRate, m_curPlaybackInfo);
+                
+                //process measures until event
+                //advanceBeats(wholeMeasuresUntilEvent * m_curPlaybackInfo.beatsPerMeasure);
+                advanceBeats(beatsUntilEvent);
+                double remainingSamplesToEvent = samplesUntilEvent - samplesInWholeMeasuresUntilEvent;
+                //the remaining samples represent a measure that will be truncated due to the
+                //time signature event
+                
+                strategy.recordSamplesProcessed(remainingSamplesToEvent, m_sampleRate, m_curPlaybackInfo);
+                //process the event itself
+                m_curPlaybackInfo.beatsPerMeasure = *newBeatsPerMeasure;
+                m_currentSampleNumber = timestamp;
+                if (m_elapsedBeatsInMeasure > 0) {
+                    //strategy.recordSamplesProcessed(remainingSamplesToEvent, m_sampleRate, m_curPlaybackInfo);
+                    strategy.endCurrentBeat();
+                    //truncate measure
+                    m_currentMeasureNumber++;
+                    m_elapsedBeatsInMeasure = 0;
+                }
+                
+               // double remainingBeatsInMeasure = m_curPlaybackInfo.beatsPerMeasure - m_elapsedBeatsInMeasure;
+               // double expectedMeasureEndLocation = timestamp + beatsToSamples(remainingBeatsInMeasure);
+//                double elapsedSamples = timestamp - m_currentSampleNumber;
+//                double elapsedBeats = samplesToBeats(elapsedSamples);
+//                //strategy.recordSamplesProcessed(elapsedSamples, m_sampleRate, m_curPlaybackInfo);
+//                //strategy.endCurrentBeat();
+//                //process beat advancement prior to the time signature
+//                //change to ensure that we are in the right measure prior
+//                //to advancing the measure number.
+//                double elapsedBeats2 = samplesToBeats(elapsedSamples-1);
+//                advanceBeats(elapsedBeats2);
+//                m_currentSampleNumber = timestamp;
+//                m_currentMeasureNumber++;
+//                m_elapsedBeatsInMeasure = 0;
+//                m_curPlaybackInfo.beatsPerMeasure = *newBeatsPerMeasure;
+          
+                //return;
+            }
+            
             if (newTempo.has_value()) {
                 double elapsedSamples = timestamp - m_currentSampleNumber;
                 double elapsedBeats = samplesToBeats(elapsedSamples);
@@ -78,24 +132,6 @@ void BeatIterator::advance(BeatIteratorAdvanceStrategy & strategy) {
                 strategy.recordSamplesProcessed(elapsedSamples, m_sampleRate, m_curPlaybackInfo);
                 m_currentSampleNumber = timestamp;
                 m_curPlaybackInfo.tempo = *newTempo;
-            }
-            
-            //truncate beat (and measure) at the time signature event
-            if (newBeatsPerMeasure.has_value()) {
-                double elapsedSamples = timestamp - m_currentSampleNumber;
-                double elapsedBeats = samplesToBeats(elapsedSamples-1);
-                strategy.recordSamplesProcessed(elapsedSamples, m_sampleRate, m_curPlaybackInfo);
-                strategy.endCurrentBeat();
-                //process beat advancement prior to the time signature
-                //change to ensure that we are in the right measure prior
-                //to advancing the measure number.
-                advanceBeats(elapsedBeats);
-                m_currentSampleNumber = timestamp;
-                m_currentMeasureNumber++;
-                m_elapsedBeatsInMeasure = 0;
-                m_curPlaybackInfo.beatsPerMeasure = *newBeatsPerMeasure;
-          
-                //return;
             }
         }
         else {
@@ -107,14 +143,7 @@ void BeatIterator::advance(BeatIteratorAdvanceStrategy & strategy) {
             m_currentSampleNumber = endSampleNumber;
             break;
         }
-    }
-    
-//    m_elapsedBeatsInMeasure += strategy.getBeatsProcessed();
-//    while (m_elapsedBeatsInMeasure >= m_curPlaybackInfo.beatsPerMeasure) {
-//        m_currentMeasureNumber++;
-//        m_elapsedBeatsInMeasure -= m_curPlaybackInfo.beatsPerMeasure;
-//    }
- 
+    } 
 }
 
 inline void BeatIterator::advanceBeats(double nBeats) {
@@ -124,8 +153,12 @@ inline void BeatIterator::advanceBeats(double nBeats) {
         m_elapsedBeatsInMeasure -= m_curPlaybackInfo.beatsPerMeasure;
     }
 }
-inline double BeatIterator::samplesToBeats(double samples) {
+inline double BeatIterator::samplesToBeats(double samples) const {
     return samples * m_curPlaybackInfo.tempo / (60.0 * m_sampleRate);
+}
+
+inline double BeatIterator::beatsToSamples(double nBeats) const {
+    return nBeats * 60.0 * m_sampleRate / m_curPlaybackInfo.tempo;
 }
 
 

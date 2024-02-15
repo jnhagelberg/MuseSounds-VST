@@ -33,9 +33,6 @@ double AdvanceUsingBeatsStrategy::getRemainingSamples(double sampleRate, Playbac
     return beatsToSamples(m_remainingBeats, sampleRate, curPlaybackInfo);
 }
 
-double AdvanceUsingBeatsStrategy::getBeatsProcessed() {
-    return m_totalBeats;
-}
 
 AdvanceUsingSamplesStrategy::AdvanceUsingSamplesStrategy(double samplesToProcess) :
     m_remainingSamples(samplesToProcess),
@@ -53,10 +50,6 @@ double AdvanceUsingSamplesStrategy::getRemainingSamples(double sampleRate, Playb
     return m_remainingSamples;
 }
 
-double AdvanceUsingSamplesStrategy::getBeatsProcessed() {
-    return m_totalBeats;
-}
-
 void AdvanceUsingSamplesStrategy::endCurrentBeat() {
-    //nothign to do
+    //nothing to do
 }

@@ -85,6 +85,17 @@ public:
         expectEquals(static_cast<unsigned long long>(264600), it->getSampleNumber());
         expectEquals(3, it->getCurrentPlaybackInfo().beatsPerMeasure);
         expectWithinAbsoluteError(80.0f, it->getCurrentPlaybackInfo().tempo, .0000001f);
+
+
+        it = data.getBeatIterator(defaults);
+        it->advanceUsingSamples(1289925);
+        expectEquals(9, it->getMeasureNumber());
+        expectWithinAbsoluteError(9.75, it->getPreciseMeasureNumber(), .0000001);
+        expectWithinAbsoluteError(3.0, it->getElapsedBeatsInMeasure(), .0000001);
+        expectEquals(static_cast<unsigned long long>(1289925), it->getSampleNumber());
+        expectEquals(4, it->getCurrentPlaybackInfo().beatsPerMeasure);
+        expectWithinAbsoluteError(80.0f, it->getCurrentPlaybackInfo().tempo, .0000001f);
+        
     }
     
     void testNoTempoChangesAndMeasureLengthChangesAtMeasureBoundaries(MidiData &data, float beatIncr) {
@@ -103,24 +114,24 @@ public:
         options.setSamplesPerBeatFromSampleRate(sampleRate);
         
         //validate measures 1 and 2
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
 
         
         //validate measures 3 and 4
         options.setNumBeatsToValidate(6);
         options.setBeatsPerMeasure(3);
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
 
         //validate measures 5, 6, 7
         options.setNumBeatsToValidate(18);
         options.setBeatsPerMeasure(6);
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
 
         //validate measures 8, 9, 10
 
         options.setNumBeatsToValidate(12);
         options.setBeatsPerMeasure(4);
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
     }
 
     void testNoTempoChangesTimeSignatureChangesOnBeatWithinMeasure() {
@@ -154,14 +165,14 @@ public:
         
         
         //validate measures 1 and 2
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
 
         //validate measure 3 -- should be a full 3 beat measure
         //validate measure 4 -- should only have 2 beats since it was truncated
         options.setNumBeatsToValidate(5);
         options.setBeatsPerMeasure(3);
         
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
 
         
         //validate measures 5, 6
@@ -171,7 +182,7 @@ public:
         options.setInitialBeatInStartMeasure(0);
         options.setBeatsPerMeasure(6);
         options.setNumBeatsToValidate(12);
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
 
 
     }
@@ -213,7 +224,7 @@ public:
         options.setBeatIncrement(1.0f);
         options.setNumBeatsToValidate(4);
         //validate measures 1 -- should have 4 full beats
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
         
         options.setNumBeatsToValidate(2);
         
@@ -221,11 +232,11 @@ public:
     
         //validate measure 2 -- should be truncated to 3 beats.  Last beat should be shortened to 1550 samples
 
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
         
         options.setNumBeatsToValidate(1);
         options.setExpectedSamplesPerBeat(1550);
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
         
         options.setBeatsPerMeasure(3);
         options.setNumBeatsToValidate(1);
@@ -236,7 +247,7 @@ public:
         options.setInitialBeatInStartMeasure(0);
         
         //validate measure 3 - should be 10000 samples, 1 beat
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
 
         
         //rest measure position since last measure was truncated
@@ -247,7 +258,7 @@ public:
         options.setExpectedSamplesPerBeat(10000);
         
         //validate measure 4 - should be 10000 samples, 1 beat
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
   
         options.setBeatsPerMeasure(4);
         options.setNumBeatsToValidate(4);
@@ -257,12 +268,12 @@ public:
         options.setInitialBeatInStartMeasure(0);
         
         //validate measure 5 - should be 4 full beats
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
         
         options.setNumBeatsToValidate(12);
         options.setBeatsPerMeasure(6);
         //validate measures 6,7 should be 6 full beats
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
     }
     
     
@@ -326,19 +337,19 @@ public:
         options.setExpectedTempo(defaults.tempo);
         options.setBeatsPerMeasure(4);
         options.setBeatIncrement(1.0f);
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
         
         options.setNumBeatsToValidate(1);
         options.setExpectedSamplesPerBeat(1550);
         
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
         
         options.setNumBeatsToValidate(1);
         options.setBeatsPerMeasure(3);
         options.setExpectedSamplesPerBeat(10000);
         
         //validate measure 3 - should be 10000 samples, 1 beat
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
 
         options.setNumBeatsToValidate(1);
         options.setBeatsPerMeasure(5);
@@ -349,7 +360,7 @@ public:
 
 
         //validate measure 4 - should be 10000 samples, 1 beat
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
 
         
         options.setNumBeatsToValidate(4);
@@ -360,12 +371,12 @@ public:
         options.setExpectedSamplesPerBeat(expectedSamplesPerBeat);
         
         //validate measure 5 - should be 4 full beats
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
         
         //validate measures 6,7 should be 6 full beats
         options.setNumBeatsToValidate(12);
         options.setBeatsPerMeasure(6);
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
  
     }
     
@@ -406,25 +417,25 @@ public:
         options.setSamplesPerBeatFromSampleRate(sampleRate);
 
         //validate measures 1 and 2
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
         
         //validate measures 3 and 4
         options.setExpectedTempo(120);
         options.setSamplesPerBeatFromSampleRate(sampleRate);
         options.setNumBeatsToValidate(8);
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
         
         //validate measures 5, 6, 7, 8
         options.setExpectedTempo(60);
         options.setNumBeatsToValidate(16);
         options.setSamplesPerBeatFromSampleRate(sampleRate);
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
        
         //validate measures 9, 10
         options.setNumBeatsToValidate(8);
         options.setExpectedTempo(80);
         options.setSamplesPerBeatFromSampleRate(sampleRate);
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
 
     }
     
@@ -462,20 +473,20 @@ public:
         options.setSamplesPerBeatFromSampleRate(sampleRate);
 
         //validate measures 1 and 2
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
         
         options.setNumBeatsToValidate(7);
         options.setExpectedTempo(120);
         options.setSamplesPerBeatFromSampleRate(sampleRate);
 
 
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
         
         options.setExpectedTempo(60);
         options.setNumBeatsToValidate(18);
         options.setSamplesPerBeatFromSampleRate(sampleRate);
         
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
         
         options.setExpectedTempo(80);
         options.setNumBeatsToValidate(9);
@@ -532,7 +543,7 @@ public:
         options.setSamplesPerBeatFromSampleRate(sampleRate);
 
         //validate measure 1
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
         
         
         //validate measure 2 beats 0 and 1
@@ -541,19 +552,19 @@ public:
         options.setStartSample(161700);
         options.setSamplesPerBeatFromSampleRate(sampleRate);
         options.setNumBeatsToValidate(2);
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
         
         //validate measure 2 beat 2 to measure 4 beat 0
         options.setNumBeatsToValidate(7);
         options.setExpectedTempo(120);
         options.setSamplesPerBeatFromSampleRate(sampleRate);
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
         
         //validate measure 4 beat 1 to measure 5 beat 1
         options.setNumBeatsToValidate(5);
         options.setExpectedTempo(60);
         options.setSamplesPerBeatFromSampleRate(sampleRate);
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
         
         //validate measure 5 beat 2 to measure 8 beat 2
         options.setNumBeatsToValidate(13);
@@ -561,20 +572,20 @@ public:
         options.setSamplesPerBeatFromSampleRate(sampleRate);
         //need to adjust expected start sample due to tempo change at sample 549780
         options.setStartSample(568680);
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
         
         //validate measure 8 beat 3 to measure 9 beat 2
         options.setNumBeatsToValidate(4);
         options.setExpectedTempo(100);
         options.setSamplesPerBeatFromSampleRate(sampleRate);
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
 
         //validate measure 9 beat 3 to measure 10 beat 3
         //need to update expected start sample due to tempo change at sample 1152690
         options.setStartSample(1167390);
         options.setExpectedTempo(90);
         options.setSamplesPerBeatFromSampleRate(sampleRate);
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
     }
     
     void testBeatIncrCrossesMeasureBoundary() {
@@ -678,24 +689,24 @@ public:
         options.setSamplesPerBeatFromSampleRate(sampleRate);
         
         //validate measure 1
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
         
         //validate measure 2 beat 0 to measure 3 beat 0
         options.setNumBeatsToValidate(4);
         options.setBeatsPerMeasure(3);
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
         
         //validate measure 3 beat 1 to measure 3 beat 2
         options.setNumBeatsToValidate(2);
         options.setExpectedTempo(120);
         options.setSamplesPerBeatFromSampleRate(sampleRate);
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
         
         //validate measure 4 beat 0 to measure 5 beat 1
         
         options.setNumBeatsToValidate(6);
         options.setBeatsPerMeasure(4);
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
         
         //validate measure 6 (measure 6 beat 0 to measure 6 beat 5)
         options.setBeatsPerMeasure(6);
@@ -705,13 +716,13 @@ public:
         //prev measure was truncated.  Reset expected measure position
         options.setStartMeasure(6);
         options.setInitialBeatInStartMeasure(0);
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
         
         //validate measure 7 beat 0 to measure 9 beat 3 (all of measure 7 to 8.  Measure 9 is truncated)
         options.setNumBeatsToValidate(10);
         options.setExpectedTempo(120);
         options.setSamplesPerBeatFromSampleRate(sampleRate);
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
         
         //validate measure 10 beat 0 to measure 11 beat 3 (all of measures 10 an 11)
         //measure 9 was truncated.  Reset expected measure position
@@ -720,7 +731,7 @@ public:
         options.setExpectedTempo(80);
         options.setBeatsPerMeasure(4);
         options.setSamplesPerBeatFromSampleRate(sampleRate);
-        validateMeasures(it, options);
+        validateMeasures(data, defaults, it, options);
         
         //test advance using samples
         
@@ -871,11 +882,19 @@ public:
         float expectedTempo;
         float beatIncr;
         double numBeatsToValidate;
-
+        double totalBeatsValidated = 0;
     public:
 
         void setNumBeatsToValidate(int n) {
             this->numBeatsToValidate = n;
+        }
+        
+        void incrementBeatsValidated(double value) {
+            totalBeatsValidated += value;
+        }
+        
+        double getTotalBeatsValidated() {
+            return totalBeatsValidated;
         }
         
         void setSamplesPerBeatFromSampleRate(double sampleRate) {
@@ -952,7 +971,7 @@ public:
      * nominalBeatsPerMeasure - reported beats per measure in iterator
      * effectiveBeatsPerMeasure - actual beats per measure - will be shorter if measure is truncated due to a time signature change
      */
-    void validateMeasures(std::shared_ptr<BeatIterator> it, ValidateMeasureOptions & options) {
+    void validateMeasures(MidiData &data, PlaybackInfo& defaults, std::shared_ptr<BeatIterator> it, ValidateMeasureOptions & options) {
         double currentSample = options.getStartSample();
         int currentMeasure = options.getStartMeasure();
         double currentBeat = options.getInitialBeatInStartMeasure();
@@ -982,9 +1001,33 @@ public:
             expectWithinAbsoluteError(options.getExpectedTempo(), it->getCurrentPlaybackInfo().tempo, .00001f);
             expectEquals(options.getBeatsPerMeasure(), it->getCurrentPlaybackInfo().beatsPerMeasure);
 
+            //validate navigate to exact sample number
+            std::shared_ptr<BeatIterator> it2 = data.getBeatIterator(defaults);
+            it2->advanceUsingSamples(currentSample);
+            expectEquals(static_cast<unsigned long long>(currentSample), it2->getSampleNumber());
+            expectEquals(currentMeasure, it2->getMeasureNumber());
+            expectWithinAbsoluteError(currentMeasure + currentBeat/options.getBeatsPerMeasure(), it2->getPreciseMeasureNumber(), .00001);
+            expectWithinAbsoluteError(currentBeat, it2->getElapsedBeatsInMeasure(), .00001);
+
+            expectWithinAbsoluteError(options.getExpectedTempo(), it2->getCurrentPlaybackInfo().tempo, .00001f);
+            expectEquals(options.getBeatsPerMeasure(), it2->getCurrentPlaybackInfo().beatsPerMeasure);
+            
+            //validate navigate to exact beat number
+            
+            std::shared_ptr<BeatIterator> it3 = data.getBeatIterator(defaults);
+            it3->advanceUsingBeats(options.getTotalBeatsValidated());
+            expectEquals(static_cast<unsigned long long>(currentSample), it3->getSampleNumber());
+            expectEquals(currentMeasure, it3->getMeasureNumber());
+            expectWithinAbsoluteError(currentMeasure + currentBeat/options.getBeatsPerMeasure(), it3->getPreciseMeasureNumber(), .00001);
+            expectWithinAbsoluteError(currentBeat, it3->getElapsedBeatsInMeasure(), .00001);
+
+            expectWithinAbsoluteError(options.getExpectedTempo(), it3->getCurrentPlaybackInfo().tempo, .00001f);
+            expectEquals(options.getBeatsPerMeasure(), it3->getCurrentPlaybackInfo().beatsPerMeasure);
+            
             currentSample += options.getExpectedSamplesPerBeat();
             currentBeat += options.getBeatIncrement();
             beatsProcessed += options.getBeatIncrement();
+            options.incrementBeatsValidated(options.getBeatIncrement());
             it->advanceUsingBeats(options.getBeatIncrement());
         }
         options.setStartSample(currentSample);

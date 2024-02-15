@@ -23,16 +23,18 @@ public:
     //this is used to advance to subsequent beat makers after
     //the first beat marker has been found
     void advanceUsingBeats(double nBeats);
-    void advanceUsingSamples(unsigned long long nSamples);
+    void advanceUsingSamples(double nSamples);
     int getMeasureNumber();
     double getElapsedBeatsInMeasure();
     double getPreciseMeasureNumber(); // the percentage of the way we are through the current measure
     unsigned long long getSampleNumber();
     const PlaybackInfo & getCurrentPlaybackInfo();
+    
 private:
     void advance(BeatIteratorAdvanceStrategy & strategy);
     inline void advanceBeats(double nBeats);
-    inline double samplesToBeats(double samples);
+    inline double beatsToSamples(double nBeats) const;
+    inline double samplesToBeats(double samples) const;
     MuseSoundsEvent findEffectiveLastEventAtTimestamp(unsigned long long sampleNumber);
     double m_sampleRate;
     double m_currentSampleNumber;

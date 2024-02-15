@@ -16,7 +16,6 @@ class BeatIteratorAdvanceStrategy {
 public:
     virtual void recordSamplesProcessed(double samples, double sampleRate, PlaybackInfo & curPlaybackInfo) = 0;
     virtual double getRemainingSamples(double sampleRate, PlaybackInfo & curPlaybackInfo) = 0;
-    virtual double getBeatsProcessed() = 0;
     virtual void endCurrentBeat() = 0;
 protected:
     inline double samplesToBeats(double samples, double sampleRate,  PlaybackInfo & playbackInfo) const;
@@ -28,7 +27,6 @@ public:
     AdvanceUsingBeatsStrategy(double beatsToProcess);
     void recordSamplesProcessed(double samples, double sampleRate, PlaybackInfo & curPlaybackInfo) override;
     double getRemainingSamples(double sampleRate, PlaybackInfo & curPlaybackInfo) override;
-    double getBeatsProcessed() override;
     void endCurrentBeat() override;
 private:
     const double m_totalBeats;
@@ -40,7 +38,6 @@ public:
     AdvanceUsingSamplesStrategy(double samplesToProcess);
     void recordSamplesProcessed(double samples, double sampleRate, PlaybackInfo & curPlaybackInfo) override;
     double getRemainingSamples(double sampleRate, PlaybackInfo & curPlaybackInfo) override;
-    double getBeatsProcessed() override;
     void endCurrentBeat() override;
 private:
     double m_totalBeats;
