@@ -84,6 +84,7 @@ void BeatIterator::advance(BeatIteratorAdvanceStrategy & strategy) {
                 double beatsUntilEvent = samplesToBeats(samplesUntilEvent);
                 double measuresUntilEvent = beatsUntilEvent / m_curPlaybackInfo.beatsPerMeasure;
                 double wholeMeasuresUntilEvent = std::floor(measuresUntilEvent);
+                double wholeBaeatsUntilEvent = std::floor(beatsUntilEvent);
                 double samplesInWholeMeasuresUntilEvent = beatsToSamples(wholeMeasuresUntilEvent * m_curPlaybackInfo.beatsPerMeasure);
                 strategy.recordSamplesProcessed(samplesInWholeMeasuresUntilEvent, m_sampleRate, m_curPlaybackInfo);
                 
@@ -100,7 +101,10 @@ void BeatIterator::advance(BeatIteratorAdvanceStrategy & strategy) {
                 m_currentSampleNumber = timestamp;
                 if (m_elapsedBeatsInMeasure > 0) {
                     //strategy.recordSamplesProcessed(remainingSamplesToEvent, m_sampleRate, m_curPlaybackInfo);
-                    strategy.endCurrentBeat();
+                    if (beatsUntilEvent > wholeBaeatsUntilEvent) {
+                        //beat was truncated
+                        strategy.endCurrentBeat();
+                    }
                     //truncate measure
                     m_currentMeasureNumber++;
                     m_elapsedBeatsInMeasure = 0;
