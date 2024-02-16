@@ -11,6 +11,9 @@
 #include <JuceHeader.h>
 #include "MuseSoundsEvent.h"
 #include "MidiData.h"
+
+class MidiViewerComponent;
+
 /*
  * Ruler:
  
@@ -18,16 +21,39 @@
  *   |      |1               |2               |
  *   |      |   |   |   |    |    |   |   |   |
  *   +------+----+---+---+---+----+---+---+---+
-*    |      |    |   |   |   |    |   |   |   |
-
+ *    |      |    |   |   |   |    |   |   |   |
  *  - thicker lines on beat
  */
 
+class MidiViewerComponentHeader : public juce::Component {
+public:
+    MidiViewerComponentHeader(MidiViewerComponent* parent);
+    void paint (Graphics&) override;
+    
+    /**
+     * Callback to perform the layout for the component
+     */
+    void resized() override;
+    
+private:
+    MidiViewerComponent * parent;
+};
+
+class MidiViewerComponentBody : public juce::Component {
+public:
+    MidiViewerComponentBody(MidiViewerComponent* parent);
+    void paint (Graphics&) override;
+    
+    /**
+     * Callback to perform the layout for the component
+     */
+    void resized() override;
+private:
+    MidiViewerComponent * parent;
+};
 
 
-
-
-class MidiViewerComponent : public juce::Component {
+class MidiViewerComponent : public juce::Component, public juce::ScrollBar::Listener {
 public:
     
     MidiViewerComponent();
@@ -39,9 +65,14 @@ public:
      * Callback to perform the layout for the component
      */
     void resized() override;
+    
+    //called when body horinzation scrollbar moves
+    void scrollBarMoved (ScrollBar* scrollBarThatHasMoved, double newRangeStart);
 
 private:
-    
+    friend class MidiViewerComponentBody;
+    friend class MidiViewerComponentHeader;
+
     struct ColorScheme {
     
         Colour rulerBottomLineColor;
@@ -54,7 +85,9 @@ private:
         Colour noteRectangleBorderColor;
         Colour pitchSeparatorLineColor;
     };
-    
+    juce::Viewport bodyVp;
+    MidiViewerComponentHeader header;
+    MidiViewerComponentBody body;
     inline std::shared_ptr<MuseSoundsEvent> createTimeSignatureEvent(unsigned long long time, int beatsPerMeasure);
     inline std::shared_ptr<MuseSoundsEvent> createTempoEvent(unsigned long long time, double tempo);
     inline unsigned int getRowHeightInPixels();
@@ -62,7 +95,7 @@ private:
     void paintRulerAndGrid(juce::Graphics &g);
     //the will be configurable in some way (probably as a scale factor)
     unsigned int m_rowHeight = 20;
-    unsigned int m_measureWidth = 2500;
+    unsigned int m_measureWidth = 2500;//10000;//2500;
     
     const unsigned int rulerHeight = 20;
     const unsigned int subBeatTickHeight = 10;
@@ -71,7 +104,6 @@ private:
     const float DEFAULT_BEATS_PER_MINUTE = 80;
     const int DEFAULT_BEATS_PER_MEASURE = 4;
     MidiData midiData;
-    std::shared_ptr<Viewport> m_containingViewPort;
     static const PlaybackInfo DEFAULT_PLAYBACK_INFO;
     //time signature changes
     //rendering: process iterator of events from left to right

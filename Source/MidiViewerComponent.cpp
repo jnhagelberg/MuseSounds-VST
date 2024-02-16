@@ -19,6 +19,124 @@
     return getLightColorScheme();
 }
 
+MidiViewerComponentHeader::MidiViewerComponentHeader(MidiViewerComponent * parent) :
+parent(parent) {
+    
+}
+
+void MidiViewerComponentHeader::paint(juce::Graphics &g) {
+    MidiViewerComponent::ColorScheme scheme = parent->getCurrentColorScheme();
+
+    //fill ruler area
+    g.fillAll (scheme.rulerBackgroundColor);
+
+
+    //fill note area
+
+    unsigned int rulerY = getHeight();
+    g.setColour(scheme.measureRowBackgroundColor);
+    g.fillRect(0, rulerY, getWidth(), getHeight());
+
+    float rulerLineThickness = 0.3f;
+    float measureBarThickness = 2.0f;
+    float wholeBeatThickness = 1.0f;
+
+    g.setColour(scheme.rulerBottomLineColor);
+    g.drawLine(0, rulerY, getWidth(), rulerY);
+
+
+    uint64_t lastSampleNumber = parent->midiData.getLastEventTimestamp();
+    std::shared_ptr<BeatIterator> beatIt = parent->midiData.getBeatIterator(parent->DEFAULT_PLAYBACK_INFO);
+    int measureNumber = 0;
+    int endOfLastMeasureLabelX = 0;
+    while(beatIt->getSampleNumber() <= lastSampleNumber) {
+        uint64_t curSampleNumber = beatIt->getSampleNumber();
+        int pixelForSample = curSampleNumber / parent->getSamplesPerPixel();
+        int curMeasureNumber = beatIt->getMeasureNumber();
+        double beat = beatIt->getElapsedBeatsInMeasure();
+        bool isWholeBeat = std::abs(beat - static_cast<int>(beat)) < .00001;
+        if (curMeasureNumber != measureNumber) {
+           
+            //we are at the start of a new measure.  Draw thick vertical line
+            Font f;
+            g.setFont(f);
+       
+            //draw measure number
+            String measureNumString = String(curMeasureNumber);
+            int textWidth = f.getStringWidth(measureNumString) + 2;
+            int textX = pixelForSample + 3;
+            //only draw measure number if it does not overlap with the previous one
+            if (textX > endOfLastMeasureLabelX) {
+                g.setColour(scheme.measureLineColour);
+                g.drawLine(pixelForSample, 0, pixelForSample, getHeight(), measureBarThickness);
+                g.setColour(scheme.measureNumberColor);
+                g.drawText(measureNumString, textX, 0, textWidth, getHeight(), Justification::left);
+                endOfLastMeasureLabelX = textX + textWidth;
+            }
+            measureNumber = curMeasureNumber;
+        }
+        else if(isWholeBeat) {
+            //draw portion from top of ruler down
+            g.setColour(scheme.wholeBeatLineColur);
+            g.drawLine(pixelForSample, getHeight(), pixelForSample, getHeight(), wholeBeatThickness);
+        }
+        beatIt->advanceUsingBeats(.25);
+    }
+}
+
+void MidiViewerComponentHeader::resized() {
+    repaint();
+}
+
+MidiViewerComponentBody::MidiViewerComponentBody(MidiViewerComponent * parent) :
+parent(parent) {
+   
+}
+
+void MidiViewerComponentBody::paint(juce::Graphics &g) {
+    
+    //TODO: make these constants
+    float rulerLineThickness = 0.3f;
+    float measureBarThickness = 2.0f;
+    float wholeBeatThickness = 1.0f;
+    
+    //draw background
+    MidiViewerComponent::ColorScheme scheme = parent->getCurrentColorScheme();
+    
+    std::shared_ptr<BeatIterator> beatIt = parent->midiData.getBeatIterator(parent->DEFAULT_PLAYBACK_INFO);
+    int measureNumber = 0;
+    uint64_t lastSampleNumber = parent->midiData.getLastEventTimestamp();
+
+    while(beatIt->getSampleNumber() <= lastSampleNumber) {
+        uint64_t curSampleNumber = beatIt->getSampleNumber();
+        int pixelForSample = curSampleNumber / parent->getSamplesPerPixel();
+        int curMeasureNumber = beatIt->getMeasureNumber();
+        double beat = beatIt->getElapsedBeatsInMeasure();
+        bool isWholeBeat = std::abs(beat - static_cast<int>(beat)) < .00001;
+        if (curMeasureNumber != measureNumber) {
+            g.setColour(scheme.measureLineColour);
+            //we are at the start of a new measure.  Draw thick vertical line
+            g.drawLine(pixelForSample, 0, pixelForSample, getHeight(), measureBarThickness);
+            //draw measure number
+            //String measureNumString = String(curMeasureNumber);
+            //g.setColour(scheme.measureNumberColor);
+            //g.drawText(measureNumString, pixelForSample + 3, 0, 100, rulerY, Justification::left);
+            measureNumber = curMeasureNumber;
+        }
+        else if(isWholeBeat) {
+            //draw portion from top of ruler down
+            g.setColour(scheme.wholeBeatLineColur);
+            g.drawLine(pixelForSample, 0, pixelForSample, getHeight(), wholeBeatThickness);
+        }
+        beatIt->advanceUsingBeats(.25);
+    }
+}
+
+
+void MidiViewerComponentBody::resized() {
+    repaint();
+}
+
 const MidiViewerComponent::ColorScheme & MidiViewerComponent::getCurrentColorScheme() {
     if (Desktop::getInstance().isDarkModeActive()) {
         return DARK_SCHEME;
@@ -43,7 +161,10 @@ const MidiViewerComponent::ColorScheme & MidiViewerComponent::getCurrentColorSch
 }
 
 
-MidiViewerComponent::MidiViewerComponent() {
+MidiViewerComponent::MidiViewerComponent() :
+    body(this),
+    header(this) {
+
     
     //for now add some test data
     m_sampleRate = 480000;
@@ -88,7 +209,25 @@ MidiViewerComponent::MidiViewerComponent() {
     
     std::shared_ptr<MuseSoundsEvent> event9 = createTempoEvent(100926100, 120); //measure 10, beat 0
     event9->newBeatsPerMeasure = 4;
+    midiData.addEvent(event9);
     
+   // headerVp.setViewedComponent( &header, false);
+    bodyVp.setViewedComponent( &body, false);
+
+   // headerVp.setScrollBarsShown(false, false);
+    bodyVp.setScrollBarsShown(true, true);
+    bodyVp.setScrollOnDragEnabled(true);
+    bodyVp.getHorizontalScrollBar().addListener(this);
+
+    addAndMakeVisible(header);
+    addAndMakeVisible(bodyVp);
+}
+
+//called when body horizontal scrollbar is moved
+void MidiViewerComponent::scrollBarMoved (ScrollBar* bodyScrollbar, double newRangeStart) {
+
+    int calculatedNewRangeStart = static_cast<int>(newRangeStart)*-1;
+    header.setTopLeftPosition(calculatedNewRangeStart, 0);
 }
 
 inline std::shared_ptr<MuseSoundsEvent> MidiViewerComponent::createTimeSignatureEvent(unsigned long long time, int beatsPerMeasure) {
@@ -110,87 +249,32 @@ MidiViewerComponent::~MidiViewerComponent() {
 }
 
 void MidiViewerComponent::paint (juce::Graphics& g)  {
-    
-//    if (m_containingViewPort == nullptr) {
-//        viewableArea = m_containingViewPort->getViewArea();
-//    }
-//    else {
-//        viewableArea = getLocalBounds();
-//    }
-    
-//    float startSample = viewableArea.getY() * getSamplesPerPixel();
-    //float stamples = startMeasure *
-    //determine tempo and beats per measure at the location of the start measure
-  //  std::vector<MidiEvent>::iterator pos = findLastEventBefore(<#unsigned long long positionInSamples#>)
-    paintRulerAndGrid(g);
-    
-}
-
-//dark theme
-
-
-//light theme
-
-void MidiViewerComponent::paintRulerAndGrid(juce::Graphics &g) {
-
-    ColorScheme scheme = getCurrentColorScheme();
-
-    //fill ruler area
-    g.fillAll (scheme.rulerBackgroundColor);
-  
-
-    //fill note area
-    
-    unsigned int rulerY = getRowHeightInPixels();
-    g.setColour(scheme.measureRowBackgroundColor);
-    g.fillRect(0, rulerY, getWidth(), getHeight());
-
-    float rulerLineThickness = 0.3f;
-    float measureBarThickness = 2.0f;
-    float wholeBeatThickness = 1.0f;
-    
-    g.setColour(scheme.rulerBottomLineColor);
-    g.drawLine(0, rulerY, getWidth(), rulerY);
-    
-    
-    uint64_t lastSampleNumber = midiData.getLastEventTimestamp();
-    std::shared_ptr<BeatIterator> beatIt = midiData.getBeatIterator(DEFAULT_PLAYBACK_INFO);
-    int measureNumber = 0;
-    
-    while(beatIt->getSampleNumber() <= lastSampleNumber) {
-        uint64_t curSampleNumber = beatIt->getSampleNumber();
-        int pixelForSample = curSampleNumber / getSamplesPerPixel();
-        int curMeasureNumber = beatIt->getMeasureNumber();
-        double beat = beatIt->getElapsedBeatsInMeasure();
-        bool isWholeBeat = std::abs(beat - static_cast<int>(beat)) < .00001;
-        if (curMeasureNumber != measureNumber) {
-            g.setColour(scheme.measureLineColour);
-            //we are at the start of a new measure.  Draw thick vertical line
-            g.drawLine(pixelForSample, 0, pixelForSample, getHeight(), measureBarThickness);
-            //draw measure number
-            String measureNumString = String(curMeasureNumber);
-            g.setColour(scheme.measureNumberColor);
-            g.drawText(measureNumString, pixelForSample + 3, 0, 100, rulerY, Justification::left);
-            measureNumber = curMeasureNumber;
-        }
-        else if(isWholeBeat) {
-            //draw portion from top of ruler down
-            g.setColour(scheme.wholeBeatLineColur);
-            g.drawLine(pixelForSample, rulerY, pixelForSample, getHeight(), wholeBeatThickness);
-        }
-        beatIt->advanceUsingBeats(.25);
-    }
+    //paint the background of the component
+   // g.fillAll (mse::getUIColourIfAvailable (LookAndFeel_V4::ColourScheme::UIColour::windowBackground));
+    g.fillAll(Colours::white);
 }
 
 inline unsigned int MidiViewerComponent::getRowHeightInPixels() {
     return m_rowHeight;
 }
+
 inline unsigned int MidiViewerComponent::getSamplesPerPixel() {
     return m_measureWidth;
 }
+
 /**
  * Callback to perform the layout for the component
  */
 void MidiViewerComponent::resized() {
-    repaint();
+    
+    uint64_t lastSampleNumber = midiData.getLastEventTimestamp();
+    bodyVp.setBounds(0, getRowHeightInPixels(), getWidth(), getHeight() - getRowHeightInPixels());
+    
+    int idealWidth = lastSampleNumber / getSamplesPerPixel();
+    //set to what the size would be if the whole thing was shown
+    header.setBounds(0, 0, idealWidth, getRowHeightInPixels());
+    int idealBodyHeight = 10000; //TBD
+    body.setBounds(0, 0, idealWidth, idealBodyHeight);
+    
+    //   headerVp.setBounds(0, 0, getWidth(), getRowHeightInPixels());
 }
