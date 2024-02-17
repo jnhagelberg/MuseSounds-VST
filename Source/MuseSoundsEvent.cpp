@@ -23,6 +23,11 @@ NoteInfo::NoteInfo() {
     
 }
 
+bool NoteInfo::operator==(const NoteInfo& other) const {
+    return noteNumber == other.noteNumber &&
+           velocity == other.velocity &&
+        lengthInSamples == other.lengthInSamples;
+}
 
 MuseSoundsEvent::MuseSoundsEvent(uint64_t ts, int duration, int midiChannel, int midiNoteNumber, uint8 velo) :
     positionInSamples(ts),
@@ -49,14 +54,30 @@ MuseSoundsEvent::MuseSoundsEvent(unsigned long long positionInSamples, float new
 }
 MuseSoundsEvent::MuseSoundsEvent(unsigned long long positionInSamples, int newBeatsPerMeasure) :
     positionInSamples(positionInSamples),
-    newBeatsPerMeasure(newBeatsPerMeasure) {
+    newTimeSignature(TimeSignatureInfo(newBeatsPerMeasure, 4)) {
     
+}
+
+TimeSignatureInfo::TimeSignatureInfo() {
+    
+}
+TimeSignatureInfo::TimeSignatureInfo(int beatsPerMeasure, int subdivisionQuantifier) :
+    beatsPerMeasure(beatsPerMeasure),
+    subdivisionQuantifier(subdivisionQuantifier) {
+}
+
+
+bool TimeSignatureInfo::operator==(const TimeSignatureInfo& other) const {
+    return beatsPerMeasure == other.beatsPerMeasure &&
+    subdivisionQuantifier == other.subdivisionQuantifier;
 }
 
 juce::String&  operator<< (juce::String& str, MuseSoundsEvent &event) {
     str += "timestamp = " + String(event.positionInSamples);
-    if (event.newBeatsPerMeasure.has_value()) {
-        str += ", newBeatsPerMeasure = " + String(*event.newBeatsPerMeasure);
+    if (event.newTimeSignature.has_value()) {
+        TimeSignatureInfo ts = *event.newTimeSignature;
+        str += ", beatsPerMeasure = " + String(ts.beatsPerMeasure);
+        str += ", subdivisionQuantifier = " + String(ts.subdivisionQuantifier);
     }
     if (event.newTempo.has_value()) {
         str += ", newTempo = " + String(*event.newTempo);
@@ -78,41 +99,28 @@ bool MuseSoundsEvent::operator>(const MuseSoundsEvent& other) const {
     return positionInSamples >  other.positionInSamples;
 }
 
+
+
+
 bool MuseSoundsEvent::operator==(const MuseSoundsEvent& other) const {
     
     if (positionInSamples != other.positionInSamples) {
         return false;
     }
     
-    if(newBeatsPerMeasure.has_value()) {
-        if (! other.newBeatsPerMeasure.has_value()) {
-            return false;
-        }
-        if( *newBeatsPerMeasure != *other.newBeatsPerMeasure) {
-            return false;
-        }
-    }
-    else {
-        if (other.newBeatsPerMeasure.has_value()) {
-            return false;
-        }
+    if (! mse::optionalsEqual(noteInfo, other.noteInfo)) {
+        return false;
     }
     
-    if(newTempo.has_value()) {
-        if (! other.newTempo.has_value()) {
-            return false;
-        }
-        if(! mse::approx_equal(*newTempo, *other.newTempo)) {
-            return false;
-        }
+    if (!  mse::optionalsEqual(newTimeSignature, other.newTimeSignature)) {
+        return false;
     }
-    else {
-        if (other.newTempo.has_value()) {
-            return false;
-        }
-    }
+    std::function<bool(float&, float&)> comp = [](float &v1, float &v2) {
+        return mse::approx_equal(v1, v2);
+    };
     
-    return true;
+    return mse::optionalsEqual(newTempo, other.newTempo, comp);
+  
 }
 
 

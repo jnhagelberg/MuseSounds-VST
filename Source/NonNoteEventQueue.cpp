@@ -14,6 +14,6 @@ AbstractEventQueue(eventIt, end) {
 
 
 bool NonNoteEventQueue::includeEvent(MidiEventPtr& event) {
-    return event->newBeatsPerMeasure.has_value() ||
+    return event->newTimeSignature.has_value() ||
            event->newTempo.has_value();
 }

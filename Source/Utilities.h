@@ -55,6 +55,34 @@ inline bool approx_equal(T v1, T v2) {
 }
 
 template<class T>
+inline bool optionalsEqual(std::optional<T> opt1, std::optional<T> opt2, std::function<bool(T&,T&)> const &comp) {
+    if(opt1.has_value()) {
+        if (! opt2.has_value()) {
+            return false;
+        }
+        if(! comp(*opt1, *opt2)) {
+            return false;
+        }
+    }
+    else {
+        if (opt2.has_value()) {
+            return false;
+        }
+    }
+    return true;
+}
+
+template<class T>
+inline bool optionalsEqual(std::optional<T> opt1, std::optional<T> opt2) {
+
+    std::function<bool(T&, T&)> comp = [](T &v1, T &v2) {
+        return v1 == v2;
+    };
+    
+    return optionalsEqual(opt1, opt2, comp);
+}
+
+template<class T>
 inline bool isPresentInSortedVector(const std::vector<T> &vector, T toFind)  {
     return std::binary_search(vector.begin(), vector.end(), toFind);
 }

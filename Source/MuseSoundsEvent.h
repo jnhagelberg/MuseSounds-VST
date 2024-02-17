@@ -15,10 +15,19 @@
 
 struct NoteInfo {
     NoteInfo();
-    NoteInfo(int notNumber, uint8 velo, int lengthInSamples);
+    NoteInfo(int noteNumber, uint8 velo, int lengthInSamples);
     int noteNumber;
     uint8 velocity;
     int lengthInSamples;
+    bool operator==(const NoteInfo& other) const;
+};
+
+struct TimeSignatureInfo {
+    TimeSignatureInfo();
+    TimeSignatureInfo(int beatsPerMeasure, int subdivisionQuantifier);
+    int beatsPerMeasure; //numerator
+    int subdivisionQuantifier; //denominator
+    bool operator==(const TimeSignatureInfo& other) const;
 };
 
 struct MuseSoundsEvent {
@@ -31,11 +40,13 @@ struct MuseSoundsEvent {
     uint64_t positionInSamples;
     std::optional<NoteInfo> noteInfo;
     std::optional<float> newTempo;
-    std::optional<int> newBeatsPerMeasure;
+    std::optional<TimeSignatureInfo> newTimeSignature;
     int channel;
     bool operator==(const MuseSoundsEvent& other) const;
     bool operator<(const MuseSoundsEvent& other) const;
     bool operator>(const MuseSoundsEvent& other) const;
+private:
+   
 };
 
 juce::String&  operator<< (juce::String& string, MuseSoundsEvent &value);

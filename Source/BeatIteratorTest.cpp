@@ -667,7 +667,9 @@ public:
         data.addEvent(event7);
 
         std::shared_ptr<MuseSoundsEvent> event8 = createTempoEvent(926100, 80); //measure 10, beat 0
-        event8->newBeatsPerMeasure = 4;
+        TimeSignatureInfo tsInfo;
+        tsInfo.beatsPerMeasure = 4;
+        event8->newTimeSignature = tsInfo;
         data.addEvent(event8);
 
         validateChangingTempoAndTimeSignatureUseCase(beatIncr, data, sampleRate);
@@ -862,15 +864,21 @@ public:
 
         
         std::shared_ptr<MuseSoundsEvent> event88 = createTempoEvent(926100, 13); //measure 10, beat 0
-        event88->newBeatsPerMeasure = 8;
+        TimeSignatureInfo tsInfo1;
+        tsInfo1.beatsPerMeasure = 8;
+        event88->newTimeSignature = tsInfo1;
         data.addEvent(event88);
         
         std::shared_ptr<MuseSoundsEvent> event89 = createTempoEvent(926100, 56); //measure 10, beat 0
-        event89->newBeatsPerMeasure = 15;
+        TimeSignatureInfo tsInfo2;
+        tsInfo2.beatsPerMeasure = 15;
+        event89->newTimeSignature = tsInfo2;
         data.addEvent(event89);
         
         std::shared_ptr<MuseSoundsEvent> event90 = createTempoEvent(926100, 80); //measure 10, beat 0
-        event90->newBeatsPerMeasure = 4;
+        TimeSignatureInfo tsInfo3;
+        tsInfo3.beatsPerMeasure = 4;
+        event90->newTimeSignature = tsInfo3;
         data.addEvent(event90);
 
         validateChangingTempoAndTimeSignatureUseCase(1.0, data, sampleRate);

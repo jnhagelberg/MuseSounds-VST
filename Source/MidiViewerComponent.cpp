@@ -107,7 +107,10 @@ MidiViewerComponent::MidiViewerComponent() :
     m_sampleRate = 480000;
     
     MuseSoundsEvent event1;
-    event1.newBeatsPerMeasure = 4;
+    TimeSignatureInfo info;
+    info.beatsPerMeasure = 4;
+    info.subdivisionQuantifier = 4;
+    event1.newTimeSignature = info;
     event1.positionInSamples = 0;
     event1.newTempo = 80;
     midiData.addEvent(event1);
@@ -118,34 +121,39 @@ MidiViewerComponent::MidiViewerComponent() :
     std::shared_ptr<MuseSoundsEvent> event0a = createTempoEvent(0, 80);
     midiData.addEvent(event0a);
 
-    std::shared_ptr<MuseSoundsEvent> event0b = createTimeSignatureEvent(0, 4);
+    std::shared_ptr<MuseSoundsEvent> event0b = createTimeSignatureEvent(0, 4, 4);
     midiData.addEvent(event0b);
     
-    std::shared_ptr<MuseSoundsEvent> event2 = createTimeSignatureEvent(132300, 3); //measure 2 beat 0
+    std::shared_ptr<MuseSoundsEvent> event2 = createTimeSignatureEvent(132300, 3, 4); //measure 2 beat 0
     midiData.addEvent(event2);
     
     std::shared_ptr<MuseSoundsEvent> event3 = createTempoEvent(264600, 120); //measure 3 beat 1
     midiData.addEvent(event3);
     
-    std::shared_ptr<MuseSoundsEvent> event4 = createTimeSignatureEvent(308700, 4); //measure 4 beat 0
+    std::shared_ptr<MuseSoundsEvent> event4 = createTimeSignatureEvent(308700, 4, 4); //measure 4 beat 0
     midiData.addEvent(event4);
     
     std::shared_ptr<MuseSoundsEvent> event5 = createTempoEvent(441000, 60); //measure 6, beat 0
     midiData.addEvent(event5);
 
-    std::shared_ptr<MuseSoundsEvent> event6 = createTimeSignatureEvent(441000, 6); //measure 6, beat 0
+    std::shared_ptr<MuseSoundsEvent> event6 = createTimeSignatureEvent(441000, 6, 8); //measure 6, beat 0
     midiData.addEvent(event6);
 
     std::shared_ptr<MuseSoundsEvent> event7 = createTempoEvent(705600, 120); //measure 7, beat 0
     midiData.addEvent(event7);
 
     std::shared_ptr<MuseSoundsEvent> event8 = createTempoEvent(926100, 80); //measure 10, beat 0
-    event8->newBeatsPerMeasure = 4;
+    TimeSignatureInfo tsInfo1;
+    tsInfo1.beatsPerMeasure = 4;
+        
+    event8->newTimeSignature = tsInfo1;
     midiData.addEvent(event8);
     
     
     std::shared_ptr<MuseSoundsEvent> event9 = createTempoEvent(100926100, 120); //measure 10, beat 0
-    event9->newBeatsPerMeasure = 4;
+    TimeSignatureInfo tsInfo2;
+    tsInfo2.beatsPerMeasure = 4;
+    event9->newTimeSignature = tsInfo2;
     midiData.addEvent(event9);
         
     std::shared_ptr<MuseSoundsEvent> event10 = createNoteEvent(0, 5, 1000, 20); //measure 10, beat 0
@@ -177,10 +185,13 @@ void MidiViewerComponent::scrollBarMoved (ScrollBar* bodyScrollbar, double newRa
     header.setTopLeftPosition(calculatedNewRangeStart, 0);
 }
 
-inline std::shared_ptr<MuseSoundsEvent> MidiViewerComponent::createTimeSignatureEvent(unsigned long long time, int beatsPerMeasure) {
+inline std::shared_ptr<MuseSoundsEvent> MidiViewerComponent::createTimeSignatureEvent(unsigned long long time, int beatsPerMeasure, int subdivisionQuantifier) {
     std::shared_ptr<MuseSoundsEvent> event = std::make_shared<MuseSoundsEvent>();
     event->positionInSamples = time;
-    event->newBeatsPerMeasure = beatsPerMeasure;
+    TimeSignatureInfo tsInfo;
+    tsInfo.beatsPerMeasure = beatsPerMeasure;
+    tsInfo.subdivisionQuantifier = subdivisionQuantifier;
+    event->newTimeSignature = tsInfo;
     return event;
 }
 

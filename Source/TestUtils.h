@@ -55,10 +55,23 @@ inline std::shared_ptr<MuseSoundsEvent> createNoteEvent(unsigned long long time,
     return event;
 }
 
+inline std::shared_ptr<MuseSoundsEvent> createTimeSignatureEvent(unsigned long long time, int beatsPerMeasure, int subdivisionQuantifier) {
+    std::shared_ptr<MuseSoundsEvent> event = std::make_shared<MuseSoundsEvent>();
+    TimeSignatureInfo info;
+    info.beatsPerMeasure = beatsPerMeasure;
+    info.subdivisionQuantifier = subdivisionQuantifier;;
+    event->positionInSamples = time;
+    event->newTimeSignature = info;
+    return event;
+}
+
 inline std::shared_ptr<MuseSoundsEvent> createTimeSignatureEvent(unsigned long long time, int beatsPerMeasure) {
     std::shared_ptr<MuseSoundsEvent> event = std::make_shared<MuseSoundsEvent>();
+    TimeSignatureInfo info;
+    info.beatsPerMeasure = beatsPerMeasure;
+    info.subdivisionQuantifier = 4;
     event->positionInSamples = time;
-    event->newBeatsPerMeasure = beatsPerMeasure;
+    event->newTimeSignature = info;
     return event;
 }
 

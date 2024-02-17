@@ -95,7 +95,7 @@ private:
     juce::Viewport bodyVp;
     MidiViewerComponentHeader header;
     MidiViewerComponentBody body;
-    inline std::shared_ptr<MuseSoundsEvent> createTimeSignatureEvent(unsigned long long time, int beatsPerMeasure);
+    inline std::shared_ptr<MuseSoundsEvent> createTimeSignatureEvent(unsigned long long time, int beatsPerMeasure, int subdivisionQuantifier);
     inline std::shared_ptr<MuseSoundsEvent> createTempoEvent(unsigned long long time, double tempo);
     inline std::shared_ptr<MuseSoundsEvent> createNoteEvent(unsigned long long time, uint8 noteNumber, int length, uint8 velo);
 

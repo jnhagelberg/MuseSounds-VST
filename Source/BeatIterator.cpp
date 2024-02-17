@@ -21,8 +21,9 @@ m_nonNoteEventQueue(eventIt, end)
 {
     
     MuseSoundsEvent timeZeroEvent = findEffectiveLastEventAtTimestamp(0); //find last event at "0"
-    if(timeZeroEvent.newBeatsPerMeasure.has_value()) {
-        m_curPlaybackInfo.beatsPerMeasure = *timeZeroEvent.newBeatsPerMeasure;
+    if(timeZeroEvent.newTimeSignature.has_value()) {
+        m_curPlaybackInfo.beatsPerMeasure = timeZeroEvent.newTimeSignature->beatsPerMeasure;
+        m_curPlaybackInfo.subdivisionQuantifier = timeZeroEvent.newTimeSignature->subdivisionQuantifier;
     }
     if(timeZeroEvent.newTempo.has_value()) {
         m_curPlaybackInfo.tempo = *timeZeroEvent.newTempo;
@@ -54,14 +55,14 @@ void BeatIterator::advance(BeatIteratorAdvanceStrategy & strategy) {
         
         if (nextEventPtr != nullptr) {
             unsigned long long timestamp = nextEventPtr->positionInSamples;
-            std::optional<int> newBeatsPerMeasure = nextEventPtr->newBeatsPerMeasure;
+            std::optional<TimeSignatureInfo> newTimeSignature = nextEventPtr->newTimeSignature;
             std::optional<float> newTempo = nextEventPtr->newTempo;
             
             //if there are multiple events at this timestamp, only use the last one
             MuseSoundsEvent lastEventAtSameTimestamp = findEffectiveLastEventAtTimestamp(timestamp);
             
-            if(lastEventAtSameTimestamp.newBeatsPerMeasure.has_value()) {
-                newBeatsPerMeasure = lastEventAtSameTimestamp.newBeatsPerMeasure;
+            if(lastEventAtSameTimestamp.newTimeSignature.has_value()) {
+                newTimeSignature = lastEventAtSameTimestamp.newTimeSignature;
             }
             
             if(lastEventAtSameTimestamp.newTempo.has_value()) {
@@ -75,7 +76,7 @@ void BeatIterator::advance(BeatIteratorAdvanceStrategy & strategy) {
             //logic increments the current sample number.
             
             //truncate beat (and measure) at the time signature event
-            if (newBeatsPerMeasure.has_value()) {
+            if (newTimeSignature.has_value()) {
 
                 //process measures before event
 
@@ -86,7 +87,8 @@ void BeatIterator::advance(BeatIteratorAdvanceStrategy & strategy) {
                 advanceBeats(beatsUntilEvent);
 
                 //process the event itself
-                m_curPlaybackInfo.beatsPerMeasure = *newBeatsPerMeasure;
+                m_curPlaybackInfo.beatsPerMeasure = newTimeSignature->beatsPerMeasure;
+                m_curPlaybackInfo.subdivisionQuantifier = newTimeSignature->subdivisionQuantifier;
                 m_currentSampleNumber = timestamp;
 
                 
@@ -149,8 +151,8 @@ MuseSoundsEvent BeatIterator::findEffectiveLastEventAtTimestamp(unsigned long lo
        MidiEventPtr eventPtr = m_nonNoteEventQueue.removeIfTimestampEqualTo(sampleNumber);
         if (eventPtr != nullptr) {
             
-            if (eventPtr->newBeatsPerMeasure.has_value()) {
-                result.newBeatsPerMeasure = eventPtr->newBeatsPerMeasure;
+            if (eventPtr->newTimeSignature.has_value()) {
+                result.newTimeSignature = eventPtr->newTimeSignature;
             }
             if  (eventPtr->newTempo.has_value()) {
                 result.newTempo = eventPtr->newTempo;
