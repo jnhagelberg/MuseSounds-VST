@@ -12,14 +12,16 @@ PlaybackInfo::PlaybackInfo() {
     
 }
 
-PlaybackInfo::PlaybackInfo(float tempo, int beatsPerMeasure) :
+PlaybackInfo::PlaybackInfo(float tempo, int beatsPerMeasure, int subdivisionQuantifier) :
     tempo(tempo),
-    beatsPerMeasure(beatsPerMeasure) {
+    beatsPerMeasure(beatsPerMeasure),
+    subdivisionQuantifier(subdivisionQuantifier) {
     
 }
 bool PlaybackInfo::operator==(const PlaybackInfo& other) const {
     return beatsPerMeasure == other.beatsPerMeasure &&
-    mse::approx_equal(tempo, other.tempo);
+            subdivisionQuantifier == other.subdivisionQuantifier &&
+        mse::approx_equal(tempo, other.tempo);
 
 }
 

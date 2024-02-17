@@ -11,7 +11,7 @@
 #include <stdio.h>
 #include "MuseSoundsEvent.h"
 #include "PlaybackInfo.h"
-#include "NonNoteEventEventQueue.h"
+#include "NonNoteEventQueue.h"
 #include "BeatIteratorAdvanceStrategy.h"
 
 
@@ -24,7 +24,9 @@ public:
     //the first beat marker has been found
     void advanceUsingBeats(double nBeats);
     void advanceUsingSamples(double nSamples);
+    void advanceUsingQuarterNotes(double quarterNotes);
     int getMeasureNumber();
+    double getElapsedQuarterNotesInMeasure();
     double getElapsedBeatsInMeasure();
     double getPreciseMeasureNumber(); // the percentage of the way we are through the current measure
     unsigned long long getSampleNumber();
@@ -42,7 +44,7 @@ private:
     double m_elapsedBeatsInMeasure; //0 at beginning of measure
     PlaybackInfo m_curPlaybackInfo;
     inline int getSamplesPerBeat();
-    NonNoteEventEventQueue m_nonNoteEventQueue;
+    NonNoteEventQueue m_nonNoteEventQueue;
 };
 
 

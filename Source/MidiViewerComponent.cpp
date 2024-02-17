@@ -7,12 +7,14 @@
 
 #include "MidiViewerComponent.h"
 #include "Utilities.h"
+#include "NoteEventQueue.h"
+#include "MeasurePainter.h"
 
 
 /* static */ const MidiViewerComponent::ColorScheme MidiViewerComponent::DARK_SCHEME = MidiViewerComponent::getDarkColorScheme();
 /* static */ const MidiViewerComponent::ColorScheme MidiViewerComponent::LIGHT_SCHEME = MidiViewerComponent::getLightColorScheme();
 
-/* static */ const PlaybackInfo MidiViewerComponent::DEFAULT_PLAYBACK_INFO(80, 4);
+/* static */ const PlaybackInfo MidiViewerComponent::DEFAULT_PLAYBACK_INFO(120, 4, 4);
 
 /* static */ const MidiViewerComponent::ColorScheme MidiViewerComponent::getDarkColorScheme() {
     //for now
@@ -30,63 +32,19 @@ void MidiViewerComponentHeader::paint(juce::Graphics &g) {
     //fill ruler area
     g.fillAll (scheme.rulerBackgroundColor);
 
-
-    //fill note area
-
-    unsigned int rulerY = getHeight();
-    g.setColour(scheme.measureRowBackgroundColor);
-    g.fillRect(0, rulerY, getWidth(), getHeight());
-
-    float rulerLineThickness = 0.3f;
-    float measureBarThickness = 2.0f;
-    float wholeBeatThickness = 1.0f;
-
-    g.setColour(scheme.rulerBottomLineColor);
-    g.drawLine(0, rulerY, getWidth(), rulerY);
-
-
-    uint64_t lastSampleNumber = parent->midiData.getLastEventTimestamp();
-    std::shared_ptr<BeatIterator> beatIt = parent->midiData.getBeatIterator(parent->DEFAULT_PLAYBACK_INFO);
-    int measureNumber = 0;
-    int endOfLastMeasureLabelX = 0;
-    while(beatIt->getSampleNumber() <= lastSampleNumber) {
-        uint64_t curSampleNumber = beatIt->getSampleNumber();
-        int pixelForSample = curSampleNumber / parent->getSamplesPerPixel();
-        int curMeasureNumber = beatIt->getMeasureNumber();
-        double beat = beatIt->getElapsedBeatsInMeasure();
-        bool isWholeBeat = std::abs(beat - static_cast<int>(beat)) < .00001;
-        if (curMeasureNumber != measureNumber) {
-           
-            //we are at the start of a new measure.  Draw thick vertical line
-            Font f;
-            g.setFont(f);
-       
-            //draw measure number
-            String measureNumString = String(curMeasureNumber);
-            int textWidth = f.getStringWidth(measureNumString) + 2;
-            int textX = pixelForSample + 3;
-            //only draw measure number if it does not overlap with the previous one
-            if (textX > endOfLastMeasureLabelX) {
-                g.setColour(scheme.measureLineColour);
-                g.drawLine(pixelForSample, 0, pixelForSample, getHeight(), measureBarThickness);
-                g.setColour(scheme.measureNumberColor);
-                g.drawText(measureNumString, textX, 0, textWidth, getHeight(), Justification::left);
-                endOfLastMeasureLabelX = textX + textWidth;
-            }
-            measureNumber = curMeasureNumber;
-        }
-        else if(isWholeBeat) {
-            //draw portion from top of ruler down
-            g.setColour(scheme.wholeBeatLineColur);
-            g.drawLine(pixelForSample, getHeight(), pixelForSample, getHeight(), wholeBeatThickness);
-        }
-        beatIt->advanceUsingBeats(.25);
-    }
+    RulerMeasurePainter painter(this, parent);
+    painter.paintMeasures(g);
 }
 
 void MidiViewerComponentHeader::resized() {
     repaint();
 }
+
+
+inline int  MidiViewerComponent::samplesToPixels(uint64_t samples) {
+    return samples / getSamplesPerPixel();
+}
+
 
 MidiViewerComponentBody::MidiViewerComponentBody(MidiViewerComponent * parent) :
 parent(parent) {
@@ -94,44 +52,23 @@ parent(parent) {
 }
 
 void MidiViewerComponentBody::paint(juce::Graphics &g) {
+    paintBackground(g);
     
-    //TODO: make these constants
-    float rulerLineThickness = 0.3f;
-    float measureBarThickness = 2.0f;
-    float wholeBeatThickness = 1.0f;
-    
-    //draw background
-    MidiViewerComponent::ColorScheme scheme = parent->getCurrentColorScheme();
-    
-    std::shared_ptr<BeatIterator> beatIt = parent->midiData.getBeatIterator(parent->DEFAULT_PLAYBACK_INFO);
-    int measureNumber = 0;
-    uint64_t lastSampleNumber = parent->midiData.getLastEventTimestamp();
-
-    while(beatIt->getSampleNumber() <= lastSampleNumber) {
-        uint64_t curSampleNumber = beatIt->getSampleNumber();
-        int pixelForSample = curSampleNumber / parent->getSamplesPerPixel();
-        int curMeasureNumber = beatIt->getMeasureNumber();
-        double beat = beatIt->getElapsedBeatsInMeasure();
-        bool isWholeBeat = std::abs(beat - static_cast<int>(beat)) < .00001;
-        if (curMeasureNumber != measureNumber) {
-            g.setColour(scheme.measureLineColour);
-            //we are at the start of a new measure.  Draw thick vertical line
-            g.drawLine(pixelForSample, 0, pixelForSample, getHeight(), measureBarThickness);
-            //draw measure number
-            //String measureNumString = String(curMeasureNumber);
-            //g.setColour(scheme.measureNumberColor);
-            //g.drawText(measureNumString, pixelForSample + 3, 0, 100, rulerY, Justification::left);
-            measureNumber = curMeasureNumber;
-        }
-        else if(isWholeBeat) {
-            //draw portion from top of ruler down
-            g.setColour(scheme.wholeBeatLineColur);
-            g.drawLine(pixelForSample, 0, pixelForSample, getHeight(), wholeBeatThickness);
-        }
-        beatIt->advanceUsingBeats(.25);
+    std::shared_ptr<NoteEventQueue> events =  parent->midiData.getNoteEvents();
+    MidiEventPtr ptr = nullptr;
+    while((ptr = events->remove()) != nullptr) {
+        //paint note event
     }
+    
+    //colors: R=2555, G = 255 - velo, B=0
 }
 
+
+void MidiViewerComponentBody::paintBackground(Graphics& g) {
+    
+    BodyMeasurePainter painter(this, parent);
+    painter.paintMeasures(g);
+}
 
 void MidiViewerComponentBody::resized() {
     repaint();
@@ -210,7 +147,17 @@ MidiViewerComponent::MidiViewerComponent() :
     std::shared_ptr<MuseSoundsEvent> event9 = createTempoEvent(100926100, 120); //measure 10, beat 0
     event9->newBeatsPerMeasure = 4;
     midiData.addEvent(event9);
-    
+        
+    std::shared_ptr<MuseSoundsEvent> event10 = createNoteEvent(0, 5, 1000, 20); //measure 10, beat 0
+    midiData.addEvent(event10);
+        
+    std::shared_ptr<MuseSoundsEvent> event11 = createNoteEvent(0, 6, 1000, 100); //measure 10, beat 0
+    midiData.addEvent(event11);
+       
+    std::shared_ptr<MuseSoundsEvent> event12 = createNoteEvent(0, 10, 1000, 255); //measure 10, beat 0
+    midiData.addEvent(event12);
+        
+        
    // headerVp.setViewedComponent( &header, false);
     bodyVp.setViewedComponent( &body, false);
 
@@ -244,6 +191,17 @@ inline std::shared_ptr<MuseSoundsEvent> MidiViewerComponent::createTempoEvent(un
     return event;
 }
 
+
+inline std::shared_ptr<MuseSoundsEvent> MidiViewerComponent::createNoteEvent(unsigned long long time, uint8 noteNumber, int length, uint8 velo) {
+    std::shared_ptr<MuseSoundsEvent> event = std::make_shared<MuseSoundsEvent>();
+    NoteInfo info;
+    info.lengthInSamples = length;
+    info.noteNumber= noteNumber;
+    info.velocity = velo;
+    event->noteInfo = info;
+    return event;
+}
+
 MidiViewerComponent::~MidiViewerComponent() {
     
 }
@@ -252,6 +210,15 @@ void MidiViewerComponent::paint (juce::Graphics& g)  {
     //paint the background of the component
    // g.fillAll (mse::getUIColourIfAvailable (LookAndFeel_V4::ColourScheme::UIColour::windowBackground));
     g.fillAll(Colours::white);
+    
+    //draw borders on ediges
+    g.setColour(Colours::black);
+    g.drawLine(0,          0,          0, getHeight(), .1);
+    g.drawLine(getWidth(), 0, getWidth(), getHeight(), .1);
+    g.drawLine(0,          0,             getWidth(), 0, .1);
+    g.drawLine(0,          getHeight(),   getWidth(), getHeight(), .1);
+    
+    
 }
 
 inline unsigned int MidiViewerComponent::getRowHeightInPixels() {
@@ -268,13 +235,13 @@ inline unsigned int MidiViewerComponent::getSamplesPerPixel() {
 void MidiViewerComponent::resized() {
     
     uint64_t lastSampleNumber = midiData.getLastEventTimestamp();
-    bodyVp.setBounds(0, getRowHeightInPixels(), getWidth(), getHeight() - getRowHeightInPixels());
-    
     int idealWidth = lastSampleNumber / getSamplesPerPixel();
-    //set to what the size would be if the whole thing was shown
     header.setBounds(0, 0, idealWidth, getRowHeightInPixels());
+    
+    int rowHeight = getRowHeightInPixels();
+    bodyVp.setBounds(0, rowHeight, getWidth(), getHeight() - rowHeight);
+    
+    //set to what the size would be if the whole thing was shown
     int idealBodyHeight = 10000; //TBD
     body.setBounds(0, 0, idealWidth, idealBodyHeight);
-    
-    //   headerVp.setBounds(0, 0, getWidth(), getRowHeightInPixels());
 }

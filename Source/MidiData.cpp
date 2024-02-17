@@ -73,6 +73,12 @@ std::shared_ptr<BeatIterator> MidiData::getBeatIterator(const PlaybackInfo & def
     return std::make_shared<BeatIterator>(defaults, begin, end, m_sampleRate);
 }
 
+std::shared_ptr<NoteEventQueue> MidiData::getNoteEvents() {
+    MidiEventIterator begin = m_events.begin();
+    const MidiEventIterator end = m_events.end();
+    return std::make_shared<NoteEventQueue>(begin, end);
+}
+
 void MidiData::addEvent(std::shared_ptr<MuseSoundsEvent> event) {
     m_events.insert({event->positionInSamples, event});
 }

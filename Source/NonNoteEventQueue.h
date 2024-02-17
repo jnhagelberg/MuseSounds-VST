@@ -11,9 +11,9 @@
 #include "AbstractEventQueue.h"
 #include <stdio.h>
 
-class NonNoteEventEventQueue : public AbstractEventQueue {
+class NonNoteEventQueue : public AbstractEventQueue {
 public:
-    NonNoteEventEventQueue(MidiEventIterator &eventIt, const MidiEventIterator &end);
+    NonNoteEventQueue(MidiEventIterator &eventIt, const MidiEventIterator &end);
 protected:
     virtual bool includeEvent(MidiEventPtr& event) override;
 };

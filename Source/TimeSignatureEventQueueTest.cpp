@@ -73,7 +73,7 @@ public:
         
         MidiEventIterator begin = midiEvents.begin();
         MidiEventIterator end = midiEvents.end();
-        NonNoteEventEventQueue queue(begin, end);
+        NonNoteEventQueue queue(begin, end);
         
         MidiEventPtr event = queue.peek();
         expect(event != nullptr);
@@ -153,15 +153,15 @@ public:
         MidiEventIterator begin = midiEvents.begin();
         MidiEventIterator end = midiEvents.end();
         
-        assertEventsFoundWithRemoveIfLessThanOrEqual(NonNoteEventEventQueue(begin, end), 20, {event0, event2, event4, event6});
-        assertEventsFoundWithRemoveIfLessThanOrEqual(NonNoteEventEventQueue(begin, end), 19, {event0, event2, event4});
-        assertEventsFoundWithRemoveIfLessThanOrEqual(NonNoteEventEventQueue(begin, end), 10, {event0, event2, event4});
-        assertEventsFoundWithRemoveIfLessThanOrEqual(NonNoteEventEventQueue(begin, end), 3, {event0, event2});
-        assertEventsFoundWithRemoveIfLessThanOrEqual(NonNoteEventEventQueue(begin, end), 2, {});
+        assertEventsFoundWithRemoveIfLessThanOrEqual(NonNoteEventQueue(begin, end), 20, {event0, event2, event4, event6});
+        assertEventsFoundWithRemoveIfLessThanOrEqual(NonNoteEventQueue(begin, end), 19, {event0, event2, event4});
+        assertEventsFoundWithRemoveIfLessThanOrEqual(NonNoteEventQueue(begin, end), 10, {event0, event2, event4});
+        assertEventsFoundWithRemoveIfLessThanOrEqual(NonNoteEventQueue(begin, end), 3, {event0, event2});
+        assertEventsFoundWithRemoveIfLessThanOrEqual(NonNoteEventQueue(begin, end), 2, {});
 
         begin = midiEvents.begin();
         end = midiEvents.end();
-        NonNoteEventEventQueue queue(begin, end);
+        NonNoteEventQueue queue(begin, end);
         
         for(int i = 0; i < 3; i++) {
             MidiEventPtr event = queue.removeIfTimestampLessThanOrEqualTo(i);
@@ -222,7 +222,7 @@ public:
         
         MidiEventIterator begin = midiEvents.begin();
         MidiEventIterator end = midiEvents.end();
-        NonNoteEventEventQueue queue(begin, end);
+        NonNoteEventQueue queue(begin, end);
         
         MidiEventPtr event = queue.removeIfTimestampEqualTo(4);
         expect(event == nullptr);
@@ -257,7 +257,7 @@ public:
     }
        
     
-    void assertEventsFoundWithRemoveIfLessThanOrEqual(NonNoteEventEventQueue queue, unsigned long long ts, std::vector<std::shared_ptr<MuseSoundsEvent>> expected) {
+    void assertEventsFoundWithRemoveIfLessThanOrEqual(NonNoteEventQueue queue, unsigned long long ts, std::vector<std::shared_ptr<MuseSoundsEvent>> expected) {
         for(int i = 0; i < expected.size(); i++) {
             MidiEventPtr foundPtr = queue.removeIfTimestampLessThanOrEqualTo(ts);
             std::shared_ptr<MuseSoundsEvent> expectedEvent = expected[i];
@@ -270,7 +270,7 @@ public:
         expect(found == nullptr);
     }
 
-    void assertEventsFoundWithRemoveIfEqual(NonNoteEventEventQueue queue, unsigned long long ts, std::vector<std::shared_ptr<MuseSoundsEvent>> expected) {
+    void assertEventsFoundWithRemoveIfEqual(NonNoteEventQueue queue, unsigned long long ts, std::vector<std::shared_ptr<MuseSoundsEvent>> expected) {
         for(int i = 0; i < expected.size(); i++) {
             MidiEventPtr found = queue.removeIfTimestampEqualTo(ts);
             std::shared_ptr<MuseSoundsEvent> expectedEvent = expected[i];

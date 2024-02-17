@@ -14,9 +14,10 @@
 
 struct PlaybackInfo {
     PlaybackInfo();
-    PlaybackInfo(float tempo, int beatsPerMeasure);
+    PlaybackInfo(float tempo, int beatsPerMeasure, int subdivisionQuantifier);
     float tempo;
-    int beatsPerMeasure;
+    int beatsPerMeasure; //time signature numberator
+    int subdivisionQuantifier; //time signature denominator
     bool operator==(const PlaybackInfo& other) const;
     double getMeasuresPerSecond() const;
 };

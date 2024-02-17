@@ -12,14 +12,16 @@
 #include "MuseSoundsEvent.h"
 #include "PlaybackInfo.h"
 #include "BeatIterator.h"
+#include "NoteEventQueue.h"
 
 class MidiData {
 public:
 
     
     //used for drawing ruler marks.  Gets beat iterator starting at time 0
-    std::shared_ptr<BeatIterator> getBeatIterator(const PlaybackInfo &defaults);
-    
+    std::shared_ptr<BeatIterator> getBeatIterator(const PlaybackInfo &defaults); //TODO: make const
+    std::shared_ptr<NoteEventQueue> getNoteEvents(); //TODO: make const
+
     //used to determine tempo and time signature at a given position
     std::optional<MidiEventIterator> findLastEventBefore(unsigned long long positionInSamples);
     
@@ -31,7 +33,6 @@ public:
     void addEvent(std::shared_ptr<MuseSoundsEvent> event);
    // void setLengthInSamples(unsigned long long);
     void setSampleRate(double sampleRate);
-    
     uint64_t getLastEventTimestamp();
     
     /**
