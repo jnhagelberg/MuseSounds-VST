@@ -7,6 +7,7 @@
 
 #include "BeatIterator.h"
 #include "AbstractEventQueue.h"
+#include "Utilities.h"
 
 BeatIterator::BeatIterator(const PlaybackInfo &startPlaybackInfo,
                            MidiEventIterator eventIt,
@@ -40,6 +41,10 @@ void BeatIterator::advanceUsingSamples(double samples) {
     advance(strategy);
 }
 
+void BeatIterator::advanceUsingQuarterNotes(double quarterNotes) {
+    AdvanceUsingQuarterNoteStrategy strategy(quarterNotes);
+    advance(strategy);
+}
 
 void BeatIterator::advance(BeatIteratorAdvanceStrategy & strategy) {
     
@@ -98,7 +103,7 @@ void BeatIterator::advance(BeatIteratorAdvanceStrategy & strategy) {
 
                     if (beatsUntilEvent > wholeBeatsUntilEvent) {
                         //beat was truncated
-                        strategy.endCurrentBeat();
+                        strategy.endCurrentBeat(m_curPlaybackInfo);
                     }
            
                     m_currentMeasureNumber++;
@@ -136,11 +141,11 @@ inline void BeatIterator::advanceBeats(double nBeats) {
     }
 }
 inline double BeatIterator::samplesToBeats(double samples) const {
-    return samples * m_curPlaybackInfo.tempo / (60.0 * m_sampleRate);
+    return mse::samplesToBeats(samples, m_sampleRate, m_curPlaybackInfo);
 }
 
 inline double BeatIterator::beatsToSamples(double nBeats) const {
-    return nBeats * 60.0 * m_sampleRate / m_curPlaybackInfo.tempo;
+    return mse::beatsToSamples(nBeats, m_sampleRate, m_curPlaybackInfo);
 }
 
 
@@ -177,6 +182,10 @@ double BeatIterator::getPreciseMeasureNumber() {
 
 double BeatIterator::getElapsedBeatsInMeasure() {
     return m_elapsedBeatsInMeasure;
+}
+
+double BeatIterator::getElapsedQuarterNotesInMeasure() {
+    return mse::beatsToQuarterNotes(m_elapsedBeatsInMeasure, m_curPlaybackInfo);
 }
 
 unsigned long long BeatIterator::getSampleNumber() {

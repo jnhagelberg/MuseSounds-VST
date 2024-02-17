@@ -34,7 +34,8 @@ void MeasurePainter::paintMeasures(Graphics &g) {
         else if(isWholeBeat) {
             onWholeBeatStart(g, pixelForSample);
         }
-        beatIt->advanceUsingBeats(.25);
+        beatIt->advanceUsingBeats(0.25);
+        //beatIt->advanceUsingQuarterNotes(1.0);
     }
 }
 
