@@ -10,7 +10,7 @@
 MeasurePainter::MeasurePainter(Component *component, MidiViewerComponent *parent) :
     m_parent(parent),
     m_component(component),
-    m_colorScheme(parent->getCurrentColorScheme()) {
+    m_colorScheme(ColorSchemes::getCurrentColorScheme()) {
         
 }
 
@@ -23,9 +23,10 @@ void MeasurePainter::paintMeasures(Graphics &g) {
 
     while(beatIt->getSampleNumber() <= lastSampleNumber) {
         uint64_t curSampleNumber = beatIt->getSampleNumber();
-        int pixelForSample = curSampleNumber / m_parent->getSamplesPerPixel();
+        int pixelForSample = m_parent->samplesToPixels(curSampleNumber);
         int curMeasureNumber = beatIt->getMeasureNumber();
         double beat = beatIt->getElapsedBeatsInMeasure();
+        //double beat = beatIt->getElapsedQuarterNotesInMeasure();
         bool isWholeBeat = std::abs(beat - static_cast<int>(beat)) < .00001;
         if (curMeasureNumber != measureNumber) {
             onMeasureStart(g, pixelForSample, curMeasureNumber);
@@ -53,64 +54,6 @@ void BodyMeasurePainter::onWholeBeatStart(Graphics &g, int pixel)  {
     g.setColour(m_colorScheme.wholeBeatLineColur);
     g.drawLine(pixel, 0, pixel, m_component->getHeight(), wholeBeatThickness);
 }
-
-
-/**
- 
- 
- unsigned int rulerY = getHeight();
- g.setColour(scheme.measureRowBackgroundColor);
- g.fillRect(0, rulerY, getWidth(), getHeight());
-
- float rulerLineThickness = 0.3f;
- float measureBarThickness = 2.0f;
- float wholeBeatThickness = 1.0f;
-
- g.setColour(scheme.rulerBottomLineColor);
- g.drawLine(0, rulerY, getWidth(), rulerY);
-
- float beatRulerHeightPct = .25f;
-
- uint64_t lastSampleNumber = parent->midiData.getLastEventTimestamp();
- std::shared_ptr<BeatIterator> beatIt = parent->midiData.getBeatIterator(parent->DEFAULT_PLAYBACK_INFO);
- int measureNumber = 0;
- int endOfLastMeasureLabelX = 0;
- while(beatIt->getSampleNumber() <= lastSampleNumber) {
-     uint64_t curSampleNumber = beatIt->getSampleNumber();
-     int pixelForSample = curSampleNumber / parent->getSamplesPerPixel();
-     int curMeasureNumber = beatIt->getMeasureNumber();
-     double beat = beatIt->getElapsedBeatsInMeasure();
-     bool isWholeBeat = std::abs(beat - static_cast<int>(beat)) < .00001;
-     if (curMeasureNumber != measureNumber) {
-        
-         //we are at the start of a new measure.  Draw thick vertical line
-         Font f;
-         g.setFont(f);
-    
-         //draw measure number
-         String measureNumString = String(curMeasureNumber);
-         int textWidth = f.getStringWidth(measureNumString) + 2;
-         int textX = pixelForSample + 3;
-         //only draw measure number if it does not overlap with the previous one
-         if (textX > endOfLastMeasureLabelX) {
-             g.setColour(scheme.measureLineColour);
-             g.drawLine(pixelForSample, 0, pixelForSample, getHeight(), measureBarThickness);
-             g.setColour(scheme.measureNumberColor);
-             g.drawText(measureNumString, textX, 0, textWidth, getHeight(), Justification::left);
-             endOfLastMeasureLabelX = textX + textWidth;
-         }
-         measureNumber = curMeasureNumber;
-     }
-     else if(isWholeBeat) {
-         //draw portion from top of ruler down
-         g.setColour(scheme.wholeBeatLineColur);
-         g.drawLine(pixelForSample, (1 - beatRulerHeightPct) * getHeight(), pixelForSample, getHeight(), wholeBeatThickness);
-     }
-     beatIt->advanceUsingBeats(.25);
- }        
- */
-
-
 
 
 RulerMeasurePainter::RulerMeasurePainter(Component *component, MidiViewerComponent *parent) :

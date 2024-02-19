@@ -26,7 +26,7 @@ protected:
     static constexpr float wholeBeatThickness = 1.0f;
     MidiViewerComponent * m_parent;
     Component * m_component;
-    MidiViewerComponent::ColorScheme m_colorScheme;
+    ColorScheme m_colorScheme;
 };
 
 class RulerMeasurePainter : public MeasurePainter {

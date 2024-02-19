@@ -16,10 +16,7 @@ class BeatIteratorAdvanceStrategy {
 public:
     virtual void recordSamplesProcessed(double samples, double sampleRate, PlaybackInfo & curPlaybackInfo) = 0;
     virtual double getRemainingSamples(double sampleRate, PlaybackInfo & curPlaybackInfo) = 0;
-    virtual void endCurrentBeat() = 0;
-protected:
-    inline double samplesToBeats(double samples, double sampleRate,  PlaybackInfo & playbackInfo) const;
-    inline double beatsToSamples(double nBeats, double sampleRate, PlaybackInfo & playbackInfo) const;
+    virtual void endCurrentBeat(PlaybackInfo & curPlaybackInfo) = 0;
 };
 
 class AdvanceUsingBeatsStrategy : public BeatIteratorAdvanceStrategy {
@@ -27,9 +24,8 @@ public:
     AdvanceUsingBeatsStrategy(double beatsToProcess);
     void recordSamplesProcessed(double samples, double sampleRate, PlaybackInfo & curPlaybackInfo) override;
     double getRemainingSamples(double sampleRate, PlaybackInfo & curPlaybackInfo) override;
-    void endCurrentBeat() override;
+    void endCurrentBeat(PlaybackInfo & curPlaybackInfo) override;
 private:
-    const double m_totalBeats;
     double m_remainingBeats;
 };
 
@@ -38,10 +34,22 @@ public:
     AdvanceUsingSamplesStrategy(double samplesToProcess);
     void recordSamplesProcessed(double samples, double sampleRate, PlaybackInfo & curPlaybackInfo) override;
     double getRemainingSamples(double sampleRate, PlaybackInfo & curPlaybackInfo) override;
-    void endCurrentBeat() override;
+    void endCurrentBeat(PlaybackInfo & curPlaybackInfo) override;
 private:
-    double m_totalBeats;
     double m_remainingSamples;
+};
+
+class AdvanceUsingQuarterNoteStrategy : public BeatIteratorAdvanceStrategy {
+public:
+    AdvanceUsingQuarterNoteStrategy(double quarterNotesToProcess);
+    void recordSamplesProcessed(double samples, double sampleRate, PlaybackInfo & curPlaybackInfo) override;
+    double getRemainingSamples(double sampleRate, PlaybackInfo & curPlaybackInfo) override;
+    void endCurrentBeat(PlaybackInfo & curPlaybackInfo) override;
+private:
+    double m_remainingQuarterNotes;
+    inline double quarterNotesToSamples(double qNotes, double sampleRate, PlaybackInfo &playbackInfo) const;
+    inline double samplesToQuarterNotes(double samples, double sampleRate, PlaybackInfo &playbackInfo) const;
+
 };
 
 #endif /* BeatIteratorAdvanceStrategy_h */

@@ -11,15 +11,28 @@
 #include "MeasurePainter.h"
 
 
-/* static */ const MidiViewerComponent::ColorScheme MidiViewerComponent::DARK_SCHEME = MidiViewerComponent::getDarkColorScheme();
-/* static */ const MidiViewerComponent::ColorScheme MidiViewerComponent::LIGHT_SCHEME = MidiViewerComponent::getLightColorScheme();
-
 /* static */ const PlaybackInfo MidiViewerComponent::DEFAULT_PLAYBACK_INFO(120, 4, 4);
 
-/* static */ const MidiViewerComponent::ColorScheme MidiViewerComponent::getDarkColorScheme() {
-    //for now
-    return getLightColorScheme();
+
+MidiViewerComponentNoteNamePanel::MidiViewerComponentNoteNamePanel(MidiViewerComponent * parent) :
+m_parent(parent) {
+    
 }
+
+void MidiViewerComponentNoteNamePanel::paint(Graphics &g ) {
+    g.fillAll(ColorSchemes::getCurrentColorScheme().rulerBackgroundColor);
+    for(int i = 0 ; i < 128; i++) {
+        int x = 0;
+        int y = m_parent->noteNumberToRowTopPixel(i);
+        String noteName = MidiMessage::getMidiNoteName(i, false, true, 4);
+        g.drawText(noteName, x, y, getWidth() - 1, m_parent->m_rowHeight, Justification::right);
+    }
+}
+
+void MidiViewerComponentNoteNamePanel::resized() {
+    repaint();
+}
+
 
 MidiViewerComponentHeader::MidiViewerComponentHeader(MidiViewerComponent * parent) :
 parent(parent) {
@@ -27,13 +40,16 @@ parent(parent) {
 }
 
 void MidiViewerComponentHeader::paint(juce::Graphics &g) {
-    MidiViewerComponent::ColorScheme scheme = parent->getCurrentColorScheme();
+    ColorScheme scheme = ColorSchemes::getCurrentColorScheme();
 
     //fill ruler area
     g.fillAll (scheme.rulerBackgroundColor);
 
     RulerMeasurePainter painter(this, parent);
     painter.paintMeasures(g);
+    
+    g.setColour(Colours::black);
+    g.drawLine(0, getHeight(), getWidth(), getHeight(), 1.0);
 }
 
 void MidiViewerComponentHeader::resized() {
@@ -41,32 +57,56 @@ void MidiViewerComponentHeader::resized() {
 }
 
 
-inline int  MidiViewerComponent::samplesToPixels(uint64_t samples) {
+int MidiViewerComponent::samplesToPixels(uint64_t samples) {
     return samples / getSamplesPerPixel();
 }
 
 
 MidiViewerComponentBody::MidiViewerComponentBody(MidiViewerComponent * parent) :
-parent(parent) {
+m_parent(parent) {
    
 }
 
 void MidiViewerComponentBody::paint(juce::Graphics &g) {
-    paintBackground(g);
     
-    std::shared_ptr<NoteEventQueue> events =  parent->midiData.getNoteEvents();
+    g.setColour(Colours::black);
+    g.drawLine(0, 0, getWidth(), 0, 1.0);
+    ColorScheme scheme = ColorSchemes::getCurrentColorScheme();
+    paintBackground(scheme, g);
+    
+    
+    std::shared_ptr<NoteEventQueue> events =  m_parent->midiData.getNoteEvents();
     MidiEventPtr ptr = nullptr;
     while((ptr = events->remove()) != nullptr) {
         //paint note event
+        int startSample = ptr->positionInSamples;
+        int endSample = ptr->positionInSamples + ptr->noteInfo->lengthInSamples;
+        int x = m_parent->samplesToPixels(startSample);
+        int width = m_parent->samplesToPixels(ptr->noteInfo->lengthInSamples);
+        int y = m_parent->noteNumberToRowTopPixel(ptr->noteInfo->noteNumber);
+        int height = m_parent->m_rowHeight;
+        Colour color(255, 255-ptr->noteInfo->velocity, 255);
+        g.setColour(color);
+        g.fillRect(x, y, width, height);
+        
     }
     
     //colors: R=2555, G = 255 - velo, B=0
 }
 
 
-void MidiViewerComponentBody::paintBackground(Graphics& g) {
+void MidiViewerComponentBody::paintBackground(ColorScheme &scheme, Graphics& g) {
     
-    BodyMeasurePainter painter(this, parent);
+    //paint rows
+    for(int i = 0 ; i < 128; i++) {
+        Colour rowColor = i % 2 == 0 ? scheme.measureRowBackgroundColor : scheme.measureRowAltBackgroundColour;
+        g.setColour(rowColor);
+        int x = 0;
+        int y = m_parent->noteNumberToRowTopPixel(i);
+        g.fillRect(x, y, getWidth(), m_parent->m_rowHeight);
+    }
+    
+    BodyMeasurePainter painter(this, m_parent);
     painter.paintMeasures(g);
 }
 
@@ -74,33 +114,14 @@ void MidiViewerComponentBody::resized() {
     repaint();
 }
 
-const MidiViewerComponent::ColorScheme & MidiViewerComponent::getCurrentColorScheme() {
-    if (Desktop::getInstance().isDarkModeActive()) {
-        return DARK_SCHEME;
-    }
-    return LIGHT_SCHEME;
-}
-
-/* static */ const MidiViewerComponent::ColorScheme MidiViewerComponent::getLightColorScheme() {
-    ColorScheme scheme;
-    scheme.wholeBeatLineColur =  Colour(217, 217, 217); //light gray
-    //scheme.rulerBackgroundColor = Colour(208, 224, 227);
-    scheme.rulerBackgroundColor = Colour(183, 213, 159);
-    scheme.measureLineColour = Colours::black;
-    scheme.measureNumberColor = Colours::black;
-    scheme.measureRowBackgroundColor = Colour(243, 243, 243);
-    scheme.measureRowAltBackgroundColour = Colour(250, 250, 250);
-    //scheme.pitchSeparatorLineColor = Colour(217, 217, 217);
-    scheme.pitchSeparatorLineColor = Colours::transparentWhite;
-    scheme.rulerBottomLineColor = Colours::black;
-
-    return scheme;
-}
 
 
 MidiViewerComponent::MidiViewerComponent() :
     body(this),
-    header(this) {
+    header(this),
+    leftPanel(this),
+    headerContainer(bodyVp, true, false),
+    leftPanelContainer(bodyVp, false, true) {
 
     
     //for now add some test data
@@ -145,7 +166,7 @@ MidiViewerComponent::MidiViewerComponent() :
     std::shared_ptr<MuseSoundsEvent> event8 = createTempoEvent(926100, 80); //measure 10, beat 0
     TimeSignatureInfo tsInfo1;
     tsInfo1.beatsPerMeasure = 4;
-        
+    tsInfo1.subdivisionQuantifier = 4;        
     event8->newTimeSignature = tsInfo1;
     midiData.addEvent(event8);
     
@@ -153,36 +174,43 @@ MidiViewerComponent::MidiViewerComponent() :
     std::shared_ptr<MuseSoundsEvent> event9 = createTempoEvent(100926100, 120); //measure 10, beat 0
     TimeSignatureInfo tsInfo2;
     tsInfo2.beatsPerMeasure = 4;
+    tsInfo2.subdivisionQuantifier = 4;
     event9->newTimeSignature = tsInfo2;
     midiData.addEvent(event9);
         
-    std::shared_ptr<MuseSoundsEvent> event10 = createNoteEvent(0, 5, 1000, 20); //measure 10, beat 0
+    std::shared_ptr<MuseSoundsEvent> event10 = createNoteEvent(0, 5, 10000, 20); //measure 10, beat 0
     midiData.addEvent(event10);
         
-    std::shared_ptr<MuseSoundsEvent> event11 = createNoteEvent(0, 6, 1000, 100); //measure 10, beat 0
+    std::shared_ptr<MuseSoundsEvent> event11 = createNoteEvent(0, 6, 10000, 100); //measure 10, beat 0
     midiData.addEvent(event11);
        
-    std::shared_ptr<MuseSoundsEvent> event12 = createNoteEvent(0, 10, 1000, 255); //measure 10, beat 0
+    std::shared_ptr<MuseSoundsEvent> event12 = createNoteEvent(0, 10, 10000, 255); //measure 10, beat 0
     midiData.addEvent(event12);
         
-        
-   // headerVp.setViewedComponent( &header, false);
-    bodyVp.setViewedComponent( &body, false);
 
-   // headerVp.setScrollBarsShown(false, false);
+    bodyVp.setViewedComponent( &body, false);
+    headerContainer.setScrolledComponent(&header);
+
+    //TODO: add mouse listener, zoom in/out on mouse events
+   //bodyVp.addMouseListener(<#MouseListener *newListener#>, <#bool wantsEventsForAllNestedChildComponents#>)
+    //TODO: add keyboard listener, zoom in on "+", zoom out on "-"
+        
+    //TODO: register changed listener with MidiData.  Repaint on change
+        
     bodyVp.setScrollBarsShown(true, true);
     bodyVp.setScrollOnDragEnabled(true);
-    bodyVp.getHorizontalScrollBar().addListener(this);
+    
+    //top note number = A2 (44)
 
-    addAndMakeVisible(header);
+    leftPanelContainer.setScrolledComponent(&leftPanel);
+
+    addAndMakeVisible(headerContainer);
     addAndMakeVisible(bodyVp);
+    addAndMakeVisible(leftPanelContainer);
 }
 
-//called when body horizontal scrollbar is moved
-void MidiViewerComponent::scrollBarMoved (ScrollBar* bodyScrollbar, double newRangeStart) {
-
-    int calculatedNewRangeStart = static_cast<int>(newRangeStart)*-1;
-    header.setTopLeftPosition(calculatedNewRangeStart, 0);
+int MidiViewerComponent::noteNumberToRowTopPixel(uint8 note) {
+    return getRowHeightInPixels() * note;
 }
 
 inline std::shared_ptr<MuseSoundsEvent> MidiViewerComponent::createTimeSignatureEvent(unsigned long long time, int beatsPerMeasure, int subdivisionQuantifier) {
@@ -218,18 +246,7 @@ MidiViewerComponent::~MidiViewerComponent() {
 }
 
 void MidiViewerComponent::paint (juce::Graphics& g)  {
-    //paint the background of the component
-   // g.fillAll (mse::getUIColourIfAvailable (LookAndFeel_V4::ColourScheme::UIColour::windowBackground));
-    g.fillAll(Colours::white);
-    
-    //draw borders on ediges
-    g.setColour(Colours::black);
-    g.drawLine(0,          0,          0, getHeight(), .1);
-    g.drawLine(getWidth(), 0, getWidth(), getHeight(), .1);
-    g.drawLine(0,          0,             getWidth(), 0, .1);
-    g.drawLine(0,          getHeight(),   getWidth(), getHeight(), .1);
-    
-    
+    g.fillAll(ColorSchemes::getCurrentColorScheme().rulerBackgroundColor);
 }
 
 inline unsigned int MidiViewerComponent::getRowHeightInPixels() {
@@ -245,14 +262,26 @@ inline unsigned int MidiViewerComponent::getSamplesPerPixel() {
  */
 void MidiViewerComponent::resized() {
     
-    uint64_t lastSampleNumber = midiData.getLastEventTimestamp();
-    int idealWidth = lastSampleNumber / getSamplesPerPixel();
-    header.setBounds(0, 0, idealWidth, getRowHeightInPixels());
-    
-    int rowHeight = getRowHeightInPixels();
-    bodyVp.setBounds(0, rowHeight, getWidth(), getHeight() - rowHeight);
-    
+    int headerHeight = getRowHeightInPixels();
+    int leftPanelWidth = 30;
+
     //set to what the size would be if the whole thing was shown
-    int idealBodyHeight = 10000; //TBD
-    body.setBounds(0, 0, idealWidth, idealBodyHeight);
+    int idealMidiDataHeight = 128 * m_rowHeight;
+    uint64_t lastSampleNumber = midiData.getLastEventTimestamp();
+    int idealMidiDataWidth = samplesToPixels(lastSampleNumber);
+    if (! initialized) {
+        body.setBounds(0, 0, idealMidiDataWidth, idealMidiDataHeight);
+        header.setBounds(0, 0, idealMidiDataWidth, m_rowHeight);
+        leftPanel.setBounds(0, 0, leftPanelWidth, idealMidiDataHeight);
+        bodyVp.setViewPosition(0,noteNumberToRowTopPixel(44));
+        initialized = true;
+    }
+    int actualMidiDataWidth = getWidth() - leftPanelWidth;
+    int actualMidiDataHeight = getHeight() - headerHeight;
+
+    leftPanelContainer.setBounds(0, headerHeight, leftPanelWidth, actualMidiDataHeight);
+    headerContainer.setBounds(leftPanelWidth, 0, actualMidiDataWidth, headerHeight);
+    bodyVp.setBounds(leftPanelWidth, headerHeight, actualMidiDataWidth, actualMidiDataHeight);
+
+
 }

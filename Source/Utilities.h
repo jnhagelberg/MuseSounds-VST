@@ -20,6 +20,7 @@
 #ifndef PIP_DEMO_UTILITIES_INCLUDED
 #define PIP_DEMO_UTILITIES_INCLUDED 1
 
+#include "PlaybackInfo.h"
 #include <JuceHeader.h>
 namespace mse {
 //==============================================================================
@@ -80,6 +81,22 @@ inline bool optionalsEqual(std::optional<T> opt1, std::optional<T> opt2) {
     };
     
     return optionalsEqual(opt1, opt2, comp);
+}
+
+inline double samplesToBeats(double nSamples, double sampleRate, const PlaybackInfo & playbackInfo) {
+    return nSamples * playbackInfo.tempo / (60.0 * sampleRate);
+}
+
+inline double beatsToSamples(double nBeats, double sampleRate, const PlaybackInfo & playbackInfo) {
+    return nBeats * 60.0 * sampleRate / playbackInfo.tempo;
+}
+
+inline double beatsToQuarterNotes(double beats, const PlaybackInfo &playbackInfo)  {
+    return beats * static_cast<double>(playbackInfo.subdivisionQuantifier) / 4.0;
+}
+
+inline double quarterNotesToBeats(double qNotes, const PlaybackInfo &playbackInfo) {
+    return qNotes * 4.0 / static_cast<double>(playbackInfo.subdivisionQuantifier);
 }
 
 template<class T>

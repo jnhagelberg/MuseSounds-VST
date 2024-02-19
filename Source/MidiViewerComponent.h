@@ -8,9 +8,11 @@
 #ifndef MidiViewerComponent_h
 #define MidiViewerComponent_h
 
+#include "ScrollbarLinkedComponent.h"
 #include <JuceHeader.h>
 #include "MuseSoundsEvent.h"
 #include "MidiData.h"
+#include "MidiViewerComponentColorScheme.h"
 
 class MidiViewerComponent;
 
@@ -24,6 +26,12 @@ class MidiViewerComponent;
  *    |      |    |   |   |   |    |   |   |   |
  *  - thicker lines on beat
  */
+
+/**
+ Container component whose child's viewablw area is linked
+ to the viewable area in a Viewport
+ */
+
 
 class MidiViewerComponentHeader : public juce::Component {
 public:
@@ -49,12 +57,25 @@ public:
      */
     void resized() override;
 private:
-    MidiViewerComponent * parent;
-    void paintBackground(Graphics& g);
+    MidiViewerComponent * m_parent;
+    void paintBackground(ColorScheme &colorScheme, Graphics& g);
+};
+
+class MidiViewerComponentNoteNamePanel : public juce::Component {
+public:
+    MidiViewerComponentNoteNamePanel(MidiViewerComponent* parent);
+    void paint (Graphics& g) override;
+    
+    /**
+     * Callback to perform the layout for the component
+     */
+    void resized() override;
+private:
+    MidiViewerComponent * m_parent;
 };
 
 
-class MidiViewerComponent : public juce::Component, public juce::ScrollBar::Listener {
+class MidiViewerComponent : public juce::Component {
 public:
     
     MidiViewerComponent();
@@ -66,42 +87,31 @@ public:
      * Callback to perform the layout for the component
      */
     void resized() override;
-    
-    //called when body horinzation scrollbar moves
-    void scrollBarMoved (ScrollBar* scrollBarThatHasMoved, double newRangeStart);
-
-
 private:
     friend class MidiViewerComponentBody;
     friend class MidiViewerComponentHeader;
     friend class MeasurePainter;
     friend class BodyMeasurePainter;
     friend class RulerMeasurePainter;
+    friend class MidiViewerComponentNoteNamePanel;
     
-    
-    struct ColorScheme {
-    
-        Colour rulerBottomLineColor;
-        Colour rulerBackgroundColor;
-        Colour measureNumberColor;
-        Colour wholeBeatLineColur;
-        Colour measureLineColour;
-        Colour measureRowBackgroundColor;
-        Colour measureRowAltBackgroundColour;
-        Colour noteRectangleBorderColor;
-        Colour pitchSeparatorLineColor;
-    };
+   
 
     juce::Viewport bodyVp;
     MidiViewerComponentHeader header;
+    ScrollbarLinkedComponent headerContainer;
     MidiViewerComponentBody body;
+    ScrollbarLinkedComponent leftPanelContainer;
+    MidiViewerComponentNoteNamePanel leftPanel;
     inline std::shared_ptr<MuseSoundsEvent> createTimeSignatureEvent(unsigned long long time, int beatsPerMeasure, int subdivisionQuantifier);
     inline std::shared_ptr<MuseSoundsEvent> createTempoEvent(unsigned long long time, double tempo);
     inline std::shared_ptr<MuseSoundsEvent> createNoteEvent(unsigned long long time, uint8 noteNumber, int length, uint8 velo);
 
     inline unsigned int getRowHeightInPixels();
     inline unsigned int getSamplesPerPixel();
-    inline int samplesToPixels(uint64_t samples);
+    int samplesToPixels(uint64_t samples);
+    int noteNumberToRowTopPixel(uint8 note);
+    
     void paintRulerAndGrid(juce::Graphics &g);
     //the will be configurable in some way (probably as a scale factor)
     unsigned int m_rowHeight = 20;
@@ -115,14 +125,11 @@ private:
     const int DEFAULT_BEATS_PER_MEASURE = 4;
     MidiData midiData;
     static const PlaybackInfo DEFAULT_PLAYBACK_INFO;
+    bool initialized = false;
     //time signature changes
     //rendering: process iterator of events from left to right
     //events include: note, time signature change, tempo change
-    const ColorScheme & getCurrentColorScheme();
-    static const ColorScheme DARK_SCHEME;
-    static const ColorScheme LIGHT_SCHEME;
-    static const ColorScheme getDarkColorScheme();
-    static const ColorScheme getLightColorScheme();
+    
 };
 
 
