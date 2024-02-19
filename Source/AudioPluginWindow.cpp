@@ -15,6 +15,10 @@ window(selectedInst, selectedArticulations, lib, state, false) {
     addAndMakeVisible(window);
     setSize (640, 480);
     setResizable(true, true);
+    
+    //playback modes:
+    // - Live - offline rendering not supported
+    // - Captured - Note lengths are determined from previously captured events.  Events are captured during any playback.  Suitable for offline rendering
 }
 
 void AudioPluginWindow::paint (Graphics& g) {
