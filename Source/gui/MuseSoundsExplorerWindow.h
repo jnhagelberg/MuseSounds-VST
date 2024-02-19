@@ -17,7 +17,7 @@
 #ifndef MuseSoundsExplorerWindow_h
 #define MuseSoundsExplorerWindow_h
 
-#include "../MuseSoundsAudioSource.h"
+#include "../audio/MuseSoundsAudioSource.h"
 #include "MuseSoundChooser.h"
 #include "AudioLiveScrollingDisplay.h"
 #include "UpdateAudioDisplayCallback.h"
