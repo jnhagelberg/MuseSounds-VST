@@ -92,6 +92,8 @@ file(GLOB_RECURSE sources CONFIGURE_DEPENDS Source/*.cpp Source/*.h)
 file(GLOB_RECURSE unit_test_runners CONFIGURE_DEPENDS Source/UnitTestRunner.*)
 file(GLOB_RECURSE main_drivers CONFIGURE_DEPENDS Source/Main.*)
 
+source_group(TREE Source FILES ${sources})
+
 set(testing_sources ${sources})
 set(plugin_sources ${sources})
 list(FILTER sources EXCLUDE REGEX ".*UnitTestRunner.*")

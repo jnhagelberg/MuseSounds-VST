@@ -17,8 +17,8 @@
 #define MuseSoundsAudioSource_h
 
 #include <JuceHeader.h>
-#include "RealTimeMuseSampler.h"
-#include "MSELogger.h"
+#include "sampler/RealTimeMuseSampler.h"
+#include "logger/MSELogger.h"
 
 class MuseSoundsAudioSource final : public AudioSource {
 public:
