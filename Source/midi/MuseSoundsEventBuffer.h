@@ -48,7 +48,7 @@ public:
      * @param startTime inclusive start time
      * @param endTime exclusive end time
      */
-    MuseSoundsEventBuffer::Iterator getEvents(double startTime, double endTime);
+    MuseSoundsEventBuffer::Iterator getEvents(double startTimeInclusive, double endTimeExcusive);
     
     /**
      * Allows iteration through all of the events in the buffer.

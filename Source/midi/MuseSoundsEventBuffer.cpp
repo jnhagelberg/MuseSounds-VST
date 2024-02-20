@@ -41,6 +41,7 @@ bool MuseSoundsEventBuffer::Iterator::hasNext() const {
 }
     
 MidiEventPtr MuseSoundsEventBuffer::Iterator::getNext() {
+    jassert(hasNext());
     MidiEventPtr result =  m_start->second;
     m_start++;
     return result;

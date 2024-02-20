@@ -86,7 +86,7 @@ void MuseSoundsEventGenerator::processMidiMessage(uint64_t currentTimeInSamples,
 }
 
 void MuseSoundsEventGenerator::completeEvent(map_ptr_type mapForChannel, std::shared_ptr<MuseSoundsEvent> event, uint64_t offTime) {
-    int duration = event->positionInSamples - offTime;
+    int duration = offTime - event->positionInSamples;
     event->noteInfo->lengthInSamples = duration;
     this->bufferToUpdate->addEvent(event);
     mapForChannel->remove(event->noteInfo->noteNumber);
