@@ -30,10 +30,13 @@ public:
         //above test with different end times, different start times
         testProcessTwoEventsWithDifferentStartEndEndTimestamps();
 
-        //similar test to above with notes in different channels.
-        
         this->beginTest ("testNoteOnWithZeroVelocity");
         testNoteOnWithZeroVelocity();
+
+        //TODO: tests with events in different channels
+        //TODO: tests with multiple notes in the same channel being resolved, note events interleaved
+        //TODO: test with multiple notes in 2 or 3 channels, notes interleaved
+
         
     }
     
