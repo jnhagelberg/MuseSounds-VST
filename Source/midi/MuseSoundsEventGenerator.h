@@ -14,7 +14,7 @@
 #include "MuseSoundsEventBuffer.h"
 
 struct ReferenceCountedEvent {
-    int referenceCount;
+    int noteOnCount;
     std::shared_ptr<MuseSoundsEvent> event;
 };
 
@@ -40,6 +40,7 @@ private:
     //off time is in number of samples
     void completeEvent(map_ptr_type mapForChannel, std::shared_ptr<MuseSoundsEvent> event, uint64_t offTime);
     std::shared_ptr<MuseSoundsEvent> makeEvent(uint64_t currentTimeInSamples, const MidiMessageMetadata &md) const;
+    void updateEventLength(std::shared_ptr<MuseSoundsEvent> event, uint64_t offTime) const;
 };
 
 #endif /* MuseSoundsEventGenerator_h */

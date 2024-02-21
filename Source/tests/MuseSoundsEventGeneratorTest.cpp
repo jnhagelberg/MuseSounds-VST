@@ -18,20 +18,15 @@ public:
         this->beginTest ("testCanProcessEvent");
         testCanProcessEvent();
 
-        this->beginTest ("testProcessTwoEventsWithSameStartEndEndTimestamps");
-        testProcessTwoEventsWithSameStartEndEndTimestamps();
-        
-        //repeat above test when two notes have different velocities
-        // T0: A1, V1 T1: A1, V2
-        //  |  A1 V1      |
-        //        |   A1 V2      |
-        //
-        // match based on velocity? -- maybe if they are the same velo, it does not matter which one is treated as the end
+        this->beginTest ("testProcessTwoEventsWithSameStartAndEndTimestamps");
+        testProcessTwoEventsWithSameStartAndEndTimestamps();
         
         
         //above test with different start times, same end time
 
-
+        testProcessTwoEventsWithDifferentStartAndSameEndTimestamps();
+        testProcessTwoEventsWithSameStartAndDifferentEndTimestamps();
+        
         //above test with different end times, same start time
 
 
@@ -112,7 +107,7 @@ public:
     }
     
     
-    void testProcessTwoEventsWithSameStartEndEndTimestamps() {
+    void testProcessTwoEventsWithSameStartAndEndTimestamps() {
         std::shared_ptr<MuseSoundsEventBuffer> buffer = std::make_shared<MuseSoundsEventBuffer>();
         uint8 velo = 32;
         
@@ -148,6 +143,164 @@ public:
         expectEquals(static_cast<int>(Note::A0), ptr->noteInfo->noteNumber);
         expectEquals(999, ptr->noteInfo->lengthInSamples);
         expectEquals(velo, ptr->noteInfo->velocity);
+        
+        expect(! it.hasNext());
+    }
+    
+    void testProcessTwoEventsWithDifferentStartAndSameEndTimestamps() {
+        std::shared_ptr<MuseSoundsEventBuffer> buffer = std::make_shared<MuseSoundsEventBuffer>();
+ 
+        
+        //test note1 start time > note 2 start time
+        MessageInfo message1 = noteOn(1, 1, Note::A0, 32);
+        MuseSoundsEventGenerator generator(buffer);
+        generator.processMidiMessage(5, message1.metadata);
+        expectEquals(generator.getTotalIncompleteEvents(), 1);
+        expectEquals(buffer->size(), 0);
+        
+        MessageInfo message2 = noteOn(1, 1, Note::A0, 33);
+        generator.processMidiMessage(0, message2.metadata);
+        expectEquals(generator.getTotalIncompleteEvents(), 1);
+        expectEquals(buffer->size(), 0);
+        
+        MessageInfo message3 = noteOff(0, 1, Note::A0, 34);
+        generator.processMidiMessage(1000, message3.metadata);
+        expectEquals(generator.getTotalIncompleteEvents(), 1);
+        expectEquals(buffer->size(), 0);
+        
+        MessageInfo message4 = noteOff(0, 1, Note::A0, 35);
+        generator.processMidiMessage(1000, message4.metadata);
+        expectEquals(generator.getTotalIncompleteEvents(), 0);
+        expectEquals(buffer->size(), 1);
+        
+    
+        //test note 1 start time > note 2 start time
+        
+        MessageInfo message5 = noteOn(1, 1, Note::A0, 33);
+        generator.processMidiMessage(1010, message5.metadata);
+        expectEquals(generator.getTotalIncompleteEvents(), 1);
+        expectEquals(buffer->size(), 1);
+        
+        MessageInfo message6 = noteOn(1, 1, Note::A0, 32);
+        generator.processMidiMessage(1015, message6.metadata);
+        expectEquals(generator.getTotalIncompleteEvents(), 1);
+        expectEquals(buffer->size(), 1);
+        
+        
+        MessageInfo message7 = noteOff(0, 1, Note::A0, 34);
+        generator.processMidiMessage(101000, message7.metadata);
+        expectEquals(generator.getTotalIncompleteEvents(), 1);
+        expectEquals(buffer->size(), 1);
+        
+        MessageInfo message8 = noteOff(0, 1, Note::A0, 35);
+        generator.processMidiMessage(101000, message8.metadata);
+        expectEquals(generator.getTotalIncompleteEvents(), 0);
+        expectEquals(buffer->size(), 2);
+
+
+        //validate events
+        auto it = buffer->getEvents(1, 200000);
+        
+        MidiEventPtr ptr = it.getAndRemoveNext();
+        expectEquals(1, ptr->channel);
+        expectEquals(static_cast<uint64_t>(1), ptr->positionInSamples);
+        expect(!ptr->newTempo.has_value());
+        expect(!ptr->newTimeSignature.has_value());
+        expect(ptr->noteInfo.has_value());
+        expectEquals(static_cast<int>(Note::A0), ptr->noteInfo->noteNumber);
+        expectEquals(999, ptr->noteInfo->lengthInSamples);
+        expectEquals(static_cast<uint8>(33), ptr->noteInfo->velocity);
+        expect(it.hasNext());
+        
+        ptr = it.getAndRemoveNext();
+        expectEquals(1, ptr->channel);
+        expectEquals(static_cast<uint64_t>(1011), ptr->positionInSamples);
+        expect(!ptr->newTempo.has_value());
+        expect(!ptr->newTimeSignature.has_value());
+        expect(ptr->noteInfo.has_value());
+        expectEquals(static_cast<int>(Note::A0), ptr->noteInfo->noteNumber);
+        expectEquals(99989, ptr->noteInfo->lengthInSamples);
+        expectEquals(static_cast<uint8>(33), ptr->noteInfo->velocity);
+        
+        
+        expect(! it.hasNext());
+    }
+    
+    void testProcessTwoEventsWithSameStartAndDifferentEndTimestamps() {
+        std::shared_ptr<MuseSoundsEventBuffer> buffer = std::make_shared<MuseSoundsEventBuffer>();
+ 
+        
+        //test note1 end time > note 2 end time
+        MessageInfo message1 = noteOn(1, 1, Note::A0, 32);
+        MuseSoundsEventGenerator generator(buffer);
+        generator.processMidiMessage(0, message1.metadata);
+        expectEquals(generator.getTotalIncompleteEvents(), 1);
+        expectEquals(buffer->size(), 0);
+        
+        MessageInfo message2 = noteOn(1, 1, Note::A0, 33);
+        generator.processMidiMessage(0, message2.metadata);
+        expectEquals(generator.getTotalIncompleteEvents(), 1);
+        expectEquals(buffer->size(), 0);
+        
+        MessageInfo message3 = noteOff(0, 1, Note::A0, 34);
+        generator.processMidiMessage(1050, message3.metadata);
+        expectEquals(generator.getTotalIncompleteEvents(), 1);
+        expectEquals(buffer->size(), 0);
+        
+        MessageInfo message4 = noteOff(0, 1, Note::A0, 35);
+        generator.processMidiMessage(1000, message4.metadata);
+        expectEquals(generator.getTotalIncompleteEvents(), 0);
+        expectEquals(buffer->size(), 1);
+        
+    
+        //test note 1 end time  > note 2 end time
+        
+        MessageInfo message5 = noteOn(1, 1, Note::A0, 33);
+        generator.processMidiMessage(1010, message5.metadata);
+        expectEquals(generator.getTotalIncompleteEvents(), 1);
+        expectEquals(buffer->size(), 1);
+        
+        MessageInfo message6 = noteOn(1, 1, Note::A0, 32);
+        generator.processMidiMessage(1015, message6.metadata);
+        expectEquals(generator.getTotalIncompleteEvents(), 1);
+        expectEquals(buffer->size(), 1);
+        
+        
+        MessageInfo message7 = noteOff(0, 1, Note::A0, 34);
+        generator.processMidiMessage(101000, message7.metadata);
+        expectEquals(generator.getTotalIncompleteEvents(), 1);
+        expectEquals(buffer->size(), 1);
+        
+        MessageInfo message8 = noteOff(0, 1, Note::A0, 35);
+        generator.processMidiMessage(101050, message8.metadata);
+        expectEquals(generator.getTotalIncompleteEvents(), 0);
+        expectEquals(buffer->size(), 2);
+
+
+        //validate events
+        auto it = buffer->getEvents(1, 200000);
+        
+        MidiEventPtr ptr = it.getAndRemoveNext();
+        expectEquals(1, ptr->channel);
+        expectEquals(static_cast<uint64_t>(1), ptr->positionInSamples);
+        expect(!ptr->newTempo.has_value());
+        expect(!ptr->newTimeSignature.has_value());
+        expect(ptr->noteInfo.has_value());
+        expectEquals(static_cast<int>(Note::A0), ptr->noteInfo->noteNumber);
+        expectEquals(1049, ptr->noteInfo->lengthInSamples);
+        expectEquals(static_cast<uint8>(32), ptr->noteInfo->velocity);
+        expect(it.hasNext());
+        
+        ptr = it.getAndRemoveNext();
+        expectEquals(1, ptr->channel);
+        expectEquals(static_cast<uint64_t>(1011), ptr->positionInSamples);
+        expect(!ptr->newTempo.has_value());
+        expect(!ptr->newTimeSignature.has_value());
+        expect(ptr->noteInfo.has_value());
+        expectEquals(static_cast<int>(Note::A0), ptr->noteInfo->noteNumber);
+        expectEquals(100039, ptr->noteInfo->lengthInSamples);
+        expectEquals(static_cast<uint8>(33), ptr->noteInfo->velocity);
+        
         
         expect(! it.hasNext());
     }
