@@ -60,30 +60,48 @@ void MuseSoundsEventGenerator::processMidiMessage(uint64_t currentTimeInSamples,
     uint64_t overallTime = currentTimeInSamples + md.samplePosition;
     if (message.isNoteOn() && velo > 0) { //treat velo=0 as note off
          if (!mapForChannel->contains(midiNoteNumber)) {
-            std::shared_ptr<MuseSoundsEvent> newEvent = std::make_shared<MuseSoundsEvent>();
-            newEvent->noteInfo = NoteInfo();
-            newEvent->noteInfo->velocity = velo;
-            newEvent->channel = channel;
-            newEvent->positionInSamples = overallTime;
-            newEvent->noteInfo->noteNumber = midiNoteNumber;
-            mapForChannel->set(midiNoteNumber, newEvent);
+            std::shared_ptr<MuseSoundsEvent> newEvent = makeEvent(currentTimeInSamples, md);
+             ReferenceCountedEvent events;
+             events.event = newEvent;
+             events.referenceCount=1;
+             mapForChannel->set(midiNoteNumber, events);
         }
         else {
-            //note was already on.  Ignore the event
+            //note was already on.  Add additioanl event
+            ReferenceCountedEvent & event = mapForChannel->getReference(midiNoteNumber);
+            event.referenceCount++;
         }
     }
     else {
         if (mapForChannel->contains(midiNoteNumber)) {
             //note was turned on.  Add event to buffer to turn it off
-            std::shared_ptr<MuseSoundsEvent> event = mapForChannel->getReference(midiNoteNumber);
-            completeEvent(mapForChannel, event, overallTime);
-            mapForChannel->remove(midiNoteNumber);
+            ReferenceCountedEvent & event = mapForChannel->getReference(midiNoteNumber);
+            if (event.referenceCount == 1) {
+                completeEvent(mapForChannel, event.event, overallTime);
+            }
+            else {
+                event.referenceCount--;
+            }
         }
         else {
             //note was not on.  Nothing to do.
         }
     }
 }
+
+
+std::shared_ptr<MuseSoundsEvent> MuseSoundsEventGenerator::makeEvent(uint64_t currentTimeInSamples, const MidiMessageMetadata &md) const {
+    MidiMessage message = md.getMessage();
+    uint64_t overallTime = currentTimeInSamples + md.samplePosition;
+    std::shared_ptr<MuseSoundsEvent> newEvent = std::make_shared<MuseSoundsEvent>();
+    newEvent->noteInfo = NoteInfo();
+    newEvent->noteInfo->velocity = message.getVelocity();
+    newEvent->channel = message.getChannel();
+    newEvent->positionInSamples = overallTime;
+    newEvent->noteInfo->noteNumber = message.getNoteNumber();
+    return newEvent;
+}
+
 
 void MuseSoundsEventGenerator::completeEvent(map_ptr_type mapForChannel, std::shared_ptr<MuseSoundsEvent> event, uint64_t offTime) {
     int duration = offTime - event->positionInSamples;
@@ -101,7 +119,7 @@ void MuseSoundsEventGenerator::finalize(uint64_t finalEventTime) {
         if (mapForChannel != NULL_MAP_POINTER) {
             map_type::Iterator it (*mapForChannel);
             while(it.next()) {
-                std::shared_ptr<MuseSoundsEvent> event = it.getValue();
+                std::shared_ptr<MuseSoundsEvent> event = it.getValue().event;
                 completeEvent(mapForChannel, event, finalEventTime);
             }
         }
