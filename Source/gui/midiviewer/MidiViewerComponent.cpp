@@ -6,13 +6,12 @@
 //
 
 #include "MidiViewerComponent.h"
+#include "MeasurePainter.h"
 #include "../../utils/Utilities.h"
 #include "../../midi/NoteEventQueue.h"
-#include "../../gui/MeasurePainter.h"
 
 
 /* static */ const PlaybackInfo MidiViewerComponent::DEFAULT_PLAYBACK_INFO(120, 4, 4);
-
 
 MidiViewerComponentNoteNamePanel::MidiViewerComponentNoteNamePanel(MidiViewerComponent * parent) :
 m_parent(parent) {

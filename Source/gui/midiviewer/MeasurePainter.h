@@ -10,7 +10,7 @@
 
 #include <stdio.h>
 #include <JuceHeader.h>
-#include "midiviewer/MidiViewerComponent.h"
+#include "MidiViewerComponent.h"
 
 class MeasurePainter {
 public:

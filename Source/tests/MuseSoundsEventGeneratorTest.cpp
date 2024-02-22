@@ -34,13 +34,15 @@ public:
         testNoteOnWithZeroVelocity();
 
         //TODO: tests with events in different channels
+        testEventsInDifferentChannels();
+        
         //TODO: tests with multiple notes in the same channel being resolved, note events interleaved
         //TODO: test with multiple notes in 2 or 3 channels, notes interleaved
 
         
     }
     
-    //should be trated as note off
+    //should be treated as note off
     void testNoteOnWithZeroVelocity() {
         std::shared_ptr<MuseSoundsEventBuffer> buffer = std::make_shared<MuseSoundsEventBuffer>();
         uint8 velo = 32;
@@ -501,6 +503,136 @@ public:
         expectEquals(static_cast<int>(Note::A0), ptr->noteInfo->noteNumber);
         expectEquals(1049, ptr->noteInfo->lengthInSamples);
         expectEquals(static_cast<uint8>(33), ptr->noteInfo->velocity);
+
+        expect(! it.hasNext());
+    }
+    
+    
+    void testEventsInDifferentChannels() {
+        std::shared_ptr<MuseSoundsEventBuffer> buffer = std::make_shared<MuseSoundsEventBuffer>();
+ 
+        MuseSoundsEventGenerator generator(buffer);
+        // note 1 start time > note 2 start time
+        // note 1 end time > note 2 end time
+
+        int channel1 = 1;
+        int channel2 = 2;
+        uint64_t tsIncrement = 0;
+        int initialBufferSize = 0;
+        {
+            MessageInfo message1 = noteOn(1, channel1, Note::A0, 32);
+            generator.processMidiMessage(tsIncrement + 50, message1.metadata);
+            expectEquals(generator.getTotalIncompleteEvents(), 1);
+            expectEquals(buffer->size(), initialBufferSize);
+            
+            MessageInfo message2 = noteOn(1, channel2, Note::A0, 33);
+            generator.processMidiMessage(tsIncrement + 0, message2.metadata);
+            expectEquals(generator.getTotalIncompleteEvents(), 2);
+            expectEquals(buffer->size(), initialBufferSize);
+            
+            MessageInfo message3 = noteOff(0, channel1, Note::A0, 34);
+            generator.processMidiMessage(tsIncrement + 1050, message3.metadata);
+            expectEquals(generator.getTotalIncompleteEvents(), 1);
+            expectEquals(buffer->size(), initialBufferSize + 1);
+            
+            MessageInfo message4 = noteOff(0, channel2, Note::A0, 35);
+            generator.processMidiMessage(tsIncrement + 1000, message4.metadata);
+            expectEquals(generator.getTotalIncompleteEvents(), 0);
+            expectEquals(buffer->size(), initialBufferSize + 2);
+        }
+        tsIncrement = 3000;
+        initialBufferSize = 2;
+        {
+            MessageInfo message1 = noteOn(1, channel1, Note::A0, 32);
+            generator.processMidiMessage(tsIncrement + 0, message1.metadata);
+            expectEquals(generator.getTotalIncompleteEvents(), 1);
+            expectEquals(buffer->size(), initialBufferSize);
+            
+            MessageInfo message2 = noteOn(1, channel2, Note::A0, 33);
+            generator.processMidiMessage(tsIncrement + 0, message2.metadata);
+            expectEquals(generator.getTotalIncompleteEvents(), 2);
+            expectEquals(buffer->size(), initialBufferSize);
+            
+            MessageInfo message3 = noteOff(0, channel1, Note::A0, 34);
+            generator.processMidiMessage(tsIncrement + 1000, message3.metadata);
+            expectEquals(generator.getTotalIncompleteEvents(), 1);
+            expectEquals(buffer->size(), initialBufferSize + 1);
+            
+            MessageInfo message4 = noteOff(0, channel2, Note::A0, 35);
+            generator.processMidiMessage(tsIncrement + 1000, message4.metadata);
+            expectEquals(generator.getTotalIncompleteEvents(), 0);
+            expectEquals(buffer->size(), initialBufferSize + 2);
+        }
+        
+        
+        MuseSoundsEvent expected1;
+        expected1.channel = channel2;
+        expected1.noteInfo = NoteInfo();
+        expected1.positionInSamples = 1;
+        expected1.noteInfo->noteNumber = Note::A0;
+        expected1.noteInfo->velocity = 33;
+        expected1.noteInfo->lengthInSamples=999;
+        
+        MuseSoundsEvent expected2;
+        expected2.channel = channel1;
+        expected2.noteInfo = NoteInfo();
+        expected2.positionInSamples = 51;
+        expected2.noteInfo->noteNumber = Note::A0;
+        expected2.noteInfo->velocity = 32;
+        expected2.noteInfo->lengthInSamples = 999;
+
+        MuseSoundsEvent expected3a;
+        expected3a.channel = channel1;
+        expected3a.noteInfo = NoteInfo();
+        expected3a.positionInSamples = 3001;
+        expected3a.noteInfo->noteNumber = Note::A0;
+        expected3a.noteInfo->velocity = 32;
+        expected3a.noteInfo->lengthInSamples = 999;
+        
+
+        MuseSoundsEvent expected3b;
+        expected3b.channel = channel2;
+        expected3b.noteInfo = NoteInfo();
+        expected3b.positionInSamples = 3001;
+        expected3b.noteInfo->noteNumber = Note::A0;
+        expected3b.noteInfo->velocity = 33;
+        expected3b.noteInfo->lengthInSamples = 999;
+        
+        
+        //validate events
+        auto it = buffer->getEvents(1, 2000000);
+        uint64_t expectedStartTime = 1;
+        MidiEventPtr ptr = it.getAndRemoveNext();
+        expectEquals(*ptr, expected1);
+        expect(it.hasNext());
+        
+        expectedStartTime = 2001;
+        ptr = it.getAndRemoveNext();
+        expectEquals(*ptr, expected2);
+        expect(it.hasNext());
+        
+        expectedStartTime = 4001;
+        //next event could be expected3a or expected3b.  Both have same
+        //timestamp
+        bool expected3aFound = false;
+        bool expected3bFound = false;
+        ptr = it.getAndRemoveNext();
+        if(*ptr == expected3a) {
+            expected3aFound = true;
+        }
+        if(*ptr == expected3b) {
+            expected3bFound = true;
+        }
+        expect(expected3aFound || expected3bFound);
+        
+        expect(it.hasNext());
+        ptr = it.getAndRemoveNext();
+        if (! expected3aFound) {
+            expectEquals(*ptr, expected3a);
+        }
+        else {
+            expectEquals(*ptr, expected3b);
+        }
 
         expect(! it.hasNext());
     }
