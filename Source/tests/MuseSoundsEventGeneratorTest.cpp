@@ -39,7 +39,6 @@ public:
         this->beginTest("testEventsInDifferentChannels");
         testEventsInDifferentChannels();
         
-        //TODO: tests with multiple notes in the same channel being resolved, note events interleaved
         this->beginTest("testMultipleNotesInSameChannel");
         testMultipleNotesInSameChannel();
         
@@ -77,7 +76,7 @@ public:
         expect(!ptr->newTimeSignature.has_value());
         expect(ptr->noteInfo.has_value());
         expectEquals(static_cast<int>(Note::A0), ptr->noteInfo->noteNumber);
-        expectEquals(999, ptr->noteInfo->lengthInSamples);
+        expectEquals(999ull, ptr->noteInfo->lengthInSamples);
         expectEquals(velo, ptr->noteInfo->velocity);
         
         expect(! it.hasNext());
@@ -91,18 +90,18 @@ public:
     //return a struct since MidiMessageMetadata does not contain
     //any data.  If we don't return the message too, it will be deleted
     //when the method exists.  That will corrupt the metadata
-    MessageInfo noteOn(uint64_t timstamp, int channel, Note note, uint8 velo) {
+    MessageInfo noteOn(int timestamp, int channel, Note note, uint8 velo) {
         MessageInfo result;
         MidiMessage toCopy = MidiMessage::noteOn (channel, note, velo);
         std::shared_ptr<juce::MidiMessage> noteOnMessage = std::make_shared<juce::MidiMessage>(toCopy);
         result.message = noteOnMessage;
         int rawDataSize = noteOnMessage->getRawDataSize();
-        noteOnMessage->setTimeStamp(timstamp);
-        result.metadata = MidiMessageMetadata(noteOnMessage->getRawData(), rawDataSize, timstamp);        
+        noteOnMessage->setTimeStamp(timestamp);
+        result.metadata = MidiMessageMetadata(noteOnMessage->getRawData(), rawDataSize, timestamp);        
         return result;
     }
     
-    MessageInfo noteOff(uint64_t timstamp, int channel, Note note, uint8 velo) {
+    MessageInfo noteOff(int timstamp, int channel, Note note, uint8 velo) {
         MessageInfo result;
         MidiMessage toCopy = MidiMessage::noteOff (channel, note, velo);
         std::shared_ptr<juce::MidiMessage> noteOnMessage = std::make_shared<juce::MidiMessage>(toCopy);
@@ -138,7 +137,7 @@ public:
         expect(!ptr->newTimeSignature.has_value());
         expect(ptr->noteInfo.has_value());
         expectEquals(static_cast<int>(Note::A0), ptr->noteInfo->noteNumber);
-        expectEquals(999, ptr->noteInfo->lengthInSamples);
+        expectEquals(999ull, ptr->noteInfo->lengthInSamples);
         expectEquals(velo, ptr->noteInfo->velocity);
         
         expect(! it.hasNext());
@@ -179,7 +178,7 @@ public:
         expect(!ptr->newTimeSignature.has_value());
         expect(ptr->noteInfo.has_value());
         expectEquals(static_cast<int>(Note::A0), ptr->noteInfo->noteNumber);
-        expectEquals(999, ptr->noteInfo->lengthInSamples);
+        expectEquals(999ull, ptr->noteInfo->lengthInSamples);
         expectEquals(velo, ptr->noteInfo->velocity);
         
         expect(! it.hasNext());
@@ -241,23 +240,23 @@ public:
         
         MidiEventPtr ptr = it.getAndRemoveNext();
         expectEquals(1, ptr->channel);
-        expectEquals(static_cast<uint64_t>(1), ptr->positionInSamples);
+        expectEquals(1ull, ptr->positionInSamples);
         expect(!ptr->newTempo.has_value());
         expect(!ptr->newTimeSignature.has_value());
         expect(ptr->noteInfo.has_value());
         expectEquals(static_cast<int>(Note::A0), ptr->noteInfo->noteNumber);
-        expectEquals(999, ptr->noteInfo->lengthInSamples);
+        expectEquals(999ull, ptr->noteInfo->lengthInSamples);
         expectEquals(static_cast<uint8>(33), ptr->noteInfo->velocity);
         expect(it.hasNext());
         
         ptr = it.getAndRemoveNext();
         expectEquals(1, ptr->channel);
-        expectEquals(static_cast<uint64_t>(1011), ptr->positionInSamples);
+        expectEquals(1011ull, ptr->positionInSamples);
         expect(!ptr->newTempo.has_value());
         expect(!ptr->newTimeSignature.has_value());
         expect(ptr->noteInfo.has_value());
         expectEquals(static_cast<int>(Note::A0), ptr->noteInfo->noteNumber);
-        expectEquals(99989, ptr->noteInfo->lengthInSamples);
+        expectEquals(99989ull, ptr->noteInfo->lengthInSamples);
         expectEquals(static_cast<uint8>(33), ptr->noteInfo->velocity);
         
         
@@ -320,23 +319,23 @@ public:
         
         MidiEventPtr ptr = it.getAndRemoveNext();
         expectEquals(1, ptr->channel);
-        expectEquals(static_cast<uint64_t>(1), ptr->positionInSamples);
+        expectEquals(1ull, ptr->positionInSamples);
         expect(!ptr->newTempo.has_value());
         expect(!ptr->newTimeSignature.has_value());
         expect(ptr->noteInfo.has_value());
         expectEquals(static_cast<int>(Note::A0), ptr->noteInfo->noteNumber);
-        expectEquals(1049, ptr->noteInfo->lengthInSamples);
+        expectEquals(1049ull, ptr->noteInfo->lengthInSamples);
         expectEquals(static_cast<uint8>(32), ptr->noteInfo->velocity);
         expect(it.hasNext());
         
         ptr = it.getAndRemoveNext();
         expectEquals(1, ptr->channel);
-        expectEquals(static_cast<uint64_t>(1011), ptr->positionInSamples);
+        expectEquals(1011ull, ptr->positionInSamples);
         expect(!ptr->newTempo.has_value());
         expect(!ptr->newTimeSignature.has_value());
         expect(ptr->noteInfo.has_value());
         expectEquals(static_cast<int>(Note::A0), ptr->noteInfo->noteNumber);
-        expectEquals(100039, ptr->noteInfo->lengthInSamples);
+        expectEquals(100039ull, ptr->noteInfo->lengthInSamples);
         expectEquals(static_cast<uint8>(33), ptr->noteInfo->velocity);
         
         
@@ -467,7 +466,7 @@ public:
 
         //validate events
         auto it = buffer->getEvents(1, 2000000);
-        uint64_t expectedStartTime = 1;
+        unsigned long long expectedStartTime = 1;
         MidiEventPtr ptr = it.getAndRemoveNext();
         expectEquals(1, ptr->channel);
         expectEquals(expectedStartTime, ptr->positionInSamples);
@@ -475,7 +474,7 @@ public:
         expect(!ptr->newTimeSignature.has_value());
         expect(ptr->noteInfo.has_value());
         expectEquals(static_cast<int>(Note::A0), ptr->noteInfo->noteNumber);
-        expectEquals(1049, ptr->noteInfo->lengthInSamples);
+        expectEquals(1049ull, ptr->noteInfo->lengthInSamples);
         expectEquals(static_cast<uint8>(33), ptr->noteInfo->velocity);
         expect(it.hasNext());
         
@@ -487,7 +486,7 @@ public:
         expect(!ptr->newTimeSignature.has_value());
         expect(ptr->noteInfo.has_value());
         expectEquals(static_cast<int>(Note::A0), ptr->noteInfo->noteNumber);
-        expectEquals(1049, ptr->noteInfo->lengthInSamples);
+        expectEquals(1049ull, ptr->noteInfo->lengthInSamples);
         expectEquals(static_cast<uint8>(33), ptr->noteInfo->velocity);
         expect(it.hasNext());
         expectedStartTime = 4001;
@@ -499,7 +498,7 @@ public:
         expect(!ptr->newTimeSignature.has_value());
         expect(ptr->noteInfo.has_value());
         expectEquals(static_cast<int>(Note::A0), ptr->noteInfo->noteNumber);
-        expectEquals(1049, ptr->noteInfo->lengthInSamples);
+        expectEquals(1049ull, ptr->noteInfo->lengthInSamples);
         expectEquals(static_cast<uint8>(33), ptr->noteInfo->velocity);
         expect(it.hasNext());
         
@@ -511,7 +510,7 @@ public:
         expect(!ptr->newTimeSignature.has_value());
         expect(ptr->noteInfo.has_value());
         expectEquals(static_cast<int>(Note::A0), ptr->noteInfo->noteNumber);
-        expectEquals(1049, ptr->noteInfo->lengthInSamples);
+        expectEquals(1049ull, ptr->noteInfo->lengthInSamples);
         expectEquals(static_cast<uint8>(33), ptr->noteInfo->velocity);
 
         expect(! it.hasNext());
@@ -752,7 +751,6 @@ public:
         
         //validate events
         auto it = buffer->getEvents(1, 2000000);
-        uint64_t expectedStartTime = 1;
         MidiEventPtr ptr = it.getAndRemoveNext();
         expectEquals(*ptr, expected1);
         expect(it.hasNext());

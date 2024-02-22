@@ -15,10 +15,10 @@
 
 struct NoteInfo {
     NoteInfo();
-    NoteInfo(int noteNumber, uint8 velo, int lengthInSamples);
+    NoteInfo(int noteNumber, uint8 velo, unsigned long long lengthInSamples);
     int noteNumber;
     uint8 velocity;
-    int lengthInSamples;
+    unsigned long long lengthInSamples;
     bool operator==(const NoteInfo& other) const;
 };
 
@@ -37,7 +37,7 @@ struct MuseSoundsEvent {
     MuseSoundsEvent(uint64_t positionInSamples, float newTempo);
     MuseSoundsEvent(uint64_t positionInSamples, int newBeatsPerMeasure);
     MuseSoundsEvent(uint64_t ts, int duration, int midiChannel, int midiNoteNumber, uint8 velo);
-    uint64_t positionInSamples;
+    unsigned long long positionInSamples;
     std::optional<NoteInfo> noteInfo;
     std::optional<float> newTempo;
     std::optional<TimeSignatureInfo> newTimeSignature;

@@ -12,7 +12,7 @@ MuseSoundsEvent::MuseSoundsEvent() {
     
 }
 
-NoteInfo::NoteInfo(int note, uint8 velo, int length) :
+NoteInfo::NoteInfo(int note, uint8 velo, unsigned long long length) :
     noteNumber(note),
     velocity(velo),
 lengthInSamples(length) {

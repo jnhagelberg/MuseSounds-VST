@@ -56,7 +56,8 @@ void BeatIterator::advance(BeatIteratorAdvanceStrategy & strategy) {
         
         //if there is a time signature event anywhere in this beat, stop
         //the beat at that event.
-        MidiEventPtr nextEventPtr = m_nonNoteEventQueue.removeIfTimestampLessThanOrEqualTo(endSampleNumber);
+        unsigned long long endSampleNumberInt = static_cast<unsigned long long>(endSampleNumber);
+        MidiEventPtr nextEventPtr = m_nonNoteEventQueue.removeIfTimestampLessThanOrEqualTo(endSampleNumberInt);
         
         if (nextEventPtr != nullptr) {
             unsigned long long timestamp = nextEventPtr->positionInSamples;
@@ -173,7 +174,7 @@ MuseSoundsEvent BeatIterator::findEffectiveLastEventAtTimestamp(unsigned long lo
 
 
 int BeatIterator::getMeasureNumber() {
-    return std::floor(m_currentMeasureNumber);
+    return static_cast<int>(std::floor(m_currentMeasureNumber));
 }
 
 double BeatIterator::getPreciseMeasureNumber() {

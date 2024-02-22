@@ -241,8 +241,8 @@ public:
         juce::HashMap<unsigned long long, std::shared_ptr<std::vector<Note>>> m_noteOnEventsByTime;
         juce::HashMap<unsigned long long, std::shared_ptr<std::vector<Note>>> m_noteOffEventsByTime;
         const int m_blockSize;
-        std::atomic<int> m_currentPosition = 0;
-        std::atomic<int> m_currentIteration = 0;
+        std::atomic<unsigned long long> m_currentPosition = 0;
+        std::atomic<unsigned long long> m_currentIteration = 0;
         const double m_sampleRate;
         const unsigned long long m_totalIterations; // total iterations to perform
         const RenderMode m_renderMode;
@@ -252,15 +252,15 @@ public:
         
         WaveFileRenderer(const File &file, const std::shared_ptr<DefaultSamplerLib> lib, ms_MuseSampler sampler, ms_Track track, double sampleRate, int blockSize, unsigned long long totalMs,const RenderMode renderMode, const TimestampType tsMode,  const SetPositionOptions &setPositionOptions) :
         m_libPtr(lib),
-        m_sampler(sampler),
-        m_track(track),
         m_format(),
         m_writerPtr(m_format.createWriterFor (new FileOutputStream(file),
-                                       sampleRate,
-                                       m_numChannels,
-                                       24,
-                                       {},
-                                       0)),
+                                              sampleRate,
+                                              m_numChannels,
+                                              24,
+                                              {},
+                                              0)),
+        m_sampler(sampler),
+        m_track(track),
         m_blockSize(blockSize),
         m_sampleRate(sampleRate),
         m_totalIterations(getIteration(totalMs)),
@@ -307,13 +307,13 @@ public:
                 m_libPtr->setCurrentPosition(m_sampler,getCurrentTimestamp(m_setPositionOptions.mode));
             }
 
-            juce::AudioBuffer<float> outputAudio(m_numChannels, m_blockSize);
+            juce::AudioBuffer<float> outputAudio(static_cast<int>(m_numChannels), m_blockSize);
             outputAudio.clear();
             ms_OutputBuffer bus;
-            bus._num_channels = m_numChannels;
+            bus._num_channels = static_cast<int>(m_numChannels);
             float* buffer[2]; //we support at most 2 channels
             for(unsigned int i = 0; i < m_numChannels; i++) {
-                buffer[i] = outputAudio.getWritePointer(i);
+                buffer[i] = outputAudio.getWritePointer(static_cast<int>(i));
             }
             bus._channels = buffer;
             bus._num_data_pts = m_blockSize;
@@ -363,6 +363,7 @@ public:
             else if(mode == TimestampType::ALWAYS_ZERO) {
                 return 0;
             }
+            return 0;
         }
 
         int round(double x) {

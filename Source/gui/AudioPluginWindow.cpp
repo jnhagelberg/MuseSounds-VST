@@ -26,7 +26,7 @@ void AudioPluginWindow::paint (Graphics& g) {
 }
 void AudioPluginWindow::resized() {
     //int viewerHeight = 64;
-    int viewerHeight = .25 * getHeight();
+    int viewerHeight = static_cast<int>(.25 * getHeight());
     viewerComponent.setBounds(0, 0, getWidth(), viewerHeight);
 
     window.setBounds (0, viewerHeight, getWidth(), getHeight() - viewerHeight);

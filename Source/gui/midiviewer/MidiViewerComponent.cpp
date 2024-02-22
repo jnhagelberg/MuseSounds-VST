@@ -20,7 +20,7 @@ m_parent(parent) {
 
 void MidiViewerComponentNoteNamePanel::paint(Graphics &g ) {
     g.fillAll(ColorSchemes::getCurrentColorScheme().rulerBackgroundColor);
-    for(int i = 0 ; i < 128; i++) {
+    for(uint8 i = 0 ; i < 128; i++) {
         int x = 0;
         int y = m_parent->noteNumberToRowTopPixel(i);
         String noteName = MidiMessage::getMidiNoteName(i, false, true, 4);
@@ -34,7 +34,7 @@ void MidiViewerComponentNoteNamePanel::resized() {
 
 
 MidiViewerComponentHeader::MidiViewerComponentHeader(MidiViewerComponent * parent) :
-parent(parent) {
+m_parent(parent) {
     
 }
 
@@ -44,7 +44,7 @@ void MidiViewerComponentHeader::paint(juce::Graphics &g) {
     //fill ruler area
     g.fillAll (scheme.rulerBackgroundColor);
 
-    RulerMeasurePainter painter(this, parent);
+    RulerMeasurePainter painter(this, m_parent);
     painter.paintMeasures(g);
     
     g.setColour(Colours::black);
@@ -56,8 +56,8 @@ void MidiViewerComponentHeader::resized() {
 }
 
 
-int MidiViewerComponent::samplesToPixels(uint64_t samples) {
-    return samples / getSamplesPerPixel();
+int MidiViewerComponent::samplesToPixels(uint64_t samples) const {
+    return static_cast<int>(samples / getSamplesPerPixel());
 }
 
 
@@ -78,8 +78,7 @@ void MidiViewerComponentBody::paint(juce::Graphics &g) {
     MidiEventPtr ptr = nullptr;
     while((ptr = events->remove()) != nullptr) {
         //paint note event
-        int startSample = ptr->positionInSamples;
-        int endSample = ptr->positionInSamples + ptr->noteInfo->lengthInSamples;
+        uint64_t startSample = ptr->positionInSamples;
         int x = m_parent->samplesToPixels(startSample);
         int width = m_parent->samplesToPixels(ptr->noteInfo->lengthInSamples);
         int y = m_parent->noteNumberToRowTopPixel(ptr->noteInfo->noteNumber);
@@ -197,7 +196,7 @@ MidiViewerComponent::MidiViewerComponent() :
     //TODO: register changed listener with MidiData.  Repaint on change
         
     bodyVp.setScrollBarsShown(true, true);
-    bodyVp.setScrollOnDragEnabled(true);
+    bodyVp.setScrollOnDragMode( juce::Viewport::ScrollOnDragMode::all);
     
     //top note number = A2 (44)
 
@@ -208,7 +207,7 @@ MidiViewerComponent::MidiViewerComponent() :
     addAndMakeVisible(leftPanelContainer);
 }
 
-int MidiViewerComponent::noteNumberToRowTopPixel(uint8 note) {
+int MidiViewerComponent::noteNumberToRowTopPixel(uint8 note) const {
     return getRowHeightInPixels() * note;
 }
 
@@ -236,6 +235,7 @@ inline std::shared_ptr<MuseSoundsEvent> MidiViewerComponent::createNoteEvent(uns
     info.lengthInSamples = length;
     info.noteNumber= noteNumber;
     info.velocity = velo;
+    event->positionInSamples = time;
     event->noteInfo = info;
     return event;
 }
@@ -248,11 +248,11 @@ void MidiViewerComponent::paint (juce::Graphics& g)  {
     g.fillAll(ColorSchemes::getCurrentColorScheme().rulerBackgroundColor);
 }
 
-inline unsigned int MidiViewerComponent::getRowHeightInPixels() {
+inline int MidiViewerComponent::getRowHeightInPixels() const {
     return m_rowHeight;
 }
 
-inline unsigned int MidiViewerComponent::getSamplesPerPixel() {
+inline int MidiViewerComponent::getSamplesPerPixel() const {
     return m_measureWidth;
 }
 

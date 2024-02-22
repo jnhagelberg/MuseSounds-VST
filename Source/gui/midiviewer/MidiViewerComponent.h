@@ -44,7 +44,7 @@ public:
     void resized() override;
     
 private:
-    MidiViewerComponent * parent;
+    MidiViewerComponent * m_parent;
 };
 
 class MidiViewerComponentBody : public juce::Component {
@@ -107,15 +107,15 @@ private:
     inline std::shared_ptr<MuseSoundsEvent> createTempoEvent(unsigned long long time, double tempo);
     inline std::shared_ptr<MuseSoundsEvent> createNoteEvent(unsigned long long time, uint8 noteNumber, int length, uint8 velo);
 
-    inline unsigned int getRowHeightInPixels();
-    inline unsigned int getSamplesPerPixel();
-    int samplesToPixels(uint64_t samples);
-    int noteNumberToRowTopPixel(uint8 note);
+    inline int getRowHeightInPixels() const;
+    inline int getSamplesPerPixel() const;
+    int samplesToPixels(uint64_t samples) const;
+    int noteNumberToRowTopPixel(uint8 note) const;
     
     void paintRulerAndGrid(juce::Graphics &g);
     //the will be configurable in some way (probably as a scale factor)
-    unsigned int m_rowHeight = 20;
-    unsigned int m_measureWidth = 2500;//10000;//2500;
+    int m_rowHeight = 20;
+    int m_measureWidth = 2500;//10000;//2500;
     
     const unsigned int rulerHeight = 20;
     const unsigned int subBeatTickHeight = 10;

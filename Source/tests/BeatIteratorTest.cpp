@@ -463,7 +463,6 @@ public:
         defaults.beatsPerMeasure = 4;
         defaults.tempo = 135;
         std::shared_ptr<BeatIterator> it = data.getBeatIterator(defaults);
-        float currentTempo = 80.0;
 
         ValidateMeasureOptions options;
         options.setNumBeatsToValidate(6);
@@ -900,7 +899,7 @@ public:
         double expectedSamplesPerBeat;
         float expectedTempo;
         float beatIncr;
-        double numBeatsToValidate;
+        int numBeatsToValidate;
         double totalBeatsValidated = 0;
     public:
 
@@ -919,8 +918,9 @@ public:
         void setSamplesPerBeatFromSampleRate(double sampleRate) {
             expectedSamplesPerBeat = beatIncr * sampleRate * 60.0 / expectedTempo;
         }
-        void setBeatIncrement(float beatIncr) {
-            this->beatIncr = beatIncr;
+        
+        void setBeatIncrement(float newBeatIncr) {
+            this->beatIncr = newBeatIncr;
         }
         
         int getNumBeatsToValidate() {
@@ -928,8 +928,8 @@ public:
             return numBeatsToValidate;
         }
         
-        void setBeatsPerMeasure(int beatsPerMeasure) {
-            this->beatsPerMeasure = beatsPerMeasure;
+        void setBeatsPerMeasure(int newBeatsPerMeasure) {
+            this->beatsPerMeasure = newBeatsPerMeasure;
         }
         
         
@@ -941,17 +941,17 @@ public:
             this->expectedSamplesPerBeat = samplesPerBeat;
         }
         
-        void setStartSample(double startSample) {
-            this->startSample = startSample;
+        void setStartSample(double newStartSample) {
+            this->startSample = newStartSample;
         }
         
-       void setStartMeasure(int startMeasure) {
-            this->startMeasure = startMeasure;
+       void setStartMeasure(int newStartMeasure) {
+            this->startMeasure = newStartMeasure;
         }
         
         
-       void setExpectedTempo(float expectedTempo) {
-            this->expectedTempo = expectedTempo;
+       void setExpectedTempo(float newExpectedTempo) {
+            this->expectedTempo = newExpectedTempo;
         }
  
         float getBeatIncrement() {
