@@ -26,7 +26,9 @@ enum Note : int {
     C3 = 48,
     D3 = 50,
     C4 = 60,
-    C5 = 72
+    C5 = 72,
+    MIN=0,
+    MAX=127
 };
 
 enum MidiChennel {
