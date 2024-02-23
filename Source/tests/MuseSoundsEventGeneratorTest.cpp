@@ -42,6 +42,8 @@ public:
         this->beginTest("testMultipleNotesInSameChannel");
         testMultipleNotesInSameChannel();
         
+        this->beginTest("testProcessAllNotesOffEvent");
+        testProcessAllNotesOffEvent();
         
         //TODO: test process all notes off event
         
@@ -104,11 +106,22 @@ public:
     MessageInfo noteOff(int timstamp, int channel, Note note, uint8 velo) {
         MessageInfo result;
         MidiMessage toCopy = MidiMessage::noteOff (channel, note, velo);
-        std::shared_ptr<juce::MidiMessage> noteOnMessage = std::make_shared<juce::MidiMessage>(toCopy);
-        result.message = noteOnMessage;
-        int rawDataSize = noteOnMessage->getRawDataSize();
-        noteOnMessage->setTimeStamp(timstamp);
-        result.metadata = MidiMessageMetadata(noteOnMessage->getRawData(), rawDataSize, timstamp);
+        std::shared_ptr<juce::MidiMessage> noteOffMessage = std::make_shared<juce::MidiMessage>(toCopy);
+        result.message = noteOffMessage;
+        int rawDataSize = noteOffMessage->getRawDataSize();
+        noteOffMessage->setTimeStamp(timstamp);
+        result.metadata = MidiMessageMetadata(noteOffMessage->getRawData(), rawDataSize, timstamp);
+        return result;
+    }
+    
+    MessageInfo allNotesOff(int timstamp, int channel) {
+        MessageInfo result;
+        MidiMessage toCopy = MidiMessage::allNotesOff(channel);
+        std::shared_ptr<juce::MidiMessage> allNotesOffMessage = std::make_shared<juce::MidiMessage>(toCopy);
+        result.message = allNotesOffMessage;
+        int rawDataSize = allNotesOffMessage->getRawDataSize();
+        allNotesOffMessage->setTimeStamp(timstamp);
+        result.metadata = MidiMessageMetadata(allNotesOffMessage->getRawData(), rawDataSize, timstamp);
         return result;
     }
 
@@ -770,10 +783,123 @@ public:
         ptr = it.getAndRemoveNext();
         expectEquals(*ptr, expected5);
         expect(!it.hasNext());
+    }
+    
+    
+    void testProcessAllNotesOffEvent() {
+        std::shared_ptr<MuseSoundsEventBuffer> buffer = std::make_shared<MuseSoundsEventBuffer>();
+ 
+        MuseSoundsEventGenerator generator(buffer);
+        int channel = 1;
+
+        
+        MessageInfo message1 = noteOn(0, channel, Note::MIN, 32);
+        generator.processMidiMessage(1, message1.metadata);
+        expectEquals(generator.getTotalIncompleteEvents(), 1);
+        expectEquals(buffer->size(), 0);
+        
+        MessageInfo message3 = noteOn(0, channel, Note::C5, 34);
+        generator.processMidiMessage(2, message3.metadata);
+        expectEquals(generator.getTotalIncompleteEvents(), 2);
+        expectEquals(buffer->size(), 0);
+        
+        MessageInfo message5 = noteOn(0, channel, Note::C1, 100);
+        generator.processMidiMessage(50, message5.metadata);
+        expectEquals(generator.getTotalIncompleteEvents(), 3);
+        expectEquals(buffer->size(), 0);
         
         
+        MessageInfo message2 = noteOn(0, channel, Note::MAX, 33);
+        generator.processMidiMessage(55, message2.metadata);
+        expectEquals(generator.getTotalIncompleteEvents(), 4);
+        expectEquals(buffer->size(), 0);
+        
+        
+        MessageInfo message8 = noteOff(0, channel, Note::C5, 100);
+        generator.processMidiMessage(60, message8.metadata);
+        expectEquals(generator.getTotalIncompleteEvents(), 3);
+        expectEquals(buffer->size(), 1);
+        
+        MessageInfo message4 = noteOn(0, channel, Note::D2, 92);
+        generator.processMidiMessage(75, message4.metadata);
+        expectEquals(generator.getTotalIncompleteEvents(), 4);
+        expectEquals(buffer->size(), 1);
+                
+        
+        MessageInfo message10 = noteOff(0, channel, Note::C1, 100);
+        generator.processMidiMessage(100, message10.metadata);
+        expectEquals(generator.getTotalIncompleteEvents(), 3);
+        expectEquals(buffer->size(), 2);
+        
+        MessageInfo message11 = allNotesOff(0, channel);
+        generator.processMidiMessage(125, message11.metadata);
+        expectEquals(generator.getTotalIncompleteEvents(), 0);
+        expectEquals(buffer->size(), 5);
         
 
+        
+        MuseSoundsEvent expected1;
+        expected1.channel = channel;
+        expected1.noteInfo = NoteInfo();
+        expected1.positionInSamples = 1;
+        expected1.noteInfo->noteNumber = Note::MIN;
+        expected1.noteInfo->velocity = 32;
+        expected1.noteInfo->lengthInSamples=124;
+        
+        MuseSoundsEvent expected2;
+        expected2.channel = channel;
+        expected2.noteInfo = NoteInfo();
+        expected2.positionInSamples = 2;
+        expected2.noteInfo->noteNumber = Note::C5;
+        expected2.noteInfo->velocity = 34;
+        expected2.noteInfo->lengthInSamples = 58;
+
+        MuseSoundsEvent expected3;
+        expected3.channel = channel;
+        expected3.noteInfo = NoteInfo();
+        expected3.positionInSamples = 50;
+        expected3.noteInfo->noteNumber = Note::C1;
+        expected3.noteInfo->velocity = 100;
+        expected3.noteInfo->lengthInSamples = 50;
+        
+
+        MuseSoundsEvent expected4;
+        expected4.channel = channel;
+        expected4.noteInfo = NoteInfo();
+        expected4.positionInSamples = 55;
+        expected4.noteInfo->noteNumber = Note::MAX;
+        expected4.noteInfo->velocity = 33;
+        expected4.noteInfo->lengthInSamples = 70;
+        
+        MuseSoundsEvent expected5;
+        expected5.channel = channel;
+        expected5.noteInfo = NoteInfo();
+        expected5.positionInSamples = 75;
+        expected5.noteInfo->noteNumber = Note::D2;
+        expected5.noteInfo->velocity = 92;
+        expected5.noteInfo->lengthInSamples = 50;
+        
+        //validate events
+        auto it = buffer->getEvents(1, 2000000);
+        MidiEventPtr ptr = it.getAndRemoveNext();
+        expectEquals(*ptr, expected1);
+        expect(it.hasNext());
+        
+        ptr = it.getAndRemoveNext();
+        expectEquals(*ptr, expected2);
+        expect(it.hasNext());
+        
+        ptr = it.getAndRemoveNext();
+        expectEquals(*ptr, expected3);
+        expect(it.hasNext());
+        
+        ptr = it.getAndRemoveNext();
+        expectEquals(*ptr, expected4);
+        expect(it.hasNext());
+        
+        ptr = it.getAndRemoveNext();
+        expectEquals(*ptr, expected5);
+        expect(!it.hasNext());
     }
 };
  
